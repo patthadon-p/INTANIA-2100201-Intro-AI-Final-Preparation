@@ -211,7 +211,7 @@
       const P = ctx.compact();
       const fs = P ? 22 : 32;
       const L = P
-        ? { W: 320, H: 232, root: [70, 0, 180, 46], leafA: [0, 92, 132, 46], inner: [150, 92, 170, 46], leafB: [118, 186, 98, 46], leafC: [222, 186, 98, 46] }
+        ? { W: 320, H: 232, root: [70, 0, 180, 46], leafA: [0, 92, 132, 46], inner: [150, 92, 166, 46], leafB: [118, 186, 96, 46], leafC: [220, 186, 96, 46] }
         : { W: 840, H: 300, root: [290, 0, 260, 62], leafA: [40, 120, 220, 62], inner: [470, 120, 280, 62], leafB: [400, 238, 200, 62], leafC: [630, 238, 200, 62] };
       const svg = F.canvas(ctx.figure, L.W, L.H, "Tree: the root asks Flag present. Yes leads to Recheck. No leads to Reading greater than 5, whose Yes leads to Recheck and No to Routine.");
       const n = {
@@ -296,13 +296,13 @@
             W: 320, H: 420, t1: [0, 22], t2: [0, 186],
             r1: [110, 32, 100, 40], l1: [[20, 104, 130, 40], [170, 104, 130, 40]],
             r2: [100, 198, 120, 40], m: [[20, 272, 110, 40], [190, 272, 110, 40]],
-            l2: [[0, 346, 72, 40], [80, 346, 72, 40], [168, 346, 72, 40], [248, 346, 72, 40]],
+            l2: [[4, 346, 70, 40], [80, 346, 70, 40], [170, 346, 70, 40], [246, 346, 70, 40]],
           }
         : {
             W: 960, H: 304, t1: [0, 30], t2: [385, 30],
             r1: [95, 44, 150, 56], l1: [[0, 146, 165, 56], [180, 146, 165, 56]],
             r2: [580, 44, 190, 56], m: [[449, 146, 150, 56], [754, 146, 150, 56]],
-            l2: [[382, 248, 136, 56], [524, 248, 136, 56], [686, 248, 136, 56], [826, 248, 134, 56]],
+            l2: [[382, 248, 136, 56], [524, 248, 136, 56], [684, 248, 136, 56], [824, 248, 132, 56]],
           };
       const svg = F.canvas(ctx.figure, L.W, L.H, "Tree 1 tests Flag only. Tree 2 tests Morning shift, then Flag in both branches.");
       svg.append(T(...L.t1, "Tree 1", fs, "muted-text bold"), T(...L.t2, "Tree 2", fs, "muted-text bold"));
@@ -676,8 +676,8 @@
       const P = ctx.compact();
       const fs = P ? 22 : 32;
       const L = P
-        ? { W: 320, H: 246, root: [80, 0, 160, 44], left: [0, 90, 140, 44], right: [150, 90, 170, 44], pureY: 162, test: [160, 90, 160, 44], la: [60, 190, 125, 44], lb: [195, 190, 125, 44], noteX: 235, noteY: 176 }
-        : { W: 880, H: 300, root: [330, 0, 240, 62], left: [40, 120, 240, 62], right: [520, 120, 320, 62], pureY: 222, test: [540, 120, 280, 62], la: [430, 238, 220, 62], lb: [670, 238, 210, 62], noteX: 680, noteY: 236 };
+        ? { W: 320, H: 246, root: [80, 0, 160, 44], left: [0, 90, 140, 44], right: [150, 90, 166, 44], pureY: 162, test: [158, 90, 158, 44], la: [60, 190, 125, 44], lb: [193, 190, 123, 44], noteX: 235, noteY: 176 }
+        : { W: 880, H: 300, root: [330, 0, 240, 62], left: [40, 120, 240, 62], right: [520, 120, 320, 62], pureY: 222, test: [540, 120, 280, 62], la: [430, 238, 220, 62], lb: [668, 238, 208, 62], noteX: 680, noteY: 236 };
       const svg = F.canvas(ctx.figure, L.W, L.H, "A depth-1 tree: Flag present at the root, a pure Recheck leaf on the left and a mixed right child.");
       const root = node(...L.root, "Flag present?", "test", null, fs);
       const left = node(...L.left, "Recheck (2)", "leaf", "R", fs);
@@ -739,7 +739,7 @@
       const P = ctx.compact();
       const fs = P ? 22 : 32;
       const L = P
-        ? { W: 320, H: 380, flag: { tx: 0, ty: 20, parent: [90, 32, 140, 40], br: [[10, 110, 140, 80], [170, 110, 140, 80]] }, id: { tx: 0, ty: 226, parent: [90, 238, 140, 40], br: [[0, 316, 74, 64], [82, 316, 74, 64], [164, 316, 74, 64], [246, 316, 74, 64]] } }
+        ? { W: 320, H: 380, flag: { tx: 0, ty: 20, parent: [90, 32, 140, 40], br: [[10, 110, 140, 80], [170, 110, 140, 80]] }, id: { tx: 0, ty: 226, parent: [90, 238, 140, 40], br: [[0, 316, 74, 64], [82, 316, 74, 64], [164, 316, 74, 64], [244, 316, 72, 64]] } }
         : { W: 790, H: 300, flag: { tx: 0, ty: 30, parent: [60, 50, 210, 56], br: [[0, 180, 155, 112], [175, 180, 155, 112]] }, id: { tx: 370, ty: 30, parent: [475, 50, 210, 56], br: [[370, 180, 95, 112], [475, 180, 95, 112], [580, 180, 95, 112], [685, 180, 95, 112]] } };
       const svg = F.canvas(ctx.figure, L.W, L.H, "Two splits of reports A to D: Flag makes two branches of two; sample ID makes four branches of one.");
       if (!P) svg.appendChild(s("line", { x1: 350, y1: 10, x2: 350, y2: 296, stroke: "#dcd8e8", "stroke-width": 3 }));

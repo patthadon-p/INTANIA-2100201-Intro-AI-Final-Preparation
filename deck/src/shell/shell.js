@@ -400,7 +400,15 @@
     link.removeAttribute("aria-hidden");
     link.removeAttribute("tabindex");
     link.href = entry.href;
-    link.textContent = entry.label;
+    // Phones show a short form of the longest label so the footer fits 360 px.
+    var short = { "Course outline": "Outline" }[entry.label];
+    link.innerHTML = "";
+    if (short) {
+      link.appendChild(el("span", { class: "nav-long", text: entry.label }));
+      link.appendChild(el("span", { class: "nav-short", "aria-hidden": "true", text: short }));
+    } else {
+      link.textContent = entry.label;
+    }
   }
 
   function refreshNav() {

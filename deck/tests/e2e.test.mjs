@@ -851,3 +851,119 @@ describe("full-width questions and results", () => {
     await context.close();
   });
 });
+
+describe("phone reading and accessibility", () => {
+  const SCREENS = ["outline", "w09-title", ...Object.keys(REVEAL), "w09-summary", "w09-q01", "w09-q04", "w09-q07"];
+
+  async function phoneChecks(page, id, vw) {
+    const [sw, cw] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+    assert.ok(sw <= cw, `${id} @${vw}: scrollWidth ${sw} > ${cw}`);
+    const small = await page.evaluate(() => {
+      const out = [];
+      document.querySelectorAll("#slides > section:not([hidden]) :is(.btn, .tool, .report-btn, .choice), .navbar :is(.tool, .navbtn)").forEach((n) => {
+        const r = n.getBoundingClientRect();
+        if (r.width && r.height && getComputedStyle(n).visibility !== "hidden" && (r.width < 43.5 || r.height < 43.5)) out.push(`${n.className} ${Math.round(r.width)}x${Math.round(r.height)}`);
+      });
+      return out;
+    });
+    assert.deepEqual(small, [], `${id} @${vw}: small touch targets`);
+    const min = await minSvgText(page, id);
+    assert.ok(min === Infinity || min >= 21.5, `${id} @${vw}: smallest diagram label ${min.toFixed(1)}px`);
+    const clear = await page.evaluate(() => {
+      window.scrollTo(0, document.documentElement.scrollHeight);
+      const sec = document.querySelector("#slides > section:not([hidden])");
+      const kids = [...sec.querySelectorAll(":scope > *, :scope .end-panel > *")].filter((n) => n.getClientRects().length);
+      const last = kids.at(-1).getBoundingClientRect();
+      return [last.bottom, document.querySelector(".navbar").getBoundingClientRect().top];
+    });
+    assert.ok(clear[0] <= clear[1] + 1, `${id} @${vw}: last content ends at ${clear[0]}, nav starts at ${clear[1]}`);
+  }
+
+  for (const vp of [{ width: 390, height: 844 }, { width: 360, height: 800 }]) {
+    test(`every screen reflows for a ${vp.width} px phone, before and after its reveal`, async () => {
+      const { page, context, errors } = await open("", { viewport: vp });
+      for (const id of SCREENS) {
+        await page.goto(URL_BASE + "#" + id);
+        await settled(page, id);
+        await phoneChecks(page, id, vp.width);
+        if (REVEAL[id]) {
+          for (const r of REVEAL[id]) await role(page, id, r).click();
+          await phoneChecks(page, id, vp.width);
+        }
+        if (id === "w09-q07") {
+          await page.click("#nav-next");
+          await shown(page.locator("section#w09-q07 .end-panel"));
+          await phoneChecks(page, "w09-q07 results", vp.width);
+        }
+      }
+      assert.deepEqual(errors, []);
+      await context.close();
+    });
+  }
+
+  test("a resize keeps each widget's state and redraws its figure", async () => {
+    const { page, context } = await open("#w09-c04");
+    await role(page, "w09-c04", "r-2").click();
+    for (const vp of [PHONE, WIDE]) {
+      await page.setViewportSize(vp);
+      await page.waitForTimeout(150);
+      assert.match(await band(page, "w09-c04"), /0\.811/);
+      assert.match(await caption(page, "w09-c04"), /0\.811/);
+    }
+    await page.goto(URL_BASE + "#w09-c02");
+    await role(page, "w09-c02", "reading-up").click();
+    await role(page, "w09-c02", "show-path").click();
+    await page.setViewportSize(PHONE);
+    await page.waitForTimeout(150);
+    assert.match(await band(page, "w09-c02"), /No.*Yes.*Recheck/s);
+    assert.equal(await page.locator("section#w09-c02 .node.is-current").count(), 1);
+    await page.goto(URL_BASE + "#w09-c11");
+    await role(page, "w09-c11", "reveal").click();
+    await page.setViewportSize(WIDE);
+    await page.waitForTimeout(150);
+    assert.match(await band(page, "w09-c11"), /85%/);
+    assert.ok(await role(page, "w09-c11", "reveal").isDisabled());
+    await context.close();
+  });
+
+  test("portrait screens reflow and laptop screens keep the stage", async () => {
+    for (const [vp, fixed] of [[{ width: 900, height: 1200 }, true], [{ width: 1366, height: 768 }, false]]) {
+      const { page, context } = await open("#w09-c04", { viewport: vp });
+      const pos = await page.locator(".navbar").evaluate((n) => getComputedStyle(n).position);
+      assert.equal(pos === "fixed", fixed, `${vp.width}x${vp.height}: navbar position ${pos}`);
+      const [sw, cw] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+      assert.ok(sw <= cw);
+      await context.close();
+    }
+  });
+
+  test("disabled and pressed buttons keep readable colors", async () => {
+    const { page, context } = await open("#w09-c07");
+    const subtract = role(page, "w09-c07", "subtract");
+    await subtract.click();
+    await subtract.hover({ force: true });
+    const [fg, bg] = await subtract.evaluate((n) => [getComputedStyle(n).color, getComputedStyle(n).backgroundColor]);
+    assert.equal(fg, "rgb(255, 255, 255)");
+    assert.equal(bg, "rgb(185, 176, 218)");
+    await page.goto(URL_BASE + "#w09-c01");
+    await role(page, "w09-c01", "separate").click();
+    assert.equal(await role(page, "w09-c01", "separate").evaluate((n) => getComputedStyle(n).color), "rgb(41, 40, 72)");
+    await context.close();
+  });
+
+  test("Notes and the explanation read to the bottom on a phone", async () => {
+    const { page, context } = await open("#w09-c06", { viewport: PHONE });
+    await page.click("#btn-notes");
+    const notes = page.locator("#dlg-notes");
+    await notes.locator("p").last().scrollIntoViewIfNeeded();
+    assert.ok(await notes.locator("p").last().isVisible());
+    const nb = await notes.boundingBox();
+    assert.ok(nb.y >= 0 && nb.y + nb.height <= PHONE.height + 1, "notes sheet fits the screen");
+    await page.keyboard.press("Escape");
+    await answer(page, "w09-q04", "A");
+    const dlg = await explanation(page, "w09-q04");
+    await dlg.locator(".check-why").scrollIntoViewIfNeeded();
+    assert.ok(await dlg.locator(".check-why").isVisible());
+    await context.close();
+  });
+});

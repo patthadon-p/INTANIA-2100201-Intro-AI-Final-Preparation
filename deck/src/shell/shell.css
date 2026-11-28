@@ -225,6 +225,7 @@ sub { font-size: 0.7em; line-height: 0; }
 .navbtn.prev:hover { background: var(--tint); }
 .navbtn.next:hover { background: var(--accent-dark); }
 .navbtn.is-hidden { visibility: hidden; }
+.navbtn .nav-short { display: none; }
 
 /* ---------- Dialogs: outline, notes, terms, sources, tools, feedback ---------- */
 
@@ -508,15 +509,18 @@ svg .edge-label { fill: var(--muted); }
   .btn { padding: 4px 14px; }
   .btn[aria-pressed="true"] { padding: 3px 13px; }
   .caption { margin-top: 12px; }
-  .navbar { position: fixed; left: 0; right: 0; bottom: 0; height: var(--navh); padding: 0 12px; gap: 8px; background: var(--canvas); z-index: 5; border-top: 1px solid var(--rule); }
-  .footer-tools { gap: 6px; }
-  .footer-tools .tool { font-size: 18px; padding: 0 4px; min-height: 44px; }
+  .navbar { position: fixed; left: 0; right: 0; bottom: 0; height: var(--navh); padding: 0 8px; gap: 5px; background: var(--canvas); z-index: 5; border-top: 1px solid var(--rule); }
+  .footer-tools { gap: 2px; }
+  .footer-tools .tool { font-size: 18px; padding: 0 4px; min-height: 44px; min-width: 44px; }
   .footer-tools .tool-wide { display: none; }
   .tool-more { display: inline; }
   .where { font-size: 16px; margin-right: 0; white-space: nowrap; }
   .where .where-long { display: none; }
   .where .where-short { display: inline; }
-  .navbtn { min-height: 44px; font-size: 18px; padding: 0 10px; }
+  .navbtn { min-height: 44px; min-width: 44px; font-size: 18px; padding: 0 9px; justify-content: center; }
+  .navbtn .nav-long { display: none; }
+  .navbtn .nav-short { display: inline; }
+  .lang-toggle { min-height: 44px; }
   .page-outline { height: auto; overflow: visible; }
   .ow-lessons { columns: 1; }
   .drawer, .drawer-wide { width: 100vw; max-width: 100vw; border-left: 0; border-top: 5px solid var(--accent); }
