@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this workspace is
 
-This is a study and teaching project for the final exam of Chulalongkorn's 2100201 Introduction to AI course. It has no application code, package manifest, build, or test suite, and it is **not a Git repository**, so check changes directly on the files. The deliverables are UTF-8 Markdown:
+This is a study and teaching project for the final exam of Chulalongkorn's 2100201 Introduction to AI course. It has no application code, package manifest, build, or test suite yet. The deliverables so far are UTF-8 Markdown:
 
 - `week-NN-*/knowledge-pool.md`: one study pool per lecture, next to that lecture's sources. These are complete.
 - `docs/html-slide-spec/`: the specification for a future static interactive HTML deck. `README.md` covers the shared design, navigation, bilingual checks, and acceptance criteria. `week-NN.md` holds the per-week storyboards. `source-audit.md` holds the evidence cross-check. These are complete and awaiting review.
@@ -100,6 +100,15 @@ Checks are **four-choice questions that open in Thai**, matching the exam, with 
 Any new or edited check needs both languages, with the same data, notation, choice order, and answer in each. Thai copy keeps the English technical terms the lecture uses. The deck chrome and the teaching slides are in English.
 
 The visual system is in `docs/html-slide-spec/README.md`: the TH SarabunPSK typeface, a fixed color palette, a 1600×900 reference stage, and text budgets. Follow it rather than inventing new styles. TH SarabunPSK is assumed to be installed on every learner's device. Reference it by name and never embed, subset, or commit the font files.
+
+## Git workflow
+
+The repository uses `main` with short-lived branches named `<type>/<topic>`, for example `docs/align-with-final-exam`. Merge them into `main` with `git merge --no-ff`, then delete the branch. There is no remote.
+
+- Commit messages follow Conventional Commits: `type(scope): subject`. Types in use are `docs`, `chore`, and later `feat` and `fix`. Scopes in use are `sources`, `pools`, `slides`, `audit`, and `readme`.
+- Split work into focused commits, one logical change each. Never commit everything in one commit.
+- `.gitattributes` normalizes text to LF. The transcripts were committed as LF without changing any line, so T line numbers are unaffected.
+- `git merge -F -` cannot read the message from stdin. Write the merge message to a file in the scratchpad instead.
 
 ## Working with the files
 
