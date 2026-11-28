@@ -23,17 +23,17 @@
 
 **Files** — `docs/html-slide-spec/week-13.md` and `deck/tests/test_build.py`.
 
-- [ ] Add a payload test for all seven IDs and the primary revisit sequence `c02, c04, c06, c08, c09, c10, c11`. Assert four choices and three wrong-choice feedback rows in each language. Assert that at least the teacher forcing, cross-attention, and causal mask terms link to their lessons. Run `python -m unittest deck.tests.test_build -k week13` and confirm the draft questions make it fail.
-- [ ] Convert the seven questions to the existing `## Conceptual exercises` format. Preserve the task and arithmetic in each prompt. Q06 uses its own weights of `0.75, 0.25` and results of `5, 3`. C10 uses weights of approximately `0.804, 0.196`.
-- [ ] Add `## Terms` and include recurrent state, unrolling, vanishing and exploding gradients, cell state, hidden state, the three LSTM gates, encoder, decoder, teacher forcing, query, key, value, self-attention, cross-attention, causal mask, and attention head. Run the payload test again.
+- [x] Add a payload test for all seven IDs and the primary revisit sequence `c02, c04, c06, c08, c09, c10, c11`. Assert four choices and three wrong-choice feedback rows in each language. Assert that at least the teacher forcing, cross-attention, and causal mask terms link to their lessons. Run `python -m unittest deck.tests.test_build -k week13` and confirm the draft questions make it fail.
+- [x] Convert the seven questions to the existing `## Conceptual exercises` format. Preserve the task and arithmetic in each prompt. Q06 uses its own weights of `0.75, 0.25` and results of `5, 3`. C10 uses weights of approximately `0.804, 0.196`.
+- [x] Add `## Terms` and include recurrent state, unrolling, vanishing and exploding gradients, cell state, hidden state, the three LSTM gates, encoder, decoder, teacher forcing, query, key, value, self-attention, cross-attention, causal mask, and attention head. Run the payload test again.
 
 ## 2. Build the title, recurrence, and LSTM lessons
 
 **Files** — `deck/src/weeks/week-13/slides.html`, `deck/src/weeks/week-13/widgets.js`, and `deck/tests/e2e.test.mjs`.
 
-- [ ] Add Week 13 browser tests using the current Week 10 Chrome harness and stable `data-role` selectors. Cover title navigation, the forward and reversed RNN traces, gradient extremes, LSTM memory after closing the output gate, and Reset. Confirm the tests fail before the Week 13 deck exists.
-- [ ] Reuse the Week 10 markup structure for the title and each lesson. Use `Deck.widget`, the existing figure helpers and the shared controls. Keep drawing and state local to Week 13. Show the title’s two rainfall plots and carry them directly into c01 when Start week opens it. Reveal the shared 2 mm mean there.
-- [ ] Implement the first six lessons and run the focused browser tests.
+- [x] Add Week 13 browser tests using the current Week 10 Chrome harness and stable `data-role` selectors. Cover title navigation, the forward and reversed RNN traces, gradient extremes, LSTM memory after closing the output gate, and Reset. Confirm the tests fail before the Week 13 deck exists.
+- [x] Reuse the Week 10 markup structure for the title and each lesson. Use `Deck.widget`, the existing figure helpers and the shared controls. Keep drawing and state local to Week 13. Show the title’s two rainfall plots and carry them directly into c01 when Start week opens it. Reveal the shared 2 mm mean there.
+- [x] Implement the first six lessons and run the focused browser tests.
 
 | Lesson | Interaction | Verification |
 | --- | --- | --- |
@@ -48,9 +48,9 @@
 
 **Files** — The same Week 13 slide and widget files and `deck/tests/e2e.test.mjs`.
 
-- [ ] Add browser assertions for the stopped decoder trace, the two token-feedback modes, the cross-attention sources, unchanged weights after swapping values, the causal-mask rows, and the recap’s Start check link. Confirm the new assertions fail before these lessons are added.
-- [ ] Implement lessons c07–c12 and the recap. Keep diagrams legible when the fallback font runs wider. Show c and h on separate tracks, and label Q, K, and V wherever their source matters.
-- [ ] Run the focused browser tests. Verify that a checked answer and language survive opening its revisit lesson and returning.
+- [x] Add browser assertions for the stopped decoder trace, the two token-feedback modes, the cross-attention sources, unchanged weights after swapping values, the causal-mask rows, and the recap’s Start check link. Confirm the new assertions fail before these lessons are added.
+- [x] Implement lessons c07–c12 and the recap. Keep diagrams legible when the fallback font runs wider. Show c and h on separate tracks, and label Q, K, and V wherever their source matters.
+- [x] Run the focused browser tests. Verify that a checked answer and language survive opening its revisit lesson and returning.
 
 | Lesson | Interaction | Verification |
 | --- | --- | --- |
@@ -64,7 +64,7 @@
 
 ## 4. Verify the complete chapter
 
-- [ ] Run `python deck/build.py`, `npm --prefix deck test`, and `npm --prefix deck run e2e`. The Week 13 standalone file has 22 routes including Outline. The combined file includes every built week available on the branch.
-- [ ] Open the standalone and combined files with the browser offline. Visit every Week 13 route and watch for script errors. Check all seven cards in both languages, the glossary, and direct links. Exercise Reset and keyboard controls for each interaction.
-- [ ] Capture each initial and revealed lesson at 1600 × 900. Check the selected font and fallback for clipped labels, diagram overlap, and teaching content entering the footer. Keep mathematical labels in the diagrams and extended explanation in Notes.
-- [ ] Run `git diff --check` and review the changes against the storyboard before committing the implementation on `feat/week-13`.
+- [x] Run `python deck/build.py`, `npm --prefix deck test`, and `npm --prefix deck run e2e`. The Week 13 standalone file has 22 routes including Outline. The combined file includes every built week available on the branch.
+- [x] Open the standalone and combined files with the browser offline. Visit every Week 13 route and watch for script errors. Check all seven cards in both languages, the glossary, and direct links. Exercise Reset and keyboard controls for each interaction.
+- [x] Capture each initial and revealed lesson at 1600 × 900. Check the selected font and fallback for clipped labels, diagram overlap, and teaching content entering the footer. Keep mathematical labels in the diagrams and extended explanation in Notes.
+- [x] Run `git diff --check` and review the changes against the storyboard before committing the implementation on `feat/week-13`.
