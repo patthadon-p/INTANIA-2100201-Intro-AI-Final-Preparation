@@ -1,6 +1,6 @@
 # Week 9 · Decision trees
 
-[Shared design and navigation](README.md) · [Week 9 knowledge pool](../../week-09-decision-tree/knowledge-pool.md) · [Lecture transcript](../../week-09-decision-tree/video_transcript.txt) · [Friend’s exam recap, §4](../../2100201_Final_Exam_Knowledge_Base.md)
+[Shared design and navigation](README.md) · [Week 9 knowledge pool](../../week-09-decision-tree/knowledge-pool.md) · [Lecture transcript](../../week-09-decision-tree/video_transcript.txt) · [Friend’s exam recap, §4](../../2100201_Final_Exam_Knowledge_Base.md) · [Terms](#terms--คำศัพท์)
 
 ## Title
 
@@ -36,17 +36,129 @@ Use fixed rows, scores and branch ordering throughout. Each activity has **Reset
 
 ## Conceptual exercises
 
-Show one card at a time in the selected language, default English. Think first, show the answer, then self-assess with **Got it** or **Review again**. The revisit link opens the named main slide and returns to the same card.
+Seven four-choice checks in the shared [question format](README.md#question-format). Each card opens in Thai, and **English** switches the whole card. Select a choice and press **Check answer** to see the feedback for that choice and the explanation. **Review this idea** opens the revisit slide and returns to the same card.
 
-| ID | EN prompt | TH prompt | EN reveal | TH reveal | Revisit |
-| --- | --- | --- | --- | --- | --- |
-| w09-q01 | An unflagged sample reads exactly 5. The next node tests “reading > 5”. Which leaf does it reach, and why? | ตัวอย่างที่ไม่มีสัญญาณเตือนมีค่าเท่ากับ 5 พอดี โหนดถัดไปทดสอบว่า “ค่าที่อ่านได้ > 5” ตัวอย่างจะไปถึงใบใด เพราะอะไร? | It reaches Routine. The flag test and the strict greater-than test are both false. | ไปถึงใบ “ปกติ” เพราะไม่มีสัญญาณเตือน และค่า 5 ก็ไม่มากกว่า 5 จึงไปตามกิ่ง “ไม่ใช่” ทั้งสองครั้ง | w09-c02 |
-| w09-q02 | Two trees fit all four reports. What favors the one-test tree, and what remains to be checked? | ต้นไม้สองต้นจำแนกรายงานทั้งสี่ฉบับได้ถูกต้อง อะไรทำให้ต้นที่ใช้การทดสอบเพียงครั้งเดียวน่าสนใจ และยังต้องตรวจสอบอะไรอีก? | It uses fewer tests for the same training predictions and is easier to trace. Its performance on fresh labeled reports still needs checking. | ต้นนี้ใช้เงื่อนไขน้อยกว่าแต่ให้ผลเหมือนกันกับชุดฝึก จึงไล่ตามกฎได้ง่ายกว่า ยังต้องวัดผลกับรายงานใหม่ที่ทราบคำตอบจริง | w09-c03 |
-| w09-q03 | Flag and Morning both divide A–D into groups of two. Why does Flag remove more uncertainty? | ทั้งสัญญาณเตือนและกะเช้าแบ่งรายงาน A–D เป็นกลุ่มละสองฉบับ ทำไมการแบ่งตามสัญญาณเตือนจึงลดความไม่แน่นอนได้มากกว่า? | Both Flag groups are pure, while each Morning group has one report of each class. Their weighted entropies are 0 and 1 bit respectively. | เมื่อแบ่งตามสัญญาณเตือน แต่ละกลุ่มมีเพียงคลาสเดียว แต่เมื่อแบ่งตามกะ แต่ละกลุ่มมีคลาสละหนึ่งฉบับ เอนโทรปีถ่วงน้ำหนักจึงเท่ากับ 0 และ 1 บิตตามลำดับ | w09-c05 |
-| w09-q04 | Two reports enter a pure child and six enter a child with entropy .9183. Why does the latter get three times the weight? | รายงานสองฉบับเข้าสู่โหนดลูกที่มีคลาสเดียว อีกหกฉบับเข้าสู่โหนดลูกที่มีเอนโทรปี .9183 ทำไมโหนดหลังจึงมีน้ำหนักเป็นสามเท่าของโหนดแรก? | Its share is 6/8 versus 2/8. The remaining entropy is about .689 bits. From a one-bit parent, the gain is about .311 bits. | โหนดหลังรับรายงาน 6/8 ของทั้งหมด ส่วนโหนดแรกรับ 2/8 เอนโทรปีที่เหลือจึงประมาณ .689 บิต หากโหนดแม่มีเอนโทรปี 1 บิต จะได้สารสนเทศเพิ่มประมาณ .311 บิต | w09-c06 |
-| w09-q05 | Why does gain ratio prefer Flag to sample ID when both have one bit of gain on A–D? | เมื่อการแบ่งตามสัญญาณเตือนและตามรหัสตัวอย่างต่างก็ให้ information gain 1 บิตกับรายงาน A–D เหตุใด gain ratio จึงให้คะแนนสัญญาณเตือนสูงกว่า? | The four singleton ID branches have two bits of branch-size entropy. The two equal Flag branches have one bit. Their gain ratios are ½ and 1, respectively. | การแยกตามรหัสได้สี่กิ่ง กิ่งละหนึ่งฉบับ เอนโทรปีของสัดส่วนแต่ละกิ่งจึงเท่ากับ 2 บิต ส่วนสัญญาณเตือนแบ่งเป็นสองกิ่งเท่ากัน จึงได้ 1 บิต ค่า gain ratio เท่ากับ ½ และ 1 ตามลำดับ | w09-c09 |
-| w09-q06 | A balanced binary node has entropy 1 and Gini .5. What do those two values say about its mix? | โหนดที่มีสองคลาสในสัดส่วนเท่ากันมีเอนโทรปี 1 และ Gini .5 ทั้งสองค่านี้บอกอะไรเกี่ยวกับการผสมกันของคลาส? | Both are the maximum for their own binary impurity measure. The node is equally mixed under both descriptions, which use different scales. | ทั้งสองค่าเป็นค่าสูงสุดของเกณฑ์นั้นเมื่อมีสองคลาส จึงบอกตรงกันว่าโหนดนี้มีสองคลาสผสมกันในสัดส่วนเท่ากัน แม้เกณฑ์ทั้งสองใช้สเกลต่างกัน | w09-c10 |
-| w09-q07 | A depth-4 tree wins on training rows but loses to depth 2 on validation rows. Which would you keep, and how do pre- and post-pruning differ? | ต้นไม้ลึก 4 ชั้นชนะบนชุดฝึก แต่แพ้ต้นไม้ลึก 2 ชั้นบนชุดตรวจสอบ ควรเลือกต้นใด และการตัดแต่งต้นไม้ก่อนกับหลังเติบโตต่างกันอย่างไร? | Keep depth 2 on the available validation evidence. Pre-pruning limits growth as the tree is built. Post-pruning removes branches after growth. | จากผลบนชุดตรวจสอบควรเลือกต้นที่ลึก 2 ชั้น การตัดแต่งแบบ pre-pruning จำกัดการแตกกิ่งระหว่างสร้างต้นไม้ ส่วน post-pruning ปล่อยให้ต้นไม้เติบโตก่อนแล้วจึงตัดกิ่งออก | w09-c11 |
+### w09-q01 · Answer C · Revisit w09-c02
+
+| Part | ไทย (default) | English |
+| --- | --- | --- |
+| Prompt | ต้นไม้ตัดสินใจต้นหนึ่งทดสอบที่ root ว่า “มีสัญญาณเตือนหรือไม่” (ใช่ → ตรวจซ้ำ) ถ้าไม่ใช่ จะทดสอบต่อว่า “ค่าที่อ่านได้ > 5 หรือไม่” (ใช่ → ตรวจซ้ำ, ไม่ใช่ → ปกติ) ตัวอย่างที่ไม่มีสัญญาณเตือนและอ่านค่าได้ 5 พอดี จะไปถึง leaf ใด | A tree tests “Flag present?” at the root (Yes → Recheck). If No, it tests “Reading > 5?” (Yes → Recheck, No → Routine). An unflagged sample reads exactly 5. Which leaf does it reach? |
+| A | ตรวจซ้ำ เพราะค่า 5 ถึงเกณฑ์ของการทดสอบ “ค่าที่อ่านได้ > 5” แล้ว | Recheck, because 5 meets the threshold of the “Reading > 5” test |
+| B | ตรวจซ้ำ เพราะตัวอย่างที่ไม่มีสัญญาณเตือนจะไปทางกิ่ง “ใช่” ของ root | Recheck, because an unflagged sample takes the root’s Yes branch |
+| C | ปกติ เพราะทั้ง “มีสัญญาณเตือน” และ “ค่าที่อ่านได้ > 5” เป็นเท็จ | Routine, because “Flag present” and “Reading > 5” are both false |
+| D | ไม่ถึง leaf ใดเลย เพราะค่าที่เท่ากับเกณฑ์ไม่มีกิ่งให้ไป | It reaches no leaf, because a value equal to the threshold has no branch |
+| Why C | ตัวอย่างไม่มีสัญญาณเตือน จึงไปทางกิ่ง “ไม่ใช่” ที่ root และเนื่องจาก 5 ไม่มากกว่า 5 จึงไปทาง “ไม่ใช่” อีกครั้งและถึง leaf “ปกติ” | The sample has no flag, so it takes No at the root. 5 is not greater than 5, so it takes No again and reaches Routine. |
+| If A | “> 5” คือมากกว่าอย่างเดียว (strict) ค่า 5 ไม่มากกว่า 5 การทดสอบจึงเป็นเท็จ และตัวอย่างไปทางกิ่ง “ไม่ใช่” | “> 5” is a strict test. 5 is not greater than 5, so the test is false and the sample takes the No branch. |
+| If B | กิ่ง “ใช่” ของ root มีไว้สำหรับตัวอย่างที่มีสัญญาณเตือน ตัวอย่างนี้ไม่มี จึงไปทาง “ไม่ใช่” แล้วไปทดสอบค่าที่อ่านได้ต่อ | The root’s Yes branch is for flagged samples. This sample is unflagged, so it goes to No and on to the reading test. |
+| If D | ทุกการทดสอบมีผลลัพธ์สองทางเสมอ ทุกตัวอย่างจึงไปถึง leaf หนึ่งใบพอดี ค่าที่เท่ากับเกณฑ์ทำให้ “> 5” เป็นเท็จ | Every test has two outcomes, so every sample reaches exactly one leaf. A value equal to the threshold makes “> 5” false. |
+
+### w09-q02 · Answer A · Revisit w09-c03
+
+| Part | ไทย (default) | English |
+| --- | --- | --- |
+| Prompt | ต้นไม้สองต้นทำนายรายงานในชุดฝึก (training set) ทั้งสี่ฉบับได้ถูกต้อง ต้นที่ 1 ใช้การทดสอบหนึ่งครั้งต่อรายงาน ส่วนต้นที่ 2 ใช้สองครั้ง ข้อใดถูกต้อง | Two trees predict all four training reports correctly. Tree 1 uses one test per report and Tree 2 uses two. Which statement is correct? |
+| A | ต้นที่ 1 เรียบง่ายและไล่ตามได้ง่ายกว่า แต่ทั้งสองต้นยังต้องทดสอบกับรายงานใหม่ที่ทราบคำตอบ | Tree 1 is simpler to trace, but both trees still need testing on new labeled reports |
+| B | ต้นที่ 1 รับประกันได้ว่าเป็นต้นไม้ที่เล็กที่สุดที่เป็นไปได้ จึงไม่ต้องตรวจสอบอะไรเพิ่ม | Tree 1 is guaranteed to be the smallest possible tree, so no further check is needed |
+| C | ทั้งสองต้นจะทำงานกับรายงานใหม่ได้ดีเท่ากัน เพราะความแม่นยำบนชุดฝึกเท่ากัน | Both trees will do equally well on new reports, because their training accuracy is equal |
+| D | ต้นที่ 2 จะทำนายรายงานใหม่ได้ดีกว่า เพราะการทดสอบที่มากกว่าเก็บข้อมูลได้มากกว่าเสมอ | Tree 2 will predict new reports better, because more tests always capture more information |
+| Why A | เมื่อทำนายชุดฝึกได้เหมือนกัน ต้นที่ใช้การทดสอบน้อยกว่าเรียบง่ายกว่าและน่าเลือกกว่า แต่ความแม่นยำบนชุดฝึกอย่างเดียวไม่ได้บอกว่าต้นไม้จะทำงานกับรายงานใหม่ได้ดีแค่ไหน | With the same training predictions, the tree with fewer tests is simpler and preferred. Training accuracy alone does not show how a tree will do on new reports. |
+| If B | การสร้างต้นไม้แบบ greedy เลือก split ที่ดี ณ แต่ละโหนด ไม่ได้รับประกันว่าจะได้ต้นที่เล็กที่สุด และต้นที่เล็กก็ยังต้องทดสอบกับข้อมูลใหม่ | Greedy tree growing picks a good split at each node without guaranteeing the smallest tree, and a small tree still needs testing on new data. |
+| If C | ความแม่นยำบนชุดฝึกที่เท่ากันไม่ได้บอกอะไรเกี่ยวกับข้อมูลใหม่ ต้องใช้รายงานที่แยกไว้ (held-out) และทราบคำตอบจึงจะเห็นว่าต้นไม้ generalize ได้ดีแค่ไหน | Equal training accuracy says nothing about new data. Only held-out reports with known labels show how well each tree generalizes. |
+| If D | การทดสอบที่เพิ่มขึ้นอาจไปจำลักษณะเฉพาะของชุดฝึก (overfit) จึงไม่ได้ทำให้ทำนายข้อมูลใหม่ได้ดีขึ้นเสมอไป | Extra tests can fit quirks of the training rows (overfitting), so they do not always improve predictions on new reports. |
+
+### w09-q03 · Answer B · Revisit w09-c05
+
+| Part | ไทย (default) | English |
+| --- | --- | --- |
+| Prompt | รายงาน A–D มีสองฉบับที่ต้องตรวจซ้ำ (A, B) และสองฉบับที่ปกติ (C, D) การแบ่งตามสัญญาณเตือนได้กลุ่ม {A, B} และ {C, D} ส่วนการแบ่งตามกะเช้าได้ {A, C} และ {B, D} ทั้งสองแบบได้กลุ่มละสองฉบับ ทำไมการแบ่งตามสัญญาณเตือนจึงลดความไม่แน่นอนได้มากกว่า | Reports A and B are Recheck, and C and D are Routine. Splitting on Flag gives {A, B} and {C, D}. Splitting on Morning gives {A, C} and {B, D}. Both make two groups of two. Why does Flag remove more uncertainty? |
+| A | การแบ่งตามสัญญาณเตือนได้กลุ่มที่ใหญ่กว่า entropy ของแต่ละกลุ่มจึงมีน้ำหนักมากกว่า | Flag makes larger groups, so each group’s entropy carries more weight |
+| B | แต่ละกลุ่มของสัญญาณเตือนมีคลาสเดียว ส่วนแต่ละกลุ่มของกะเช้ามีคลาสละหนึ่งฉบับ | Each Flag group holds one class, while each Morning group holds one report of each class |
+| C | สัญญาณเตือนอยู่คอลัมน์แรกของตาราง จึงได้ information gain มากกว่าตามกฎ | Flag is the first column in the table, so it gets the larger information gain by rule |
+| D | กะเช้าลดความไม่แน่นอนได้มากกว่า แต่เลือกสัญญาณเตือนเพราะวัดได้ง่ายกว่า | Morning removes more uncertainty, but Flag is preferred because it is easier to measure |
+| Why B | กลุ่มของสัญญาณเตือนเป็นกลุ่มบริสุทธิ์ (pure) entropy ถ่วงน้ำหนักจึงเป็น 0 และได้ information gain 1 บิต ส่วนกลุ่มของกะเช้าผสมกัน 50–50 entropy ถ่วงน้ำหนักยังเป็น 1 บิต จึงได้ gain 0 | Flag’s groups are pure, so their weighted entropy is 0 and the gain is 1 bit. Morning’s groups are 50–50, so their weighted entropy stays at 1 bit and the gain is 0. |
+| If A | ทั้งสองแบบแบ่งเป็นกลุ่มละสองฉบับเท่ากัน ขนาดและน้ำหนักของกลุ่มจึงเท่ากัน สิ่งที่ต่างกันคือการผสมกันของคลาสในแต่ละกลุ่ม | Both splits make two groups of two, so the group sizes and weights are identical. The difference is the mix of labels inside each group. |
+| If C | ลำดับคอลัมน์ไม่มีผล ต้นไม้เปรียบเทียบตัวเลือกจาก entropy ที่เหลือหลังแบ่ง ซึ่งเป็น 0 บิตสำหรับสัญญาณเตือนและ 1 บิตสำหรับกะเช้า | Column order has no effect. A tree compares candidates by the entropy they leave: 0 bits for Flag and 1 bit for Morning. |
+| If D | การแบ่งตามกะเช้าทำให้แต่ละกลุ่มผสมกันเท่าๆ กัน entropy ถ่วงน้ำหนักเป็น 1 บิต information gain จึงเป็น 0 ส่วนสัญญาณเตือนได้ gain เต็ม 1 บิต | Morning leaves each group evenly mixed, with a weighted entropy of 1 bit, so its information gain is 0. Flag gains the full 1 bit. |
+
+### w09-q04 · Answer D · Revisit w09-c06
+
+| Part | ไทย (default) | English |
+| --- | --- | --- |
+| Prompt | รายงานแปดฉบับแบ่งเป็นตรวจซ้ำสี่ฉบับและปกติสี่ฉบับ (entropy ของโหนดแม่ = 1 บิต) การแบ่งครั้งหนึ่งส่งตรวจซ้ำ 2 ฉบับไปทางซ้าย และส่งตรวจซ้ำ 2 ฉบับกับปกติ 4 ฉบับไปทางขวา entropy ของโหนดลูกขวาประมาณ 0.918 บิต information gain ของการแบ่งนี้เท่ากับเท่าใด | Eight reports are four Recheck and four Routine (parent entropy 1 bit). A split sends 2 Recheck left, and 2 Recheck and 4 Routine right. The right child’s entropy is about 0.918 bits. What is the information gain? |
+| A | ประมาณ 0.541 บิต | About 0.541 bits |
+| B | ประมาณ 0.689 บิต | About 0.689 bits |
+| C | ประมาณ 0.082 บิต | About 0.082 bits |
+| D | ประมาณ 0.311 บิต | About 0.311 bits |
+| Why D | entropy ถ่วงน้ำหนักที่เหลือคือ (2/8) × 0 + (6/8) × 0.918 ≈ 0.689 บิต ดังนั้น information gain = 1 − 0.689 ≈ 0.311 บิต | The weighted remainder is (2/8) × 0 + (6/8) × 0.918 ≈ 0.689 bits, so the gain is 1 − 0.689 ≈ 0.311 bits. |
+| If A | คำตอบนี้เฉลี่ยโหนดลูกสองโหนดเท่ากัน คือ 1 − (0 + 0.918)/2 ต้องถ่วงน้ำหนักแต่ละโหนดลูกตามสัดส่วนจำนวนรายงาน คือ 2/8 และ 6/8 | This averages the two children equally: 1 − (0 + 0.918)/2. Weight each child by its share of the reports, 2/8 and 6/8. |
+| If B | 0.689 คือ entropy ถ่วงน้ำหนักที่เหลือหลังแบ่ง ต้องนำไปลบออกจาก 1 บิตของโหนดแม่ก่อนจึงได้ information gain | 0.689 is the weighted entropy left after the split. Subtract it from the parent’s 1 bit to get the information gain. |
+| If C | คำตอบนี้ลบด้วย entropy ของโหนดลูกขวาโดยตรง คือ 1 − 0.918 โดยไม่คูณน้ำหนัก 6/8 | This subtracts the right child’s entropy directly, 1 − 0.918, without its 6/8 weight. |
+
+### w09-q05 · Answer C · Revisit w09-c09
+
+| Part | ไทย (default) | English |
+| --- | --- | --- |
+| Prompt | สำหรับรายงาน A–D การแบ่งตามสัญญาณเตือนได้สองกิ่ง กิ่งละสองฉบับ ส่วนการแบ่งตามรหัสตัวอย่าง (ID) ได้สี่กิ่ง กิ่งละหนึ่งฉบับ ทั้งสองแบบได้ information gain 1 บิต gain ratio ของทั้งสองแบบเท่ากับเท่าใด | On reports A–D, Flag makes two branches of two reports, and sample ID makes four branches of one. Both have an information gain of 1 bit. What are their gain ratios? |
+| A | สัญญาณเตือน ½ และ ID 1 เพราะทุกกิ่งของ ID เป็นกลุ่มบริสุทธิ์ | Flag ½ and ID 1, because every ID branch is pure |
+| B | เท่ากับ 1 ทั้งคู่ เพราะ information gain เท่ากัน | Both 1, because their information gains are equal |
+| C | สัญญาณเตือน 1 และ ID ½ เพราะ entropy ของขนาดกิ่งของ ID เท่ากับ 2 บิต | Flag 1 and ID ½, because ID’s branch-size entropy is 2 bits |
+| D | สัญญาณเตือน 1 และ ID 2 เพราะ ID สร้างกิ่งมากกว่าสองเท่า | Flag 1 and ID 2, because ID creates twice as many branches |
+| Why C | สัญญาณเตือนมีสองกิ่งขนาดเท่ากัน entropy ของขนาดกิ่ง (split information) จึงเป็น 1 บิต ได้ 1/1 = 1 ส่วน ID มีสี่กิ่ง กิ่งละหนึ่งฉบับ ได้ 2 บิต จึงได้ 1/2 = ½ gain ratio จึงลงโทษการแบ่งที่สร้างกิ่งเล็กๆ จำนวนมาก | Flag’s two equal branches have a branch-size entropy (split information) of 1 bit, so 1/1 = 1. ID’s four single-report branches have 2 bits, so 1/2 = ½. Gain ratio penalizes splits into many tiny branches. |
+| If A | ค่าสลับกัน gain ratio หารด้วย entropy ของขนาดกิ่ง ซึ่งของ ID มากกว่า ID จึงได้ค่าน้อยกว่า | The values are swapped. Gain ratio divides by the branch-size entropy, which is larger for ID, so ID gets the smaller ratio. |
+| If B | gain ratio ต้องหารด้วย entropy ของขนาดกิ่งด้วย ซึ่งเป็น 1 บิตสำหรับสัญญาณเตือนและ 2 บิตสำหรับ ID gain ที่เท่ากันจึงให้ ratio ต่างกัน | Gain ratio also divides by the branch-size entropy: 1 bit for Flag and 2 bits for ID. Equal gains therefore give different ratios. |
+| If D | คำตอบนี้คูณด้วย entropy ของขนาดกิ่ง แต่ gain ratio ต้องหาร ID จึงได้ 1/2 = ½ | This multiplies by the branch-size entropy. Gain ratio divides by it, so ID gets 1/2 = ½. |
+
+### w09-q06 · Answer A · Revisit w09-c10
+
+| Part | ไทย (default) | English |
+| --- | --- | --- |
+| Prompt | โหนดหนึ่งมีสองคลาส คือตรวจซ้ำและปกติ ในสัดส่วน 50–50 โหนดนี้มี entropy 1 บิต และ Gini impurity 0.5 ค่าทั้งสองบอกอะไร | A node holds Recheck and Routine reports 50–50. Its entropy is 1 bit and its Gini impurity is 0.5. What do these values show? |
+| A | ทั้งสองค่าเป็นค่าสูงสุดของเกณฑ์นั้น โหนดนี้จึงผสมกันมากที่สุดเท่าที่โหนดสองคลาสจะเป็นได้ | Both are the maximum of their own measure, so the node is as mixed as a two-class node can be |
+| B | Gini มองว่าโหนดนี้ผสมกันเพียงครึ่งเดียวของที่ entropy มอง สองเกณฑ์จึงขัดแย้งกัน | Gini rates the node half as mixed as entropy does, so the two measures disagree |
+| C | ค่า entropy ผิด เพราะเกณฑ์วัด impurity มีค่าเกิน 0.5 ไม่ได้ | The entropy is wrong, because impurity measures cannot be larger than 0.5 |
+| D | โหนดนี้บริสุทธิ์ เพราะ entropy เท่ากับ 1 หมายถึงมีคลาสเดียวทั้งโหนด | The node is pure, because an entropy of 1 means a single class fills the node |
+| Why A | เมื่อมีสองคลาส entropy สูงสุดที่ 1 บิต และ Gini สูงสุดที่ 1 − (0.5² + 0.5²) = 0.5 ทั้งคู่เกิดที่สัดส่วน 50–50 เมื่อเปรียบเทียบ split ต่างๆ ให้ใช้เกณฑ์เดียวกันทั้งหมด เพราะสเกลต่างกัน | With two classes, entropy peaks at 1 bit and Gini at 1 − (0.5² + 0.5²) = 0.5, both at a 50–50 mix. Compare candidate splits with one criterion, because the scales differ. |
+| If B | entropy และ Gini ใช้สเกลต่างกัน คือ 0 ถึง 1 บิต และ 0 ถึง 0.5 ในกรณีนี้ทั้งสองบอกตรงกันว่าผสมกันมากที่สุด | Entropy and Gini use different scales, 0 to 1 bit and 0 to 0.5. Here both say the same thing: the node is as mixed as possible. |
+| If C | entropy ของสองคลาสมีค่าตั้งแต่ 0 ถึง 1 บิต ค่าสูงสุด 0.5 เป็นของ Gini เท่านั้น | Two-class entropy runs from 0 to 1 bit. The maximum of 0.5 belongs to Gini only. |
+| If D | โหนดบริสุทธิ์มี entropy เท่ากับ 0 ไม่ใช่ 1 entropy 1 บิตหมายถึงสองคลาสผสมกันเท่าๆ กัน | A pure node has an entropy of 0, not 1. An entropy of 1 bit means the two classes are evenly mixed. |
+
+### w09-q07 · Answer B · Revisit w09-c11
+
+| Part | ไทย (default) | English |
+| --- | --- | --- |
+| Prompt | ต้นไม้ลึก 4 ชั้นได้ความแม่นยำ 100% บนชุดฝึก แต่ได้ 65% บนชุดตรวจสอบ (validation set) ส่วนต้นไม้ลึก 2 ชั้นได้ 90% และ 85% ตามลำดับ ควรเลือกต้นไม้ต้นใด และ pre-pruning กับ post-pruning ต่างกันอย่างไร | A depth-4 tree scores 100% on training reports but 65% on validation reports. A depth-2 tree scores 90% and 85%. Which tree should you keep, and how do pre-pruning and post-pruning differ? |
+| A | ลึก 4 ชั้น เพราะทำนายชุดฝึกได้ถูกทั้งหมด การ pruning จำเป็นเฉพาะเมื่อความแม่นยำบนชุดฝึกต่ำ | Depth 4, because it fits every training report; pruning is needed only when training accuracy is low |
+| B | ลึก 2 ชั้น โดย pre-pruning จำกัดการเติบโตระหว่างสร้างต้นไม้ ส่วน post-pruning ตัดกิ่งออกหลังต้นไม้โตเต็มที่แล้ว | Depth 2; pre-pruning limits growth while the tree is built, and post-pruning removes branches after it is grown |
+| C | ลึก 2 ชั้น โดย pre-pruning ตัดกิ่งออกหลังต้นไม้โตเต็มที่แล้ว ส่วน post-pruning จำกัดการเติบโตระหว่างสร้างต้นไม้ | Depth 2; pre-pruning removes branches after the tree is grown, and post-pruning limits growth while it is built |
+| D | ต้นใดก็ได้ เพราะความแม่นยำบนชุดตรวจสอบวัดสิ่งเดียวกับความแม่นยำบนชุดฝึก | Either tree, because validation accuracy measures the same thing as training accuracy |
+| Why B | ต้นลึก 2 ชั้นทำได้ดีกว่าบนข้อมูลที่แยกไว้ (85% เทียบกับ 65%) จึงคาดว่าจะ generalize ได้ดีกว่า pre-pruning หยุดการเติบโตตั้งแต่ระหว่างสร้าง เช่น จำกัดความลึก ส่วน post-pruning ปล่อยให้ต้นไม้โตก่อนแล้วจึงตัดกิ่ง | Depth 2 does better on held-out reports (85% against 65%), so it should generalize better. Pre-pruning stops growth early, for example with a depth cap. Post-pruning grows the tree first and then cuts branches. |
+| If A | ความแม่นยำบนชุดฝึกที่สมบูรณ์แต่ความแม่นยำบนชุดตรวจสอบต่ำกว่า คือสัญญาณของ overfitting ซึ่งเป็นกรณีที่ pruning มีไว้แก้ | Perfect training accuracy with weaker validation accuracy is the sign of overfitting, which is exactly what pruning addresses. |
+| If C | นิยามสลับกัน “pre” ทำงานก่อนหรือระหว่างการเติบโต เช่น จำกัดความลึก ส่วน “post” ตัดแต่งต้นไม้ที่โตเต็มที่แล้ว | The definitions are swapped. “Pre” acts before or during growth, such as a depth cap. “Post” trims a fully grown tree. |
+| If D | ชุดตรวจสอบไม่ได้ใช้ในการฝึก จึงใช้ประมาณประสิทธิภาพกับข้อมูลใหม่ได้ ความแม่นยำบนชุดฝึกบอก overfitting ไม่ได้ | Validation reports were not used for training, so they estimate performance on new data. Training accuracy alone cannot reveal overfitting. |
+
+## Terms · คำศัพท์
+
+Show these in the week’s **Terms · คำศัพท์** drawer. *Heard in lecture* gives the form found in the Week 9 transcript, in Thai or English. *Thai wording* is standard Thai for the deck (S). “ใช้คำภาษาอังกฤษ” means the English term is normally kept in Thai text.
+
+| English term | Heard in lecture | Thai wording | คำอธิบาย | First slide |
+| --- | --- | --- | --- | --- |
+| decision tree | ต้นไม้ตัดสินใจ, decision tree | ต้นไม้ตัดสินใจ | โมเดลที่ถามคำถามทีละข้อ แล้วส่งตัวอย่างไปตามกิ่งจนได้คำทำนาย | w09-c02 |
+| attribute, feature | แอตทริบิวต์, ฟีเจอร์ | คุณลักษณะ | ข้อมูลนำเข้าที่ใช้ทดสอบ เช่น สัญญาณเตือนหรือค่าที่อ่านได้ | w09-c01 |
+| class | คลาส | คลาส | คำตอบที่ต้นไม้ต้องทำนาย เช่น ตรวจซ้ำหรือปกติ | w09-c01 |
+| training data | เทรน, training | ข้อมูลฝึก | ข้อมูลที่ทราบคำตอบและใช้สร้างต้นไม้ | w09-c01 |
+| root node | รูทโหนด | โหนดราก | โหนดแรกที่ทุกตัวอย่างต้องผ่าน | w09-c02 |
+| branch | กิ่ง | กิ่ง | ผลลัพธ์หนึ่งทางของการทดสอบที่โหนด | w09-c02 |
+| leaf | leaf | โหนดใบ | ปลายทางของเส้นทางที่ให้คำทำนาย | w09-c02 |
+| greedy | greedy | ใช้คำภาษาอังกฤษ | เลือก split ที่ดีที่สุด ณ โหนดปัจจุบัน โดยไม่รับประกันว่าจะได้ต้นไม้ที่เล็กที่สุด | w09-c03 |
+| entropy | เอนโทรปี, entropy | เอนโทรปี | ความไม่แน่นอนของคลาสในกลุ่ม หน่วยเป็นบิต กลุ่มบริสุทธิ์มีค่า 0 | w09-c04 |
+| split | แบ่ง, split | การแบ่ง | การแยกตัวอย่างตามผลการทดสอบหนึ่งครั้ง | w09-c05 |
+| pure | เพียว | บริสุทธิ์ | กลุ่มที่มีคลาสเดียว | w09-c05 |
+| information gain | information, เกน | ใช้คำภาษาอังกฤษ | entropy ของโหนดแม่ลบด้วย entropy ถ่วงน้ำหนักของโหนดลูก | w09-c07 |
+| gain ratio | ratio | ใช้คำภาษาอังกฤษ | information gain หารด้วย entropy ของขนาดกิ่ง (split information) | w09-c09 |
+| Gini impurity | จีนี่, impurity | ใช้คำภาษาอังกฤษ | 1 − Σp² มีค่า 0 เมื่อบริสุทธิ์ และสูงสุด 0.5 เมื่อสองคลาสผสมกันเท่าๆ กัน | w09-c10 |
+| overfitting | overfit, overfitting | ใช้คำภาษาอังกฤษ | ต้นไม้จำรายละเอียดเฉพาะของข้อมูลฝึก จนทำนายข้อมูลใหม่ได้แย่ลง | w09-c11 |
+| validation set | validation | ชุดข้อมูลตรวจสอบ | ข้อมูลที่ทราบคำตอบแต่ไม่ได้ใช้ฝึก ใช้เลือกขนาดของต้นไม้ | w09-c11 |
+| pre-pruning, post-pruning | pruning | ใช้คำภาษาอังกฤษ | pre-pruning หยุดการเติบโตระหว่างสร้าง ส่วน post-pruning ตัดกิ่งหลังต้นไม้โตแล้ว | w09-c11 |
 
 ## Source reconciliation and omissions
 
