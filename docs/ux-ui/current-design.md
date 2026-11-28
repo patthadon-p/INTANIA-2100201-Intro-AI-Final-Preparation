@@ -1,5 +1,7 @@
 # Current UX/UI design of the review deck
 
+> **Historical.** This describes the first Week 9 pilot. It was replaced by [Draft C](selected-design.md), implemented on 28 November 2026; see [implemented-c/](implemented-c/) for screenshots of the current deck.
+
 This brief records the interactive deck as it is built today, at the Week 9 pilot on `main` (merge `5259873`). Use it as the starting point for a redesign. Rewrite the parts you want changed, then send the revised brief back so the deck can be rebuilt to match.
 
 The screenshots in [`screens/`](screens/) come from the built file at 1600 × 900 (wide) and 390 × 844 (phone). Section 10 lists the problems already visible in them.

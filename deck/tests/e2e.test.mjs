@@ -967,3 +967,25 @@ describe("phone reading and accessibility", () => {
     await context.close();
   });
 });
+
+describe("built files", () => {
+  test("week-09.html and deck.html open offline with every route and question", async () => {
+    for (const name of ["week-09.html", "deck.html"]) {
+      const context = await browser.newContext({ viewport: WIDE });
+      const page = await context.newPage();
+      const external = [];
+      page.on("request", (r) => { if (!/^(file|data|about):/.test(r.url())) external.push(r.url()); });
+      const errors = [];
+      page.on("pageerror", (e) => errors.push(e.message));
+      await page.goto(new URL(`../dist/${name}`, import.meta.url).href + "#outline");
+      const ids = await page.evaluate(() => [...document.querySelectorAll("#slides > section")].map((s) => s.id));
+      const want = ["outline", "w09-title", ...Array.from({ length: 12 }, (_, i) => `w09-c${String(i + 1).padStart(2, "0")}`), "w09-summary", ...Array.from({ length: 7 }, (_, i) => `w09-q0${i + 1}`)];
+      assert.deepEqual(ids, want, name);
+      await page.goto(new URL(`../dist/${name}`, import.meta.url).href + "#w09-q07");
+      assert.equal(await page.locator("section#w09-q07 input[type=radio]").count(), 4);
+      assert.deepEqual(external, [], `${name} requested ${external.join(", ")}`);
+      assert.deepEqual(errors, []);
+      await context.close();
+    }
+  });
+});

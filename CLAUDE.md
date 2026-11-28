@@ -9,7 +9,7 @@ This is a study and teaching project for the final exam of Chulalongkorn's 21002
 - `week-NN-*/knowledge-pool.md`: one study pool per lecture, next to that lecture's sources. These are complete.
 - `docs/html-slide-spec/`: the specification for a future static interactive HTML deck. `README.md` covers the shared design, navigation, bilingual checks, and acceptance criteria. `week-NN.md` holds the per-week storyboards. `source-audit.md` holds the evidence cross-check. These are complete and awaiting review.
 - `docs/superpowers/`: design specs and plans, including the Week 9 HTML pilot plan.
-- `deck/`: the interactive HTML deck. Week 9 is built; build Week 12 next to test the dense grids, then the rest (README.md, "Next steps").
+- `deck/`: the interactive HTML deck. Week 9 is built in the approved Draft C worked-example design (`docs/ux-ui/selected-design.md`); build Week 12 next, then the rest (README.md, "Next steps").
 
 Each week builds to its own HTML file, and `deck.html` combines every built week into **one self-contained file**. Two or three mock exam sets come later, on the reserved `#m1-q01` routes.
 
@@ -28,10 +28,10 @@ python -m unittest deck.tests.test_build -k terms                 # one build te
 - **Build** (`deck/build.py`, standard library only) inlines `src/shell/*.css|js`, each built week's `slides.html` and `widgets.js`, and embedded JSON into `src/template.html`. Output must have no external URLs. A week counts as built when `src/weeks/week-NN/slides.html` exists.
 - **Checks and term lists are parsed from the storyboard Markdown** (`docs/html-slide-spec/week-NN.md`), so edit questions there, never in code. A malformed check block fails the build with its ID.
 - **Shell** (`src/shell/`): `core.js` holds the pure logic (route order, hash parsing, labels, and progress state, where the first answer counts). It runs in Node tests and the browser. `shell.js` holds the router, navigation, outline, drawers, keyboard, `localStorage` progress, and the widget lifecycle. `checks.js` holds the Thai-first card and end panel. `figures.js` holds the SVG helpers, `entropy`/`gini`/`fmt`, report tags, and class markers (triangle = Recheck, dot = Routine).
-- **Slides** are hand-written sections in `slides.html`. Each has a headline, a `.fig-body[data-widget]`, a `.caption`, a `.panel` with `[data-controls]`, "Why this works" and "Text version" details, and a hidden `aside.sources`.
-- **Widgets** register with `Deck.widget(name, ctx => …)`. On every slide entry and every Reset, the shell restores the original markup and calls the widget again. Give interactive buttons `role` options (rendered as `data-role`); the e2e tests select by them.
-- **Styling:** the wide view scales a 1600×900 stage with `--u`. The narrow view (≤899 px or portrait) overrides the `--fs-*` tokens in px, so new font sizes must use a token, never a bare `calc(N * var(--u))`. SVG text sizes are in viewBox units.
-- **Tests:** hash routing is asynchronous, so in e2e tests wait with `settled(page, id)` or `shown(locator)` after a navigation, not `isVisible()`. Screenshot new slides at 1600×900 and 390×844 before calling them done.
+- **Slides** are hand-written sections in `slides.html`, composed as worked examples: `.headline`, `.premise`, a `.working-area` holding `.working-input` (left) and `.fig-body[data-widget]` (right; `style="--split: 40%"` sets the input share, `.single` drops it), `.equation-band`, `[data-controls]`, the live `.caption` (the one takeaway), a hidden `.notes-content` (original lead, "Why this works" and the full Text version, shown by Notes) and a hidden `aside.sources`. There is no side panel.
+- **Widgets** register with `Deck.widget(name, ctx => …)`. `ctx` gives `figure`, `input`, `controls`, `caption(text)`, `equation(html)`, `button(label, fn, {primary, pressed, role})`, `group(label)`, `compact()` and `onLayout(fn)`. On every slide entry and every Reset the shell restores the original markup and calls the widget again. Keep state in the widget, render inputs, figure, equation and caption from it, and redraw the figure in `onLayout` without resetting state. Give interactive buttons a `role` (rendered as `data-role`); the e2e tests select by it.
+- **Styling:** follow `docs/ux-ui/selected-design.md` (white/purple palette, 64/40/36/32 px type on the 1600×900 stage). Desktop SVGs are drawn at natural size with `DeckFig.canvas` (one unit = one stage px, labels 32 px); phones (`(max-width: 899px), (orientation: portrait)`) get a separate 320-unit geometry with 22 px labels. Equations come from `DeckFig.eq([...terms])` and break only between terms; join log terms with `&nbsp;`. New font sizes must use a `--fs-*` token, never a bare `calc(N * var(--u))`.
+- **Tests:** hash routing is asynchronous, so in e2e tests wait with `settled(page, id)` or `shown(locator)` after a navigation, not `isVisible()`. Layout tests check the stacking order above the footer, displayed SVG label size (`minSvgText`: 32 px desktop, 22 px phone), phone overflow and 44 px touch targets. Screenshot new slides at 1600×900, 390×844 and 360×800, initial and revealed, before calling them done.
 
 ## Week numbering
 
@@ -118,7 +118,7 @@ Checks are **four-choice questions that open in Thai**, matching the exam, with 
 
 Any new or edited check needs both languages, with the same data, notation, choice order, and answer in each. Thai copy keeps the English technical terms the lecture uses. The deck chrome and the teaching slides are in English.
 
-The visual system is in `docs/html-slide-spec/README.md`: the TH SarabunPSK typeface, a fixed color palette, a 1600×900 reference stage, and text budgets. Follow it rather than inventing new styles. TH SarabunPSK is assumed to be installed on every learner's device. Reference it by name and never embed, subset, or commit the font files.
+The approved visual design is `docs/ux-ui/selected-design.md` (Draft C, worked example). It supersedes the visual template in `docs/html-slide-spec/README.md`, and `docs/ux-ui/current-design.md` is historical. TH SarabunPSK is assumed to be installed on every learner's device. Reference it by name and never embed, subset, or commit the font files.
 
 ## Git workflow
 
