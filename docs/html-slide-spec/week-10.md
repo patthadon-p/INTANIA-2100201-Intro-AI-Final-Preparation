@@ -27,19 +27,128 @@ Evidence uses T for transcript lines, P for one-based physical PDF pages, K for 
 **Conclusion · `w10-summary`**  
 **“Choose the comparison, then check the readings.”** One source table feeds two branches. *Group* leads to the k-center strip and cut tree. *Represent* leads to a PCA variance bar and B’s t-SNE neighbor list. All four point back to the same field measurements. Takeaway: “A model can suggest which sites to compare. The original measurements help explain their similarities.” T 86–119, 1538–1585, 2045–2102; P 6–10, 51–55, 97, 124–129; K §5; S.
 
-## Seven exercise cards
+## Conceptual exercises
 
-**Draft format.** These checks were written before the switch to four-choice, Thai-first questions. Before building this week, convert each one to the [question format](README.md#question-format). Keep the IDs, the revisit targets, and the idea each question tests.
+### w10-q01 · Answer C · Revisit w10-c01
 
-| ID | EN prompt | TH prompt | EN reveal | TH reveal | Revisit |
-| --- | --- | --- | --- | --- | --- |
-| w10-q01 | Two maps give every site a different group number but keep the same sites together. What changed? | แผนที่สองฉบับใช้เลขกลุ่มต่างกัน แต่สถานีที่อยู่กลุ่มเดียวกันยังอยู่ด้วยกันทุกคู่ สิ่งใดเปลี่ยนไป? | Only the names changed. Membership depends on which sites share a group. | เปลี่ยนแค่ชื่อกลุ่ม ให้ดูว่าสถานีใดอยู่ด้วยกัน เลขที่ใช้เรียกกลุ่มจะเป็นเลขใดก็ได้ | w10-c01 |
-| w10-q02 | For sites at 0 and 2, why can a K-Means center sit at 1 even though there is no station there? | ถ้าสถานีสองแห่งมีค่า 0 กับ 2 เหตุใดจุดศูนย์กลางของ K-Means จึงอยู่ที่ 1 ได้ ทั้งที่ไม่มีสถานีใดวัดได้ค่านี้? | The center is the group mean. At 1 the squared distances sum to 2, down from 4 at center 0. | จุดศูนย์กลางคือค่าเฉลี่ยของสมาชิก เมื่อเลื่อนจาก 0 ไปที่ 1 ผลรวมระยะทางกำลังสองลดจาก 4 เหลือ 2 | w10-c03 |
-| w10-q03 | A site changes its nearest neighbor after conductivity and temperature are standardized. Why is that possible? | เหตุใดสถานีที่ใกล้ที่สุดจึงเปลี่ยนได้ เมื่อปรับค่าการนำไฟฟ้าและอุณหภูมิให้เป็นมาตรฐาน? | Dividing each feature by its own spread changes how much it contributes to distance. The original readings stay the same. | การหารแต่ละตัวแปรด้วยส่วนเบี่ยงเบนมาตรฐานของตัวเองทำให้น้ำหนักของตัวแปรในการคำนวณระยะทางเปลี่ยน แม้ค่าที่วัดได้จะเท่าเดิม | w10-c04 |
-| w10-q04 | For four sites, k = 4 gives zero inertia. Why might an engineer still choose k = 2? | เมื่อมีสี่สถานี การตั้ง k = 4 ทำให้ inertia เป็นศูนย์ เหตุใดวิศวกรจึงอาจเลือก k = 2? | One center per site gives a perfect fit but no grouping across sites. Two centers capture most of the improvement here and provide shared sampling groups. | ถ้าแต่ละสถานีมีศูนย์กลางของตัวเอง ระยะทางจะเป็นศูนย์ทุกจุด แต่ในตัวอย่างนี้สองศูนย์กลางก็ลด inertia ได้มากแล้ว และยังจัดสถานีหลายแห่งให้ใช้แผนเก็บตัวอย่างร่วมกันได้ | w10-c05 |
-| w10-q05 | Sites 0 and 2 have merged. At a cut height of 7, will site 8 join them under single and complete linkage? | สถานีที่มีค่า 0 กับ 2 รวมกลุ่มแล้ว เมื่อตัดต้นไม้ที่ความสูง 7 สถานีที่มีค่า 8 จะอยู่ร่วมกลุ่มด้วยหรือไม่ในวิธี single และ complete linkage? | Single joins at 6, below the cut. Complete joins at 8, above the cut. The rule determines which pairwise distance sets the merge height. | ในวิธี single ระยะที่ใกล้ที่สุดคือ 6 จึงรวมก่อนถึงรอยตัด ส่วนวิธี complete ใช้ระยะที่ไกลที่สุดคือ 8 สถานีนี้จึงยังแยกอยู่ | w10-c06, w10-c07 |
-| w10-q06 | Two components retain 90% of variance. What does that establish about pollution sources? | ถ้าองค์ประกอบหลักสองแกนเก็บความแปรปรวนไว้ได้ 90% เราสรุปอะไรเกี่ยวกับแหล่งกำเนิดมลพิษได้บ้าง? | The number describes spread retained from the chosen features. Identifying a pollution source requires independent evidence. | ร้อยละ 90 บอกสัดส่วนความแปรปรวนของตัวแปรที่เลือกซึ่งยังเห็นได้บนสองแกน การระบุแหล่งกำเนิดมลพิษต้องอาศัยหลักฐานอื่นเพิ่ม | w10-c08, w10-c10 |
-| w10-q07 | Four sites stay neighbors while their island moves across two t-SNE views. What would you check in the field data? | ในภาพ t-SNE สองภาพ กลุ่มสี่สถานีย้ายตำแหน่งแต่ทั้งสี่ยังอยู่ใกล้กัน ควรกลับไปตรวจอะไรในข้อมูลภาคสนาม? | Compare the four sites’ measured profiles. Their recurring neighborhood suggests similarity worth checking. Island area and distance to a remote island give no physical units. | เปรียบเทียบค่าที่วัดได้ของทั้งสี่สถานี การอยู่ใกล้กันซ้ำเป็นเบาะแสให้ตรวจสอบความคล้ายกัน ส่วนพื้นที่ของกลุ่มและระยะถึงกลุ่มไกล ๆ ใช้แทนระยะทางจริงไม่ได้ | w10-c11, w10-c12 |
+| Part | ไทย (default) | English |
+| --- | --- | --- |
+| Prompt | แผนที่สองฉบับใช้เลขกลุ่มต่างกัน แต่สถานีที่อยู่ด้วยกันในแผนที่หนึ่งยังอยู่ด้วยกันในอีกแผนที่ สิ่งใดเปลี่ยนไป | Two maps use different group numbers, but the same sites stay together. What changed? |
+| A | ค่าที่วัดได้ของแต่ละสถานี | The measurements at each site |
+| B | จำนวนสถานีในแต่ละกลุ่ม | The number of sites in each group |
+| C | เลขที่ใช้เรียกแต่ละกลุ่ม | The numbers used to name the groups |
+| D | คู่สถานีที่อยู่กลุ่มเดียวกัน | Which pairs of sites share a group |
+| Why C | เลขกลุ่มเป็นชื่อที่ใช้เรียกกลุ่ม การเปลี่ยนเลขโดยคงสมาชิกเดิมไว้ให้ผลการจัดกลุ่มเหมือนเดิม | A group number is a label. Renaming the groups leaves the same sites together. |
+| If A | การเปลี่ยนเลขกลุ่มไม่เปลี่ยนค่าที่วัดได้ของสถานี | Renaming a group leaves the site readings unchanged. |
+| If B | ทุกกลุ่มยังมีสมาชิกชุดเดิม จึงมีจำนวนสถานีเท่าเดิม | Each group still contains the same sites and therefore has the same size. |
+| If D | คู่สถานีที่อยู่ด้วยกันยังเหมือนเดิม เปลี่ยนเฉพาะชื่อกลุ่ม | The same pairs remain together. The group labels changed. |
+
+### w10-q02 · Answer A · Revisit w10-c03
+
+| Part | ไทย (default) | English |
+| --- | --- | --- |
+| Prompt | ใน K-Means สถานีมีค่าที่ 0 กับ 2 ทำไมจุดศูนย์กลางของกลุ่มจึงอยู่ที่ 1 ได้ | In K-Means, sites are at 0 and 2. Why can their center sit at 1? |
+| A | ค่าเฉลี่ยของสมาชิกอยู่ที่ 1 และให้ผลรวมระยะทางกำลังสองต่ำสุด | The member mean is 1 and minimizes the sum of squared distances |
+| B | จุดศูนย์กลางต้องตรงกับสถานีหนึ่งแห่ง และ 1 คือค่าที่ปัดเศษแล้ว | The center must be a site, and 1 is the rounded reading |
+| C | จุดศูนย์กลางคือผลรวมของสมาชิกหารด้วยจำนวนกลุ่มทั้งหมด | The center is the sum of member values divided by the number of groups |
+| D | จุดศูนย์กลางเลือกจากสถานีที่อยู่ไกลที่สุดจากกลุ่ม | The center is the site farthest from the group |
+| Why A | ค่าเฉลี่ยคือ (0 + 2)/2 = 1 เมื่ออยู่ที่ 1 ผลรวมระยะทางกำลังสองเป็น 1 + 1 = 2 เทียบกับ 4 เมื่ออยู่ที่ 0 | The mean is (0 + 2)/2 = 1. The squared distances sum to 1 + 1 = 2 there, versus 4 at center 0. |
+| If B | centroid เป็นค่าเฉลี่ยของพิกัด จึงอยู่ระหว่างตำแหน่งที่วัดได้ | A centroid is an average of coordinates and can lie between measured values. |
+| If C | ให้หารด้วยจำนวนสมาชิกในกลุ่มนั้น กลุ่มนี้มีสมาชิกสองสถานี | Divide by the number of members in this group, which is two. |
+| If D | การอัปเดต centroid ใช้ค่าเฉลี่ยของสมาชิกในกลุ่ม | A centroid update uses the mean of the sites assigned to its group. |
+
+### w10-q03 · Answer D · Revisit w10-c04
+
+| Part | ไทย (default) | English |
+| --- | --- | --- |
+| Prompt | หลังปรับค่าการนำไฟฟ้าและอุณหภูมิให้เป็นมาตรฐาน สถานีที่ใกล้ที่สุดเปลี่ยนไป เพราะอะไร | After standardizing conductivity and temperature, the nearest site changes. Why can that happen? |
+| A | การปรับมาตรฐานเปลี่ยนค่าที่เครื่องมือวัดจริง | Standardization changes the original instrument readings |
+| B | การปรับมาตรฐานคูณระยะทางทุกคู่ด้วยตัวเลขเดียวกัน | Standardization multiplies all distances by one common factor |
+| C | การปรับมาตรฐานจัดกลุ่มสถานีตามชื่อก่อนวัดระยะทาง | Standardization groups sites by name before measuring distance |
+| D | การหารแต่ละตัวแปรด้วย SD ของตัวเองเปลี่ยนส่วนที่ตัวแปรนั้นมีต่อระยะทาง | Dividing each feature by its own SD changes its contribution to distance |
+| Why D | ผลต่างแต่ละตัวแปรถูกหารด้วย SD ของตัวเอง ค่าที่วัดจริงคงเดิม แต่สัดส่วนที่ใช้คำนวณระยะเปลี่ยนได้ | Each feature difference is divided by its own SD. The original readings stay the same, but distance contributions can change. |
+| If A | ค่าที่วัดยังเหมือนเดิม ขั้นตอนนี้เปลี่ยนสเกลที่ใช้เปรียบเทียบ | The observed readings stay the same. The comparison uses a different scale. |
+| If B | แต่ละตัวแปรใช้ SD ของตัวเอง คู่สถานีที่ต่างกันคนละตัวแปรจึงได้รับผลไม่เท่ากัน | The SD differs by feature, so pairs that differ on different features can be affected differently. |
+| If C | การคำนวณนี้ใช้ค่าการนำไฟฟ้าและอุณหภูมิ ชื่อสถานีใช้ระบุตัวอย่าง | The calculation uses conductivity and temperature. Site names identify the samples. |
+
+### w10-q04 · Answer B · Revisit w10-c05
+
+| Part | ไทย (default) | English |
+| --- | --- | --- |
+| Prompt | สถานีสี่แห่งให้ inertia เป็น 0 เมื่อ k = 4 เหตุใดวิศวกรอาจเลือก k = 2 | Four sites give zero inertia at k = 4. Why might an engineer still choose k = 2? |
+| A | k = 2 ให้ inertia ต่ำกว่า k = 4 | k = 2 has lower inertia than k = 4 |
+| B | k = 2 ลด inertia ได้มากและยังรวมสถานีให้ใช้แผนเก็บตัวอย่างร่วมกันได้ | k = 2 captures most of the drop and gives sites shared sampling groups |
+| C | k = 4 ใช้ไม่ได้เมื่อจำนวนกลุ่มเท่ากับจำนวนสถานี | k = 4 is invalid when the number of groups equals the number of sites |
+| D | กราฟ elbow รับประกันว่า k = 2 เป็นค่าที่ดีที่สุดสำหรับทุกชุดข้อมูล | An elbow chart guarantees k = 2 is best for every dataset |
+| Why B | inertia ลดจาก 68 ที่ k = 1 เป็น 4 ที่ k = 2 ส่วน k = 4 ให้ศูนย์ด้วยการให้ศูนย์กลางของตัวเองแก่ทุกสถานี | Inertia falls from 68 at k = 1 to 4 at k = 2. At k = 4 it reaches zero by giving every site its own center. |
+| If A | ในตัวอย่างนี้ k = 2 ให้ 4 และ k = 4 ให้ 0 | Here k = 2 gives 4 and k = 4 gives 0. |
+| If C | ให้หนึ่งศูนย์กลางต่อสถานีได้ แต่จะไม่ได้กลุ่มที่มีสถานีอยู่ร่วมกัน | One center per site is possible, but then no sites share a group. |
+| If D | elbow ช่วยชี้ค่าที่ควรลอง ผลขึ้นกับข้อมูลและงานที่ต้องทำ | An elbow suggests a candidate. The choice depends on the data and the job. |
+
+### w10-q05 · Answer C · Revisit w10-c06, w10-c07
+
+| Part | ไทย (default) | English |
+| --- | --- | --- |
+| Prompt | สถานีที่มีค่า 0 กับ 2 รวมกลุ่มแล้ว เมื่อตัด dendrogram ที่ความสูง 7 ถ้าเปรียบเทียบ single กับ complete สถานีค่า 8 จะอยู่กลุ่มเดียวกันในวิธีใด | Sites 0 and 2 have merged. At cut height 7, which method joins site 8, single or complete linkage? |
+| A | ทั้ง single และ complete | Both single and complete |
+| B | เฉพาะ complete | Complete only |
+| C | เฉพาะ single | Single only |
+| D | ทั้ง single และ complete ยังแยกสถานี 8 ไว้ | Neither single nor complete |
+| Why C | single ใช้ระยะที่ใกล้ที่สุดคือ 6 จึงรวมก่อนถึงรอยตัด ส่วน complete ใช้ระยะที่ไกลที่สุดคือ 8 จึงยังแยกอยู่ | Single uses the nearest distance, 6, which falls below the cut. Complete uses the farthest distance, 8, above the cut. |
+| If A | complete รวมที่ 8 ซึ่งอยู่สูงกว่ารอยตัด | Complete joins at 8, above the cut. |
+| If B | single ใช้ 6 และ complete ใช้ 8 จึงมีเพียง single ที่อยู่ต่ำกว่ารอยตัด | Single uses 6 and complete uses 8. Only single falls below the cut. |
+| If D | สำหรับ single จุด 8 อยู่ห่างจุด 2 เพียง 6 จึงรวมก่อนถึงรอยตัด | Under single linkage the gap from 8 to 2 is 6, so the merge occurs below the cut. |
+
+### w10-q06 · Answer A · Revisit w10-c08, w10-c10
+
+| Part | ไทย (default) | English |
+| --- | --- | --- |
+| Prompt | PCA สองแกนเก็บความแปรปรวนได้ 90% ตัวเลขนี้บอกอะไรเกี่ยวกับแหล่งมลพิษ | Two PCA components retain 90% of variance. What does this tell us about pollution sources? |
+| A | บอกสัดส่วนความแปรปรวนที่เก็บไว้ ส่วนแหล่งมลพิษต้องตรวจจากหลักฐานอื่น | It measures retained spread. Identifying a source takes other evidence |
+| B | ยืนยันว่าแหล่งมลพิษสองแห่งเป็นสาเหตุของความแปรปรวน | It confirms two pollution sources cause the spread |
+| C | บอกว่า 90% ของสถานีอยู่ใกล้แหล่งมลพิษ | It shows that 90% of sites are near a source |
+| D | บอกว่า PCA ระบุชนิดมลพิษได้ถูกต้อง 90% | It gives PCA 90% accuracy at identifying pollutant types |
+| Why A | 90% คือสัดส่วนความแปรปรวนของตัวแปรที่นำมาวิเคราะห์ซึ่งสองแกนเก็บไว้ การสรุปแหล่งมลพิษต้องใช้ข้อมูลภาคสนามเพิ่มเติม | 90% is the fraction of the selected features’ variance preserved by the two axes. A source claim needs additional field evidence. |
+| If B | จำนวนองค์ประกอบหลักเป็นจำนวนทิศทางที่ใช้สรุปข้อมูล | The number of components counts the directions used to summarize the data. |
+| If C | ตัวหารคือความแปรปรวนรวมของข้อมูล จึงไม่ได้คำนวณจากจำนวนสถานีใกล้แหล่งมลพิษ | The denominator is the data’s total variance. It does not count stations near a source. |
+| If D | ค่านี้มาจากสัดส่วนความแปรปรวน ไม่มีการนับคำทำนายที่ถูกต้อง | This value comes from a variance ratio, with no count of correct predictions. |
+
+### w10-q07 · Answer D · Revisit w10-c11, w10-c12
+
+| Part | ไทย (default) | English |
+| --- | --- | --- |
+| Prompt | ในภาพ t-SNE สองภาพ สี่สถานียังเป็นเพื่อนบ้านกัน แต่ย้ายไปคนละมุม ควรตรวจข้อมูลอะไรต่อ | Four sites stay neighbors in two t-SNE views, but move to a different corner. What would you inspect next? |
+| A | ระยะทางจริงจากกลุ่มหนึ่งไปยังอีกกลุ่มจากแกนในภาพ | Physical distances between islands using the plot axes |
+| B | พื้นที่จริงของกลุ่มสถานีจากขนาดของกลุ่มจุด | Physical footprint from the size of the plotted island |
+| C | ทิศทางการไหลของน้ำจากมุมที่กลุ่มย้ายไป | Flow direction from the corner the island moved toward |
+| D | ค่าที่วัดได้จริงของทั้งสี่สถานีเพื่อดูว่าคล้ายกันด้านใด | The four sites’ measured profiles to see how they are similar |
+| Why D | การเป็นเพื่อนบ้านกันซ้ำชี้ว่าควรกลับไปเปรียบเทียบค่าที่วัด ตำแหน่งและระยะบนแผนภาพไม่มีหน่วยทางกายภาพ | The recurring neighborhood suggests checking the measured profiles. Positions and distances on the map carry no physical units. |
+| If A | ระยะระหว่างกลุ่มในภาพไม่มีหน่วยระยะทางจริง ให้ดูค่าที่วัดหรือพิกัดภาคสนาม | Distances between islands have no physical units. Use readings or field coordinates for those comparisons. |
+| If B | ขนาดกลุ่มจุดไม่ใช่ขนาดพื้นที่ภาคสนาม จึงควรตรวจข้อมูลเดิม | Island size does not measure the area covered by the sites. Check the underlying data. |
+| If C | แกนของ t-SNE ไม่มีความหมายเป็นทิศทางการไหล | t-SNE axes do not represent flow direction. |
+
+## Terms · คำศัพท์
+
+The Thai column gives the wording used in this deck. The lecture terms are cross-referenced in the storyboard above.
+
+| English term | Heard in lecture | Thai wording | คำอธิบาย | First slide |
+| --- | --- | --- | --- | --- |
+| cluster | — | กลุ่ม | ชุดสถานีที่ถูกจัดให้อยู่ด้วยกันตามเกณฑ์ความคล้าย | w10-c01 |
+| projection | — | การฉายข้อมูล | การแทนข้อมูลด้วยพิกัดในปริภูมิใหม่ | w10-c01 |
+| centroid | — | จุดศูนย์กลางกลุ่ม | ค่าเฉลี่ยพิกัดของสมาชิกกลุ่มใน K-Means | w10-c02 |
+| Euclidean distance | — | ระยะทางแบบยูคลิด | รากที่สองของผลรวมกำลังสองของผลต่างแต่ละพิกัด | w10-c02 |
+| inertia | — | ผลรวมระยะทางกำลังสองภายในกลุ่ม | ผลรวมระยะทางกำลังสองจากแต่ละจุดถึง centroid ของกลุ่มตนเอง | w10-c03 |
+| standardization | — | การปรับให้เป็นมาตรฐาน | ลบค่าเฉลี่ยและหารด้วยส่วนเบี่ยงเบนมาตรฐานแยกตามตัวแปร | w10-c04 |
+| elbow | — | จุดศอก | ตำแหน่งบนกราฟที่การเพิ่ม k เริ่มลด inertia ได้น้อยลง | w10-c05 |
+| silhouette | — | silhouette | คะแนนตั้งแต่ −1 ถึง 1 ที่เปรียบเทียบความแน่นภายในกลุ่มกับความแยกจากกลุ่มอื่น | w10-c05 |
+| adjusted Rand index (ARI) | — | ดัชนี Rand แบบปรับแก้ | เปรียบเทียบการจัดกลุ่มสองชุดโดยปรับการตรงกันที่อาจเกิดจากความบังเอิญ | w10-c05 |
+| linkage | — | เกณฑ์วัดระยะระหว่างกลุ่ม | กติกาเลือกว่าจะใช้ระยะใดเมื่อรวมกลุ่มแบบลำดับชั้น | w10-c06 |
+| dendrogram | — | แผนผังต้นไม้แสดงการรวมกลุ่ม | กิ่งและความสูงแสดงว่ากลุ่มใดรวมกันและรวมที่ระดับใด | w10-c07 |
+| principal component | — | องค์ประกอบหลัก | ทิศทางที่ PCA เลือกเพื่อจับความแปรปรวนตามลำดับ | w10-c08 |
+| component score | — | คะแนนบนองค์ประกอบหลัก | พิกัดมีเครื่องหมายของสถานีหลังฉายลงบนแกน PCA | w10-c09 |
+| explained variance ratio | — | สัดส่วนความแปรปรวนที่อธิบายได้ | ความแปรปรวนบนแกนที่เลือกหารด้วยความแปรปรวนรวม | w10-c10 |
+| t-SNE | — | t-SNE | วิธีสร้างแผนภาพมิติต่ำเพื่อสำรวจเพื่อนบ้านจากข้อมูลเดิม | w10-c11 |
+| perplexity | — | perplexity | ค่าที่ควบคุมขนาดเพื่อนบ้านโดยประมาณในข้อมูลเดิม | w10-c11 |
 
 ## Source decisions
 

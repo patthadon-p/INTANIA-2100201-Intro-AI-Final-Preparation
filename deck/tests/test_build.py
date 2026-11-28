@@ -52,9 +52,23 @@ class WeekPayloadTest(unittest.TestCase):
         self.assertEqual(len(payload["terms"]), 17)
 
     def test_unconverted_storyboard_is_rejected(self):
-        week10 = (REPO / "docs" / "html-slide-spec" / "week-10.md").read_text(encoding="utf-8")
-        with self.assertRaisesRegex(ValueError, r"week 10: expected 7 four-choice checks, found 0"):
-            build.week_payload(10, "Clustering", week10)
+        draft = WEEK9_MD.replace("## Conceptual exercises", "## Draft exercises", 1)
+        with self.assertRaisesRegex(ValueError, r"week 9: expected 7 four-choice checks, found 0"):
+            build.week_payload(9, "Decision trees", draft)
+
+    def test_week10_revisit_targets(self):
+        md = (REPO / "docs" / "html-slide-spec" / "week-10.md").read_text(encoding="utf-8")
+        checks = build.week_payload(10, "Clustering", md)["checks"]
+        self.assertEqual([q["id"] for q in checks], [f"w10-q{i:02}" for i in range(1, 8)])
+        self.assertEqual(checks[4]["revisit"], "w10-c06")
+        self.assertEqual(checks[4]["related"], "w10-c07")
+        self.assertEqual(checks[5]["related"], "w10-c10")
+        self.assertEqual(checks[6]["related"], "w10-c12")
+
+    def test_secondary_revisit_outside_the_week_is_rejected(self):
+        md = WEEK9_MD.replace("Revisit w09-c02", "Revisit w09-c02, w10-c02", 1)
+        with self.assertRaisesRegex(ValueError, r"w09-q01: revisit w10-c02"):
+            build.week_payload(9, "Decision trees", md)
 
     def test_revisit_outside_the_week_is_rejected(self):
         md = WEEK9_MD.replace("Revisit w09-c02", "Revisit w10-c02", 1)

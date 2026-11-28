@@ -30,7 +30,7 @@ LETTERS = "ABCD"
 CHECKS_PER_WEEK = 7
 
 CHECK_HEAD = re.compile(
-    r"^### (w\d\d-q\d\d) · Answer ([A-D]) · Revisit (w\d\d-c\d\d)[ \t]*$", re.M
+    r"^### (w\d\d-q\d\d) · Answer ([A-D]) · Revisit (w\d\d-c\d\d)(?:, (w\d\d-c\d\d))?[ \t]*$", re.M
 )
 SLOT = re.compile(r"/\*\{\{(\w+)\}\}\*/|<!--\{\{(\w+)\}\}-->|\{\{(\w+)\}\}")
 
@@ -66,7 +66,7 @@ def parse_checks(md: str) -> list[dict]:
     heads = list(CHECK_HEAD.finditer(section))
     checks = []
     for i, head in enumerate(heads):
-        qid, answer, revisit = head.groups()
+        qid, answer, revisit, related = head.groups()
         block = section[head.end() : heads[i + 1].start() if i + 1 < len(heads) else len(section)]
         rows = _table_rows(block)
         labels = [r[0] for r in rows]
@@ -76,6 +76,8 @@ def parse_checks(md: str) -> list[dict]:
             raise ValueError(f"{qid}: expected rows {expected}, found {labels}")
         by = {r[0]: r for r in rows}
         check = {"id": qid, "answer": answer, "revisit": revisit}
+        if related:
+            check["related"] = related
         for col, lang in ((1, "th"), (2, "en")):
             check[lang] = {
                 "prompt": inline_md(by["Prompt"][col]),
@@ -106,8 +108,9 @@ def week_payload(week: int, title: str, md: str) -> dict:
         )
     content = re.compile(rf"^w{week:02d}-c(0[1-9]|1[0-2])$")
     for c in checks:
-        if not content.match(c["revisit"]):
-            raise ValueError(f"{c['id']}: revisit {c['revisit']} is not a week {week} content slide")
+        for target in (c["revisit"], c.get("related")):
+            if target is not None and not content.fullmatch(target):
+                raise ValueError(f"{c['id']}: revisit {target} is not a week {week} content slide")
     return {"title": title, "checks": checks, "terms": parse_terms(md)}
 
 

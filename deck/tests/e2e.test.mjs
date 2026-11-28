@@ -78,6 +78,7 @@ describe("shell", () => {
   test("navigation moves focus to the destination heading", async () => {
     const { page, context } = await open("#w09-c01");
     await page.click("#nav-next");
+    await settled(page, "w09-c02");
     assert.equal(await page.evaluate(() => document.activeElement.id), "w09-c02-h");
     await context.close();
   });
@@ -1101,6 +1102,139 @@ describe("week 8 worked examples", () => {
       } finally {
         await context.close();
       }
+    }
+  });
+});
+
+
+describe("week 10 worked examples", () => {
+  const file = new URL("../dist/week-10.html", import.meta.url);
+  const actions = [
+    [["group", "A/B"], ["swap-ids", "A/B"], ["project", "one coordinate pair"]],
+    [["squared", "4"], ["inspect-right", "36"], ["assign", "A/B → 0"]],
+    [["mean-left", "1, 8"], ["mean-right", "1, 9"], ["reassign", "Inertia = 4"]],
+    [["standardize", "0.25"], ["standardize", "400"]],
+    [["next-k", "68"], ["next-k", "4"], ["next-k", "2"], ["next-k", "0"], ["ari", "independent labels"]],
+    [["first-merge", "height 2"], ["single", "6"], ["complete", "8"], ["average", "7"]],
+    [["cut-1", "4 groups"], ["cut-7", "1 group"], ["cut-4", "2 groups"], ["flip", "2 groups"]],
+    [["rotate-45", "variance = 2"], ["rotate-135", "variance = 0"], ["rotate-0", "variance = 1"]],
+    [["select-site", "√2"], ["reverse", "−√2"]],
+    [["select-variance", "15/18"], ["switch-example", "72%"], ["select-variance", "90%"]],
+    [["focus-b", "A, C, D"], ["start-2", "A, C, D"], ["perplexity-12", "12"]],
+    [["job-tree", "Hierarchical clustering"], ["job-pca", "PCA"], ["job-tsne", "t-SNE"]],
+  ];
+
+  test("the 12 lessons reveal their numerical checkpoints and reset", async () => {
+    const context = await browser.newContext({ viewport: WIDE, offline: true });
+    try {
+      const page = await context.newPage();
+      const errors = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+      page.on("console", (message) => {
+        if (message.type() === "error") errors.push(message.text());
+      });
+      await page.goto(file.href + "#w10-title");
+      await settled(page, "w10-title");
+      for (const [index, steps] of actions.entries()) {
+        const id = "w10-c" + String(index + 1).padStart(2, "0");
+        await page.evaluate((id) => { location.hash = id; }, id);
+        await settled(page, id);
+        const slide = page.locator("#" + id);
+        const band = slide.locator(".equation-band");
+        const initial = await band.innerText();
+        const originalFigure = await slide.locator(".fig-body").innerHTML();
+        for (const [role, result] of steps) {
+          const control = slide.locator('[data-role="' + role + '"]');
+          await control.focus();
+          await control.press("Enter");
+          assert.ok((await band.innerText()).includes(result), id + " · " + role + " · " + await band.innerText());
+          if (role === "standardize") {
+            assert.equal(await slide.locator(".data-table .is-chosen th").innerText(), result === "0.25" ? "A" : "B");
+          }
+        }
+        if (id === "w10-c09") {
+          assert.match(await slide.locator("[data-pca-direction]").innerText(), /\(−1\/√2, −1\/√2\)/);
+        }
+        if (id === "w10-c11") {
+          const labels = await slide.locator(".fig-body svg text").allTextContents();
+          for (const site of "ABCDEFGHIJKLMNOPQRSTUVWX") {
+            assert.equal(labels.filter((label) => label === site).length, 2);
+          }
+        }
+        const caption = await slide.locator(".caption").boundingBox();
+        const footer = await page.locator(".navbar").boundingBox();
+        assert.ok(caption.y + caption.height <= footer.y + 1, id + " overlaps the footer");
+        await slide.locator("[data-reset]").click();
+        assert.equal(await band.innerText(), initial, id);
+        assert.equal(await slide.locator(".fig-body").innerHTML(), originalFigure, id);
+      }
+      assert.deepEqual(errors, []);
+    } finally {
+      await context.close();
+    }
+  });
+
+  test("checks, glossary and secondary review links work from both offline files", async () => {
+    for (const url of [file, new URL("../dist/deck.html", import.meta.url)]) {
+      const context = await browser.newContext({ viewport: WIDE, offline: true });
+      try {
+        const page = await context.newPage();
+        await page.goto(url.href + "#w10-summary");
+        await settled(page, "w10-summary");
+        await page.click("#btn-terms");
+        assert.ok(await page.locator("#dlg-terms .term").filter({ hasText: "perplexity" }).count());
+        await page.keyboard.press("Escape");
+        await page.getByRole("link", { name: "Start check" }).click();
+        for (const [index, correct] of [..."CADBCAD"].entries()) {
+          const id = "w10-q0" + (index + 1);
+          await page.evaluate((id) => { location.hash = id; }, id);
+          await settled(page, id);
+          const region = card(page, id);
+          assert.equal(await region.getAttribute("lang"), "th");
+          assert.equal(await region.locator("input[type=radio]").count(), 4);
+          await region.locator(".lang-toggle").click();
+          assert.equal(await region.getAttribute("lang"), "en");
+          await region.locator('input[value="' + correct + '"]').check();
+          await region.locator('[data-role="check"]').click();
+          assert.match(await region.locator(".check-result").innerText(), /Correct/);
+        }
+        const dialog = await explanation(page, "w10-q07");
+        await dialog.locator('[data-role="related-review"]').click();
+        await settled(page, "w10-c12");
+        await page.click("#back-to-check");
+        await settled(page, "w10-q07");
+        assert.ok(await card(page, "w10-q07").locator('input[value="D"]').isChecked());
+      } finally {
+        await context.close();
+      }
+    }
+  });
+
+  test("a centroid can be dragged to the same mean as the keyboard control", async () => {
+    const context = await browser.newContext({ viewport: WIDE });
+    try {
+      const page = await context.newPage();
+      await page.goto(file.href + "#w10-c03");
+      await settled(page, "w10-c03");
+      const slide = page.locator("#w10-c03");
+      const center = await slide.locator('[data-center="0"]').boundingBox();
+      const positions = await slide.locator(".fig-body svg").evaluate((root) => {
+        const point = root.createSVGPoint();
+        point.x = 130 + 56;
+        point.y = 125;
+        return point.matrixTransform(root.getScreenCTM()).x;
+      });
+      await page.mouse.move(center.x + center.width / 2, center.y + center.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(positions, center.y + center.height / 2, { steps: 8 });
+      await page.mouse.up();
+      assert.match(await slide.locator(".equation-band").innerText(), /1, 8/);
+      const left = slide.getByLabel("Left center");
+      await left.focus();
+      await left.press("End");
+      assert.match(await slide.locator(".equation-band").innerText(), /2, 8/);
+    } finally {
+      await context.close();
     }
   });
 });
