@@ -980,12 +980,127 @@ describe("built files", () => {
       await page.goto(new URL(`../dist/${name}`, import.meta.url).href + "#outline");
       const ids = await page.evaluate(() => [...document.querySelectorAll("#slides > section")].map((s) => s.id));
       const want = ["outline", "w09-title", ...Array.from({ length: 12 }, (_, i) => `w09-c${String(i + 1).padStart(2, "0")}`), "w09-summary", ...Array.from({ length: 7 }, (_, i) => `w09-q0${i + 1}`)];
-      assert.deepEqual(ids, want, name);
+      const expected = name === "week-09.html" ? want : await page.evaluate(() => {
+        const course = JSON.parse(document.querySelector("#deck-data").textContent).course;
+        return ["outline", ...course.filter(({ built }) => built).flatMap(({ week }) => {
+          const prefix = "w" + String(week).padStart(2, "0");
+          const numbered = (key, count) => Array.from({ length: count }, (_, index) =>
+            prefix + "-" + key + String(index + 1).padStart(2, "0"));
+          return [prefix + "-title", ...numbered("c", 12), prefix + "-summary", ...numbered("q", 7)];
+        })];
+      });
+      assert.deepEqual(ids, expected, name);
+      if (name === "deck.html") assert.ok(ids.includes("w08-title"));
       await page.goto(new URL(`../dist/${name}`, import.meta.url).href + "#w09-q07");
       assert.equal(await page.locator("section#w09-q07 input[type=radio]").count(), 4);
       assert.deepEqual(external, [], `${name} requested ${external.join(", ")}`);
       assert.deepEqual(errors, []);
       await context.close();
+    }
+  });
+});
+
+describe("week 8 worked examples", () => {
+  const file = new URL("../dist/week-08.html", import.meta.url);
+  const cases = [
+    ["01", "1,000", [["show-prior", "10/1,000 = 1%"]]],
+    ["02", "8", [["within-rechecks", "8/10 = 80%"], ["within-flagged", "8/107 ≈ 7.5%"]]],
+    ["03", "P(Recheck | Flagged)", [["open-routes", "0.80 × 0.01 ÷ 0.107 ≈ 7.5%"]]],
+    ["04", "8/107 ≈ 7.5%", [["prior-10", "80/170 ≈ 47.1%"], ["prior-1", "8/107 ≈ 7.5%"]]],
+    ["05", "8 labeled reports", [["group-by-class", "4/8 each"], ["show-flag-rates", "Recheck 2/4 · Routine 1/4"]]],
+    ["06", "1/2", [["apply-flag", "Recheck: 1/2 × 1/2 = 1/4 · Routine: 1/2 × 1/4 = 1/8"], ["apply-odor", "Recheck: 1/4 × 3/4 = 3/16 · Routine: 1/8 × 1/4 = 1/32"]]],
+    ["07", "7/32", [["normalize", "Recheck 6/7 · Routine 1/7"], ["normalize", "7/32"]]],
+    ["08", "80%", [["duplicate", "P(Recheck given both flags) = 0.64 ÷ (0.64 + 0.04) ≈ 94.1%"], ["duplicate", "80%"]]],
+    ["09", "[0,0,0]", [["token-0", "[1,0,0]"], ["token-1", "[1,1,0]"], ["token-2", "[2,1,0]"], ["token-3", "[0,0,1]"], ["token-4", "[0,1,1]"]]],
+    ["10", "[2,1,0]", [["reorder", "[2,1,0]"], ["repeat-leak", "[2,2,0]"]]],
+    ["11", "0/4 = 0", [["smooth", "1/7"], ["smooth", "0/4 = 0"]]],
+    ["12", "Training vocabulary", [["advance", "[0,1,1]"], ["advance", "[0,1,1.405]"], ["advance", "Filter service"]]],
+  ];
+
+  test("all lessons reveal the storyboard values and reset at desktop size", async () => {
+    const context = await browser.newContext({ viewport: WIDE });
+    try {
+      const page = await context.newPage();
+      const errors = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+      page.on("console", (message) => {
+        if (message.type() === "error") errors.push(message.text());
+      });
+      await page.goto(file.href + "#w08-title");
+      await settled(page, "w08-title");
+      assert.equal(await page.locator("#w08-title [data-sample]").count(), 107);
+      assert.equal(await page.locator("#w08-title [data-recheck]").count(), 8);
+      for (const [number, initial, actions] of cases) {
+        const id = "w08-c" + number;
+        await page.evaluate((id) => { location.hash = id; }, id);
+        await settled(page, id);
+        const slide = page.locator("#" + id);
+        const equation = slide.locator(".equation-band");
+        const initialText = await equation.innerText();
+        const initialFigure = await slide.locator(".fig-body").innerHTML();
+        assert.ok(initialText.includes(initial), id + " initial equation: " + initialText);
+        for (const [role, result] of actions) {
+          const button = slide.locator('[data-role="' + role + '"]');
+          await button.focus();
+          await button.press("Enter");
+          const text = await equation.innerText();
+          assert.ok(text.includes(result), id + " after " + role + ": " + text);
+        }
+        const caption = await slide.locator(".caption").boundingBox();
+        const footer = await page.locator(".navbar").boundingBox();
+        assert.ok(caption.y + caption.height <= footer.y, id + " caption overlaps the footer");
+        await slide.locator("[data-reset]").click();
+        assert.equal(await equation.innerText(), initialText, id + " reset equation");
+        assert.equal(await slide.locator(".fig-body").innerHTML(), initialFigure, id + " reset figure");
+      }
+      await page.evaluate(() => { location.hash = "w08-summary"; });
+      await settled(page, "w08-summary");
+      await page.getByRole("link", { name: "Start check" }).click();
+      await settled(page, "w08-q01");
+      const checks = page.locator("#w08-q01");
+      assert.equal(await checks.locator("input[type=radio]").count(), 4);
+      assert.match(await checks.innerText(), /ตัวอย่าง/);
+      assert.deepEqual(errors, []);
+    } finally {
+      await context.close();
+    }
+  });
+
+  test("all seven checks and the glossary work from both offline files", async () => {
+    for (const url of [file, new URL("../dist/deck.html", import.meta.url)]) {
+      const context = await browser.newContext({ viewport: WIDE, offline: true });
+      try {
+        const page = await context.newPage();
+        await page.goto(url.href + "#w08-summary");
+        await settled(page, "w08-summary");
+        await page.click("#btn-terms");
+        const terms = page.locator("#dlg-terms .term");
+        assert.equal(await terms.count(), 15);
+        assert.equal(await terms.filter({ hasText: "posterior probability" }).locator("a").getAttribute("href"), "#w08-c02");
+        await page.keyboard.press("Escape");
+        for (const [index, correct] of [..."CADBADC"].entries()) {
+          const id = "w08-q0" + (index + 1);
+          await page.evaluate((id) => { location.hash = id; }, id);
+          await settled(page, id);
+          const region = card(page, id);
+          assert.equal(await region.getAttribute("lang"), "th");
+          assert.match(await region.locator(".prompt").innerText(), /[ก-๙]/);
+          assert.equal(await region.locator("input[type=radio]").count(), 4);
+          await region.locator('.lang-toggle').click();
+          assert.equal(await region.getAttribute("lang"), "en");
+          await region.locator('input[value="' + correct + '"]').check();
+          await region.locator('[data-role="check"]').click();
+          assert.match(await region.locator(".check-result").innerText(), /Correct/);
+          await page.keyboard.press("Escape");
+        }
+        await card(page, "w08-q07").locator('[data-role="revisit"]').click();
+        await settled(page, "w08-c11");
+        await page.click("#back-to-check");
+        await settled(page, "w08-q07");
+        assert.ok(await card(page, "w08-q07").locator('input[value="C"]').isChecked());
+      } finally {
+        await context.close();
+      }
     }
   });
 });
