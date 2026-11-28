@@ -36,17 +36,129 @@ Use fixed cases in the order printed. Each interactive slide has **Reset** to it
 
 ## Conceptual exercises
 
-**Draft format.** These checks were written before the switch to four-choice, Thai-first questions. Before building this week, convert each one to the [question format](README.md#question-format). Keep the IDs, the revisit targets, and the idea each question tests.
+Each check opens in Thai and has an English view.
 
-| ID | EN prompt | TH prompt | EN reveal | TH reveal | Revisit |
-| --- | --- | --- | --- | --- | --- |
-| w08-q01 | Eight samples are both flagged and due for recheck. Why can they give both 80% and 7.5%? | ตัวอย่าง 8 ตัวอย่างถูกเซนเซอร์แจ้งเตือนและต้องตรวจซ้ำจริง ทำไมจึงใช้จำนวนเดียวกันนี้คำนวณได้ทั้ง 80% และ 7.5%? | Of 10 samples needing recheck, 8 were flagged. Of 107 flagged samples, 8 needed recheck. Changing the condition changes the denominator. | ในกลุ่มที่ต้องตรวจซ้ำ 10 ตัวอย่าง มี 8 ตัวอย่างที่ถูกแจ้งเตือน ส่วนในกลุ่มที่ถูกแจ้งเตือน 107 ตัวอย่าง มี 8 ตัวอย่างที่ต้องตรวจซ้ำ เงื่อนไขที่ต่างกันทำให้ตัวหารต่างกัน | w08-c02 |
-| w08-q02 | The flag rates within each class stay fixed. Why does a higher recheck rate raise the probability that a flagged sample needs rechecking? | หากอัตราการแจ้งเตือนภายในแต่ละกลุ่มคงเดิม ทำไมเมื่อสัดส่วนตัวอย่างที่ต้องตรวจซ้ำเพิ่มขึ้น ตัวอย่างที่ถูกแจ้งเตือนจึงมีโอกาสต้องตรวจซ้ำมากขึ้น? | More samples come from the group with an 80% flag rate. True rechecks make up a larger share of all flags, so the posterior rises. | มีตัวอย่างจากกลุ่มที่ถูกแจ้งเตือนถึง 80% มากขึ้น ตัวอย่างที่ต้องตรวจซ้ำจริงจึงมีสัดส่วนสูงขึ้นในกลุ่มที่ถูกแจ้งเตือนทั้งหมด ทำให้ความน่าจะเป็นหลังเห็นผลแจ้งเตือนสูงขึ้น | w08-c04 |
-| w08-q03 | A log has four rechecks and four routine cases. Two of the rechecks were flagged. Which rates do 4/8 and 2/4 estimate? | บันทึกมีตัวอย่างที่ต้องตรวจซ้ำ 4 ตัวอย่างและตัวอย่างปกติ 4 ตัวอย่าง ในกลุ่มที่ต้องตรวจซ้ำมี 2 ตัวอย่างที่ถูกแจ้งเตือน เศษส่วน 4/8 และ 2/4 ใช้ประมาณค่าอะไร? | 4/8 estimates the prior probability of recheck. 2/4 estimates the likelihood of a flag given recheck. | 4/8 ใช้ประมาณความน่าจะเป็นที่ต้องตรวจซ้ำก่อนเห็นผลเซนเซอร์ ส่วน 2/4 ใช้ประมาณความน่าจะเป็นที่เซนเซอร์จะแจ้งเตือนเมื่อทราบว่าตัวอย่างต้องตรวจซ้ำ | w08-c05 |
-| w08-q04 | The scores for Recheck and Routine are 0.25 and 0.125. How do you report a class and a probability? | ถ้าคะแนนของกลุ่มตรวจซ้ำและกลุ่มปกติเท่ากับ 0.25 และ 0.125 จะรายงานกลุ่มที่ทำนายและความน่าจะเป็นของกลุ่มนั้นอย่างไร? | Recheck has the larger score. Dividing 0.25 by the score total of 0.375 gives a model probability of 2/3. | ทำนายว่าต้องตรวจซ้ำเพราะมีคะแนนสูงกว่า เมื่อนำ 0.25 หารด้วยผลรวมคะแนน 0.375 จะได้ความน่าจะเป็นตามแบบจำลองเท่ากับ 2/3 | w08-c07 |
-| w08-q05 | The runoff flag is an exact copy of the rain flag. Why does entering both inflate confidence? | ถ้าสัญญาณน้ำไหลบ่าคัดลอกมาจากสัญญาณฝนทุกครั้ง ทำไมการใช้ทั้งสองสัญญาณจึงทำให้แบบจำลองมั่นใจเกินไป? | The second flag is determined by the first even within a class. Multiplying their likelihoods counts one observation twice. | แม้พิจารณาเฉพาะตัวอย่างในกลุ่มเดียวกัน สัญญาณแรกก็กำหนดสัญญาณที่สองได้ทั้งหมด การคูณค่าความน่าจะเป็นของทั้งสองสัญญาณจึงเท่ากับนับข้อมูลเดิมสองครั้ง | w08-c08 |
-| w08-q06 | With columns [pump, leak, filter], how do reordering “pump leak pump” and adding one “filter” affect the counts? | เมื่อเรียงคอลัมน์เป็น [pump, leak, filter] การสลับคำใน “pump leak pump” และการเติมคำว่า “filter” หนึ่งครั้งทำให้เวกเตอร์เปลี่ยนอย่างไร? | Reordering keeps [2,1,0]. Adding “filter” gives [2,1,1]. Each column counts occurrences of one word. | สลับลำดับคำแล้วยังคงได้ [2,1,0] เมื่อเติม “filter” จะได้ [2,1,1] เพราะแต่ละคอลัมน์เก็บจำนวนครั้งที่คำหนึ่งปรากฏ | w08-c10 |
-| w08-q07 | A class has word counts [3,1,0]. After adding one per word, why is the last word’s probability 1/7? | กลุ่มหนึ่งมีจำนวนคำเป็น [3,1,0] หลังบวกหนึ่งให้ทุกคำ ทำไมความน่าจะเป็นของคำสุดท้ายจึงเป็น 1/7? | The updated counts are [4,2,1]. Adding one to each of three counts raises the total from four to seven. | จำนวนคำใหม่คือ [4,2,1] การบวกหนึ่งให้คำทั้งสามทำให้ผลรวมเพิ่มจากสี่เป็นเจ็ด คำสุดท้ายจึงมีสัดส่วน 1/7 | w08-c11 |
+### w08-q01 · Answer C · Revisit w08-c02
+
+| Part | ไทย (default) | English |
+| --- | --- | --- |
+| Prompt | มีตัวอย่าง 8 ตัวอย่างที่ทั้งถูกแจ้งเตือนและต้องตรวจซ้ำจริง ตัวเลข 80% กับ 7.5% ใช้กลุ่มใดเป็นตัวหารตามลำดับ | Eight samples were flagged and needed rechecking. Which groups are the denominators for 80% and 7.5%, in that order? |
+| A | ตัวอย่างที่ถูกแจ้งเตือน 107 ตัวอย่าง แล้วจึงเป็นตัวอย่างที่ต้องตรวจซ้ำ 10 ตัวอย่าง | 107 flagged samples, then 10 samples needing recheck |
+| B | ตัวอย่างที่ต้องตรวจซ้ำ 10 ตัวอย่างทั้งสองครั้ง | 10 samples needing recheck both times |
+| C | ตัวอย่างที่ต้องตรวจซ้ำ 10 ตัวอย่าง แล้วจึงเป็นตัวอย่างที่ถูกแจ้งเตือน 107 ตัวอย่าง | 10 samples needing recheck, then 107 flagged samples |
+| D | ตัวอย่างทั้งหมด 1,000 ตัวอย่างทั้งสองครั้ง | All 1,000 samples both times |
+| Why C | ในกลุ่มตรวจซ้ำ 10 ตัวอย่าง มี 8 ตัวอย่างที่ถูกแจ้งเตือน (80%) ในกลุ่มที่ถูกแจ้งเตือน 107 ตัวอย่าง มี 8 ตัวอย่างที่ต้องตรวจซ้ำ (ประมาณ 7.5%) | Among 10 rechecks, 8 were flagged (80%). Among 107 flags, 8 were rechecks (about 7.5%). |
+| If A | ลำดับสลับกัน 8/107 ให้ประมาณ 7.5% ส่วน 8/10 ให้ 80% | The order is reversed. 8/107 gives about 7.5% and 8/10 gives 80%. |
+| If B | ตัวหาร 10 ตอบคำถามภายในกลุ่มตรวจซ้ำ เมื่อทราบว่ามีสัญญาณเตือน ให้ใช้กลุ่มที่ถูกแจ้งเตือน 107 ตัวอย่าง | The denominator 10 answers a question within rechecks. Once the flag is given, use the 107 flagged samples. |
+| If D | 8/1,000 ให้สัดส่วนของตัวอย่างที่มีทั้งสองเงื่อนไขในกลุ่มทั้งหมด | 8/1,000 gives the overall share that meets both conditions. |
+
+### w08-q02 · Answer A · Revisit w08-c04
+
+| Part | ไทย (default) | English |
+| --- | --- | --- |
+| Prompt | อัตราการแจ้งเตือนในกลุ่มตรวจซ้ำและกลุ่มปกติคงที่ เมื่อสัดส่วนตัวอย่างที่ต้องตรวจซ้ำเพิ่มจาก 1% เป็น 10% ทำไมตัวอย่างที่ถูกแจ้งเตือนจึงมีโอกาสต้องตรวจซ้ำสูงขึ้น | The flag rate within each class stays fixed. Why does a flagged sample become more likely to need a recheck when the base rate goes from 1% to 10%? |
+| A | ตัวอย่างที่ต้องตรวจซ้ำจริงมีสัดส่วนสูงขึ้นในกลุ่มที่ถูกแจ้งเตือน | True rechecks account for a larger share of flagged samples |
+| B | เซนเซอร์แจ้งเตือนตัวอย่างที่ต้องตรวจซ้ำด้วยอัตราที่สูงขึ้น | The sensor flags rechecks at a higher rate |
+| C | เซนเซอร์แจ้งเตือนตัวอย่างปกติด้วยอัตราที่ต่ำลง | The sensor flags routine samples at a lower rate |
+| D | ทุกตัวอย่างที่ถูกแจ้งเตือนเป็นตัวอย่างที่ต้องตรวจซ้ำจริง | Every flagged sample needs rechecking |
+| Why A | จำนวนที่ถูกแจ้งเตือนในกลุ่มตรวจซ้ำเพิ่มจาก 8 เป็น 80 ส่วนในกลุ่มปกติลดจาก 99 เป็น 90 สัดส่วนตรวจซ้ำในกลุ่มแจ้งเตือนจึงเพิ่มจาก 8/107 เป็น 80/170 | Recheck flags rise from 8 to 80 and routine flags fall from 99 to 90. The share of rechecks among flags rises from 8/107 to 80/170. |
+| If B | อัตราแจ้งเตือนในกลุ่มตรวจซ้ำยังเป็น 80% จำนวนที่แจ้งเตือนเพิ่มขึ้นเพราะกลุ่มนี้ใหญ่ขึ้น | The flag rate within rechecks stays at 80%. More flags come from this class because it grew. |
+| If C | อัตราแจ้งเตือนในกลุ่มปกติยังเป็น 10% จำนวนที่แจ้งเตือนลดลงเพราะกลุ่มนี้เล็กลง | The flag rate within routine samples stays at 10%. Fewer flags come from this class because it shrank. |
+| If D | ตัวอย่างปกติยังถูกแจ้งเตือน 90 ตัวอย่าง จากสัญญาณเตือนทั้งหมด 170 ตัวอย่าง | Routine samples still account for 90 of the 170 flags. |
+
+### w08-q03 · Answer D · Revisit w08-c05
+
+| Part | ไทย (default) | English |
+| --- | --- | --- |
+| Prompt | บันทึกมีตัวอย่างตรวจซ้ำ 4 ตัวอย่างและตัวอย่างปกติ 4 ตัวอย่าง ในกลุ่มตรวจซ้ำมี 2 ตัวอย่างที่ถูกแจ้งเตือน เศษส่วน 4/8 และ 2/4 ประมาณค่าอะไรตามลำดับ | A log has four rechecks and four routine cases. Two of the rechecks were flagged. What do 4/8 and 2/4 estimate, in that order? |
+| A | โอกาสแจ้งเตือนเมื่อเป็นกลุ่มตรวจซ้ำ แล้วจึงเป็น prior ของกลุ่มตรวจซ้ำ | Flag likelihood within rechecks, then the recheck prior |
+| B | prior ของกลุ่มตรวจซ้ำ แล้วจึงเป็นโอกาสต้องตรวจซ้ำเมื่อถูกแจ้งเตือน | Recheck prior, then the probability of recheck given a flag |
+| C | โอกาสแจ้งเตือนในกลุ่มทั้งหมด แล้วจึงเป็นโอกาสแจ้งเตือนในกลุ่มปกติ | Overall flag probability, then flag likelihood within routine cases |
+| D | prior ของกลุ่มตรวจซ้ำ แล้วจึงเป็นโอกาสแจ้งเตือนเมื่อเป็นกลุ่มตรวจซ้ำ | Recheck prior, then flag likelihood within rechecks |
+| Why D | 4/8 ใช้บันทึกทั้งหมดเป็นตัวหาร ส่วน 2/4 ใช้เฉพาะกลุ่มตรวจซ้ำเป็นตัวหาร | 4/8 uses all reports as its denominator. 2/4 uses only rechecks. |
+| If A | ตัวหาร 8 คือบันทึกทั้งหมด จึงใช้หาค่า prior ก่อน ส่วน likelihood นี้ใช้ตัวหาร 4 | The denominator 8 is the whole log, so the prior comes first. This likelihood uses the denominator 4. |
+| If B | โอกาสต้องตรวจซ้ำเมื่อถูกแจ้งเตือนต้องหารด้วยจำนวนที่ถูกแจ้งเตือนทั้งหมด | The probability of recheck given a flag uses all flagged cases as its denominator. |
+| If C | ตัวเศษ 4 นับตัวอย่างตรวจซ้ำ ส่วน 2/4 มาจากกลุ่มตรวจซ้ำเช่นกัน | The numerator 4 counts rechecks. 2/4 also comes from the recheck class. |
+
+### w08-q04 · Answer B · Revisit w08-c07
+
+| Part | ไทย (default) | English |
+| --- | --- | --- |
+| Prompt | คะแนนของกลุ่มตรวจซ้ำและกลุ่มปกติคือ 0.25 และ 0.125 ตามลำดับ ควรรายงานผลทำนายและความน่าจะเป็นตามแบบจำลองอย่างไร | Recheck and Routine score 0.25 and 0.125, respectively. Which class is predicted and what is its model probability? |
+| A | ตรวจซ้ำ ด้วยความน่าจะเป็น 0.25 | Recheck, with probability 0.25 |
+| B | ตรวจซ้ำ ด้วยความน่าจะเป็น 2/3 | Recheck, with probability 2/3 |
+| C | ปกติ ด้วยความน่าจะเป็น 1/3 | Routine, with probability 1/3 |
+| D | ตรวจซ้ำ ด้วยความน่าจะเป็น 0.375 | Recheck, with probability 0.375 |
+| Why B | เลือกตรวจซ้ำเพราะมีคะแนนสูงกว่า แล้วหารคะแนน 0.25 ด้วยผลรวม 0.375 ได้ 2/3 | Recheck has the larger score. Divide 0.25 by the total, 0.375, to get 2/3. |
+| If A | 0.25 เป็นคะแนนก่อน normalize ให้หารด้วยผลรวมของสองคะแนน | 0.25 is the unnormalized score. Divide by the sum of both scores. |
+| If C | 1/3 เป็นความน่าจะเป็นของกลุ่มปกติ แต่กลุ่มตรวจซ้ำมีคะแนนสูงกว่า | 1/3 is Routine’s probability, but Recheck has the larger score. |
+| If D | 0.375 เป็นผลรวมคะแนน ใช้เป็นตัวหารเพื่อนำคะแนนของกลุ่มตรวจซ้ำมา normalize | 0.375 is the score total. Use it as the denominator to normalize the Recheck score. |
+
+### w08-q05 · Answer A · Revisit w08-c08
+
+| Part | ไทย (default) | English |
+| --- | --- | --- |
+| Prompt | ถ้าสัญญาณน้ำไหลบ่าคัดลอกมาจากสัญญาณฝนทุกครั้ง ทำไมการใช้ทั้งสองสัญญาณจึงอาจทำให้ Naive Bayes มั่นใจเกินไป | The runoff flag exactly copies the rain flag. Why can using both make Naive Bayes overconfident? |
+| A | แบบจำลองคูณ likelihood ของข้อมูลเดิมซ้ำสองครั้ง | The model multiplies in the likelihood of the same observation twice |
+| B | สัญญาณที่สองทำให้ prior ของกลุ่มตรวจซ้ำเพิ่มขึ้น | The second flag raises the prior for rechecks |
+| C | เมื่อทราบคลาสแล้ว สัญญาณทั้งสองจะเป็นอิสระต่อกัน | The two flags become independent when the class is known |
+| D | การ normalize ทำให้คะแนนของทั้งสองกลุ่มเท่ากัน | Normalization makes the class scores equal |
+| Why A | แม้ดูเฉพาะข้อมูลในคลาสเดียวกัน เมื่อรู้สัญญาณแรกก็รู้สัญญาณที่สองทันที การคูณทั้งสอง likelihood จึงนับข้อมูลเดิมซ้ำ | Even within one class, knowing the first flag determines the second. Multiplying both likelihoods counts the same evidence twice. |
+| If B | prior คือความน่าจะเป็นก่อนเห็นสัญญาณ การคัดลอกมีผลต่อส่วน likelihood ของคะแนน | The prior comes before either flag. The copy affects the likelihood part of the score. |
+| If C | ภายในคลาสเดียวกัน ค่าของสัญญาณแรกยังกำหนดค่าของสัญญาณที่คัดลอกมา | Within either class, the first flag still determines the copied flag. |
+| If D | การหารด้วยผลรวมเดียวกันคงอัตราส่วนระหว่างคะแนนทั้งสองกลุ่มไว้ | Dividing by the same total preserves the ratio of the two scores. |
+
+### w08-q06 · Answer D · Revisit w08-c10
+
+| Part | ไทย (default) | English |
+| --- | --- | --- |
+| Prompt | เมื่อคอลัมน์เรียงเป็น [pump, leak, filter] ถ้าสลับคำใน “pump leak pump” แล้วเติม “filter” หนึ่งครั้ง เวกเตอร์หลังแต่ละขั้นเป็นอย่างไร | With columns [pump, leak, filter], reorder “pump leak pump” and then add one “filter.” What is the vector after each step? |
+| A | [1,2,0] แล้วเป็น [1,2,1] | [1,2,0], then [1,2,1] |
+| B | [2,1,0] แล้วเป็น [2,2,0] | [2,1,0], then [2,2,0] |
+| C | [2,1,0] แล้วเป็น [2,1,0] | [2,1,0], then [2,1,0] |
+| D | [2,1,0] แล้วเป็น [2,1,1] | [2,1,0], then [2,1,1] |
+| Why D | การสลับคำคงจำนวน pump และ leak ไว้ การเพิ่ม filter หนึ่งครั้งจึงเพิ่มเฉพาะคอลัมน์ที่สาม | Reordering keeps the pump and leak counts. Adding one filter increases only the third column. |
+| If A | คอลัมน์ผูกกับคำแต่ละคำ จำนวน pump ยังเป็น 2 และ leak ยังเป็น 1 หลังสลับลำดับ | The columns are tied to words. There are still two pumps and one leak after reordering. |
+| If B | คอลัมน์ที่สองนับ leak คำที่เพิ่มคือ filter ซึ่งอยู่คอลัมน์ที่สาม | The second column counts leak. The added word is filter, which belongs in column three. |
+| If C | คำว่า filter อยู่ใน vocabulary แล้ว การเติมคำนี้เพิ่มคอลัมน์ที่สามจาก 0 เป็น 1 | Filter is in the vocabulary. Adding it raises the third count from 0 to 1. |
+
+### w08-q07 · Answer C · Revisit w08-c11
+
+| Part | ไทย (default) | English |
+| --- | --- | --- |
+| Prompt | คลาสหนึ่งมีจำนวนคำ [3,1,0] เมื่อใช้ add-one smoothing กับทั้งสามคำ เหตุใดความน่าจะเป็นของคำสุดท้ายจึงเป็น 1/7 | A class has counts [3,1,0]. With add-one smoothing on all three words, why does the last word have probability 1/7? |
+| A | บวกหนึ่งให้เฉพาะคำสุดท้าย แล้วหารด้วยจำนวนคำเดิม | Add one only to the last word, then divide by the original token total |
+| B | บวกหนึ่งให้ทุกคำ แต่หารด้วยขนาด vocabulary | Add one to every count, then divide by the vocabulary size |
+| C | จำนวนใหม่เป็น [4,2,1] และรวมกันได้ 7 | The new counts are [4,2,1], which sum to 7 |
+| D | เพิ่มผลรวมเป็น 7 โดยเก็บจำนวนของแต่ละคำไว้เท่าเดิม | Increase the total to 7 while keeping every original count |
+| Why C | คำสุดท้ายมีจำนวนใหม่เป็น 1 และผลรวมเพิ่มจาก 4 เป็น 4 + 3 = 7 เพราะบวกหนึ่งให้ทุกคำ | The last word’s new count is 1. Adding one to each word raises the total from 4 to 4 + 3 = 7. |
+| If A | add-one smoothing แบบนี้บวกหนึ่งให้ทั้งสามคำ ตัวหารจึงต้องรวมส่วนที่เพิ่มทุกคำ | This add-one rule adds to all three words. Include all three additions in the denominator. |
+| If B | ขนาด vocabulary คือจำนวนที่เพิ่มเข้าไป ให้รวมกับจำนวน token เดิมเป็น 4 + 3 | The vocabulary size is the amount added. Combine it with the original token count to get 4 + 3. |
+| If D | จำนวนของแต่ละคำต้องเพิ่มขึ้นด้วย คำสุดท้ายเปลี่ยนจาก 0 เป็น 1 | All the counts increase as well. The last count goes from 0 to 1. |
+
+## Terms · คำศัพท์
+
+The third column gives the Thai wording used in this deck. A dash in the second column marks a teaching term or a transcript label that is unclear.
+
+| English term | Heard in lecture | Thai wording | คำอธิบาย | First slide |
+| --- | --- | --- | --- | --- |
+| prior probability | — | ความน่าจะเป็นก่อนเห็นหลักฐาน (prior) | สัดส่วนของคลาสก่อนทราบผลเซนเซอร์ เช่น 10/1,000 | w08-c01 |
+| base rate | — | อัตราฐาน | สัดส่วนของเหตุการณ์ในกลุ่มทั้งหมดก่อนนำหลักฐานมาพิจารณา | w08-c01 |
+| conditional probability | — | ความน่าจะเป็นแบบมีเงื่อนไข | ความน่าจะเป็นเมื่อทราบข้อมูลหนึ่งแล้ว ใช้กลุ่มที่ตรงตามเงื่อนไขเป็นตัวหาร | w08-c02 |
+| likelihood | — | ความน่าจะเป็นของหลักฐานเมื่อทราบคลาส (likelihood) | ความถี่ของข้อมูลที่สังเกตได้ภายในคลาส เช่น 8/10 ในกลุ่มตรวจซ้ำ | w08-c02 |
+| posterior probability | — | ความน่าจะเป็นหลังเห็นหลักฐาน (posterior) | ความน่าจะเป็นของคลาสภายในกลุ่มที่พบหลักฐาน เช่น 8/107 ในกลุ่มที่ถูกแจ้งเตือน | w08-c02 |
+| Bayes’ rule | — | กฎของเบย์ | คูณ likelihood กับ prior แล้วหารด้วยความน่าจะเป็นรวมของหลักฐาน | w08-c03 |
+| labeled training data | — | ข้อมูลฝึกที่มีป้ายกำกับ | ตัวอย่างฝึกที่ทราบคลาส ใช้นับสัดส่วนคลาสและความถี่ของหลักฐาน | w08-c05 |
+| Naive Bayes | — | Naive Bayes | ตัวจำแนกที่คูณ prior กับ likelihood ของแต่ละคุณลักษณะภายในคลาส | w08-c06 |
+| class score | — | คะแนนของคลาส | ผลคูณ prior และ likelihood ใช้เปรียบเทียบคลาสก่อน normalize | w08-c06 |
+| conditional independence | — | ความเป็นอิสระแบบมีเงื่อนไข | สมมติฐานว่าภายในคลาสเดียวกัน การทราบค่าคุณลักษณะหนึ่งไม่เปลี่ยนความน่าจะเป็นของอีกคุณลักษณะ | w08-c06 |
+| normalization | — | การปรับให้ผลรวมเป็นหนึ่ง | หารคะแนนของแต่ละคลาสด้วยผลรวมคะแนนเมื่อผลรวมมากกว่าศูนย์ | w08-c07 |
+| training vocabulary | — | ชุดคำศัพท์จากข้อมูลฝึก | รายการคำและลำดับคอลัมน์ที่ใช้ร่วมกันทั้งตอนฝึกและตอนทำนาย | w08-c09 |
+| bag of words | — | ถุงคำ (bag of words) | เวกเตอร์ที่เก็บจำนวนคำแต่ละคำโดยไม่เก็บตำแหน่งของคำ | w08-c09 |
+| add-one smoothing | — | การปรับจำนวนแบบบวกหนึ่ง | บวกหนึ่งให้ทุกคำใน vocabulary เพื่อให้คำที่ไม่พบมี likelihood มากกว่าศูนย์ | w08-c11 |
+| TF–IDF | TF–IDF | TF–IDF | น้ำหนักที่ใช้ความถี่ของคำในข้อความร่วมกับความแพร่หลายของคำนั้นในชุดฝึก | w08-c12 |
+
+
 
 ## Source reconciliation and omissions
 

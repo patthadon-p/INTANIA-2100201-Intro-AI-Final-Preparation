@@ -63,6 +63,20 @@ class WeekPayloadTest(unittest.TestCase):
 
 
 class ParseTermsTest(unittest.TestCase):
+    def test_week8_checks_and_terms(self):
+        md = (REPO / "docs" / "html-slide-spec" / "week-08.md").read_text(encoding="utf-8")
+        week = build.week_payload(8, "Naive Bayes", md)
+        self.assertEqual([check["id"] for check in week["checks"]], [f"w08-q{i:02}" for i in range(1, 8)])
+        self.assertEqual([check["revisit"] for check in week["checks"]],
+                         [f"w08-c{i:02}" for i in (2, 4, 5, 7, 8, 10, 11)])
+        for check in week["checks"]:
+            for lang in ("th", "en"):
+                self.assertEqual(set(check[lang]["choices"]), set("ABCD"))
+                self.assertEqual(set(check[lang]["feedback"]), set("ABCD") - {check["answer"]})
+        terms = {term["en"]: term for term in week["terms"]}
+        self.assertEqual(terms["posterior probability"]["slide"], "w08-c02")
+        self.assertEqual(terms["add-one smoothing"]["slide"], "w08-c11")
+
     def test_week9_terms(self):
         terms = build.parse_terms(WEEK9_MD)
         self.assertEqual(len(terms), 17)
@@ -84,7 +98,9 @@ class BuildOutputTest(unittest.TestCase):
 
     def test_writes_week_file_and_combined_deck(self):
         names = sorted(p.name for p in self.paths)
-        self.assertEqual(names, ["deck.html", "week-09.html"])
+        expected = ["deck.html"]
+        expected.extend(f"week-{c['week']:02}.html" for c in build.load_course() if build.is_built(c["week"]))
+        self.assertEqual(names, sorted(expected))
 
     def test_output_has_no_external_references(self):
         self.assertNotRegex(self.html, r"""(?:src|href)\s*=\s*["']?https?://""")

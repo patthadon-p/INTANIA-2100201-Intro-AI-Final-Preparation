@@ -2,7 +2,7 @@
 
 **Course:** 2100201 Introduction to Artificial Intelligence, teaching Weeks 8–13  
 **Audience:** Engineering students, especially peers in Environmental and Sustainability Engineering. Assume basic algebra and no machine-learning background.  
-**Status:** The deliverables in this folder are Markdown specifications. Week 9 is built. The other weeks' checks get answer choices when each week is built. The approved visual design is [Draft C, worked example](../ux-ui/selected-design.md): it supersedes the visual template, composition and type guidance below, which records the original pilot.
+**Status:** The deliverables in this folder are Markdown specifications. Week 9 established the pilot. Checks get answer choices as each chapter is built. The approved visual design is [Draft C, worked example](../ux-ui/selected-design.md): it supersedes the visual template, composition and type guidance below, which records the original pilot.
 
 The deck should feel like an illustrated engineering field notebook. Use the same visual vocabulary throughout: labelled measurements, small datasets, annotated figures, and a result learners can check. Give the meaning of each technical term at first use. Make each screen useful when opened directly, without an instructor explaining the preceding slide. Design for a static HTML deck with project-local assets and browser-local progress, so learners can use a shared copy independently of the presenter.
 

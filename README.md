@@ -2,7 +2,7 @@
 
 This workspace turns six lectures from Chulalongkorn University’s introductory AI course into a study resource and a specification for an interactive HTML deck. It helps students prepare for the final exam and teach the same ideas to engineering friends, especially students in Environmental and Sustainability Engineering. The materials assume basic algebra and introduce machine-learning terms as they come up.
 
-**Current status:** The six weekly knowledge pools, the six slide storyboards, the shared deck design, and the source audit are complete. Week 9 is built as the first interactive HTML chapter in `deck/`. The other five weeks are still at the storyboard stage.
+**Current status:** The six weekly knowledge pools, the six slide storyboards, the shared deck design, and the source audit are complete. Week 9 was the first interactive HTML chapter. The outline in the combined deck shows which chapters are available to open.
 
 ## What the project aims to teach
 
@@ -135,7 +135,7 @@ The files under `docs/superpowers/` record the [knowledge-pool design](docs/supe
 The build needs Python 3 only. The browser tests also need Node.js and Google Chrome.
 
 ~~~bash
-python deck/build.py          # writes deck/dist/week-09.html and deck/dist/deck.html
+python deck/build.py          # writes each built week and deck/dist/deck.html
 npm --prefix deck install     # once, for the browser tests (playwright-core)
 npm --prefix deck test        # logic and build tests
 npm --prefix deck run e2e     # rebuilds, then runs the browser tests in Chrome
@@ -145,7 +145,7 @@ Open `deck/dist/deck.html` directly in a browser. The layout follows the approve
 
 ## Next steps
 
-1. **Complete all weeks first, desktop only.** Convert each week's checks to the four-choice, Thai-first format, add its term list, and build its twelve lessons, title and recap in the worked-example design at 1600×900. Suggested order: Weeks 11 and 12 first (the lecturer's 20-question portion), then 13, 10 and 8. Phone support is not needed for these weeks yet.
+1. **Complete all weeks first, desktop only.** Convert each week's checks to the four-choice, Thai-first format, add its term list, and build its twelve lessons, title and recap in the worked-example design at 1600×900. Suggested order for the remaining chapters: Weeks 11 and 12 first (the 20-question portion), then 13 and 10. Phone support is not needed for these weeks yet.
 2. **Later phases, after all weeks are built:**
    - Two or three mock exam sets, using the reserved `#m1-q01` routes.
    - Phone and portrait layouts for every week, design polish and fuller layout tests. Week 9 already has these; the other weeks will follow the same rules.
