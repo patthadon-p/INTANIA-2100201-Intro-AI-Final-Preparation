@@ -136,5 +136,60 @@
     return parts.map(function (p) { return '<span class="t">' + p + "</span>"; }).join(" ");
   }
 
-  window.DeckFig = { el: el, svg: svg, entropy: entropy, gini: gini, fmt: fmt, CLASSES: CLASSES, marker: marker, tile: tile, reportTag: reportTag, canvas: canvas, cm: cm, markStrip: markStrip, eq: eq };
+  /* SVG text at an explicit size in user units (stage px on desktop). */
+  function text(x, y, str, fs, cls, anchor) {
+    return svg("text", { x: x, y: y, class: cls || null, "text-anchor": anchor || "start", style: "font-size:" + fs + "px", text: str });
+  }
+
+  /* A row of mutually exclusive buttons with aria-pressed (shared by all weeks). */
+  function segment(ctx, label, options, initial, onChange) {
+    var g = ctx.group(label);
+    var buttons = options.map(function (o) {
+      return ctx.button(o.text, function () { set(o.value, true); }, { parent: g, pressed: o.value === initial, role: o.role, label: o.label });
+    });
+    function set(v, fire) {
+      buttons.forEach(function (b, i) { b.setAttribute("aria-pressed", String(options[i].value === v)); });
+      if (fire) onChange(v);
+    }
+    return { set: set, buttons: buttons };
+  }
+
+  /* A test node (rectangle), a leaf (pill with a class mark) or a plain box. */
+  function node(x, y, w, h, label, kind, k, fs) {
+    var g = svg("g", { class: "node " + kind + (k ? " c-" + k : "") });
+    g.appendChild(svg("rect", { x: x, y: y, width: w, height: h, rx: kind === "leaf" ? h / 2 : 8 }));
+    var cy = y + h / 2;
+    if (kind === "leaf" && k) {
+      var mr = fs * 0.36;
+      var tw = label ? label.length * fs * 0.37 : 0;
+      var start = x + (w - (mr * 2 + (label ? 10 + tw : 0))) / 2;
+      g.appendChild(marker(k, start + mr, cy, mr));
+      if (label) g.appendChild(text(start + mr * 2 + 10, cy + fs * 0.34, label, fs, k === "R" ? "c-recheck bold" : "c-routine bold"));
+    } else {
+      g.appendChild(text(x + w / 2, cy + fs * 0.34, label, fs, kind === "test" ? "bold" : null, "middle"));
+    }
+    g.box = { x: x, y: y, w: w, h: h, top: [x + w / 2, y], bottom: [x + w / 2, y + h], left: [x, cy], right: [x + w, cy] };
+    return g;
+  }
+
+  /* A line between two points, with an optional label beside it. */
+  function edge(from, to, label, side, fs) {
+    var g = svg("g", { class: "edge" });
+    g.appendChild(svg("line", { x1: from[0], y1: from[1], x2: to[0], y2: to[1] }));
+    if (label) {
+      var dx = to[0] - from[0];
+      var dy = to[1] - from[1];
+      var len = Math.hypot(dx, dy) || 1;
+      var n = side === "left" ? [-dy / len, dx / len] : [dy / len, -dx / len];
+      var off = fs * 0.55;
+      g.appendChild(text((from[0] + to[0]) / 2 + n[0] * off, (from[1] + to[1]) / 2 + n[1] * off + fs * 0.3, label, fs, "edge-label", side === "left" ? "end" : "start"));
+    }
+    return g;
+  }
+
+  /* Band fragments: a prompt that wraps normally, and an emphasised result term. */
+  function ask(str) { return '<span class="ask">' + str + "</span>"; }
+  function res(str) { return '<span class="t res">' + str + "</span>"; }
+
+  window.DeckFig = { el: el, svg: svg, entropy: entropy, gini: gini, fmt: fmt, CLASSES: CLASSES, marker: marker, tile: tile, reportTag: reportTag, canvas: canvas, cm: cm, markStrip: markStrip, eq: eq, text: text, segment: segment, node: node, edge: edge, ask: ask, res: res };
 })();
