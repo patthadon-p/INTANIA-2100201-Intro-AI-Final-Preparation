@@ -29,7 +29,7 @@ Evidence uses T for transcript lines, P for one-based physical PDF pages, K for 
 
 ## Seven exercise cards
 
-Think before revealing the explanation. Switch the prompt and explanation together using the card’s language button. Mark your result and revisit the linked slide with your place saved.
+**Draft format.** These checks were written before the switch to four-choice, Thai-first questions. Before building this week, convert each one to the [question format](README.md#question-format). Keep the IDs, the revisit targets, and the idea each question tests.
 
 | ID | EN prompt | TH prompt | EN reveal | TH reveal | Revisit |
 | --- | --- | --- | --- | --- | --- |
@@ -47,4 +47,4 @@ Think before revealing the explanation. Switch the prompt and explanation togeth
 - P 33 says “highest value” for a matching prediction. T 294–336 explains minimizing −ln(p_true), which approaches zero as the true-class probability approaches one. P 34’s heading combines SSE and MSE. Its figure explicitly gives **½Σ of squared errors over outputs of one sample**. An ordinary mean divides by the number of terms.
 - P 52’s small-rate wording and P 54’s claim of continually decreasing training loss simplify training. A small rate can make progress slow. Large steps can overshoot, and mini-batch losses can fluctuate. Use held-out validation to choose a checkpoint. P 54–55 and T 548–565 distinguish this from the final test.
 - The pool describes the lecture lab as air-quality modelling. T 598–618, 624–640 and 811 identify its target as rainfall from satellite patches and station observations. The deck adapts the pool’s air-quality toy case. T 689–690 gives the lab’s month split. Framework syntax and cloud setup stay in the source walkthrough.
-- The lecturer limits the **theory-only, no-coding** statement to his basic neural-network and CNN portion, including architecture, loss, training, regularization, dimensions, parameters and receptive fields. [Week 12 PDF, physical P 75](../../week-12-cnn/lecture-slide.pdf#page=75) · [Week 12 transcript, T 624–630](../../week-12-cnn/video_transcript.txt)
+- The lecturer’s **theory-only, no-coding** statement covers their 20-question basic neural-network and CNN portion, including architecture, loss, training, regularization, dimensions, parameters and receptive fields. The whole final is student-reported to have no coding questions. [Week 12 PDF, physical P 75](../../week-12-cnn/lecture-slide.pdf#page=75) · [Week 12 transcript, T 624–630](../../week-12-cnn/video_transcript.txt)

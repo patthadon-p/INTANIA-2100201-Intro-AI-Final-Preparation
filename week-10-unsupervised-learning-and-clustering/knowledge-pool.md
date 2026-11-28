@@ -3,7 +3,7 @@
 ## Source and exam notes
 
 - **Primary:** [Video transcript](./video_transcript.txt), with four clips on K-Means, agglomerative clustering, PCA, and t-SNE. **Supporting:** [Lecture slides](./lecture-slide.pdf). References use PDF page numbers because several printed slide numbers differ. The section title spells out PCA as “Principle”; the standard term is **Principal Component Analysis**.
-- **Study priority:** Trace a K-Means iteration and a hierarchical merge, explain feature scaling, and interpret PCA and t-SNE plots. Short coding drills are study exercises. The exam format for this lecture is unconfirmed.
+- **Study priority:** Trace a K-Means iteration and a hierarchical merge, explain feature scaling, and interpret PCA and t-SNE plots. The final is four-choice, mostly in Thai, with no coding questions (student-reported). The short coding drill is optional practice in reading basic Python. How many questions come from this week is unknown.
 - **Supplemental:** The monitoring sites and readings are invented. A group discovered by an algorithm is a pattern to investigate before assigning it an environmental meaning.
 
 ## Start here

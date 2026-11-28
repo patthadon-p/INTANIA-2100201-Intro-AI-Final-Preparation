@@ -36,7 +36,7 @@ Use fixed cases in the order printed. Each interactive slide has **Reset** to it
 
 ## Conceptual exercises
 
-Show one card at a time in the selected language, default English. Think first, show the answer, then self-assess with **Got it** or **Review again**. The revisit link opens the named main slide and returns to the same card.
+**Draft format.** These checks were written before the switch to four-choice, Thai-first questions. Before building this week, convert each one to the [question format](README.md#question-format). Keep the IDs, the revisit targets, and the idea each question tests.
 
 | ID | EN prompt | TH prompt | EN reveal | TH reveal | Revisit |
 | --- | --- | --- | --- | --- | --- |
@@ -50,4 +50,4 @@ Show one card at a time in the selected language, default English. Think first, 
 
 ## Source reconciliation and omissions
 
-The local transcript contains seven clip headers and supplies the lecture evidence that the recap (§§3, 12–13) lacked. Its final header at line 815 uses `fO7G_HFoGKQ`; the recap lists `ctaajmBl-ms`. Follow the local transcript for its text demo. There is no local Week 8 lecture PDF. The instructor discusses adjusting zero counts near lines 694–720. The exact add-one word-count normalization on c11 comes from the supplemental count model. The campus data, score trace and diagrams are teaching examples. Detailed library calls, Gaussian variants and log-space implementation are omitted to keep the focus on interpretation. Week 8 exam coverage and question format are unconfirmed.
+The local transcript contains seven clip headers and supplies the lecture evidence that the recap (§§3, 12–13) lacked. Its final header at line 815 uses `fO7G_HFoGKQ`; the recap lists `ctaajmBl-ms`. Follow the local transcript for its text demo. There is no local Week 8 lecture PDF. The instructor discusses adjusting zero counts near lines 694–720. The exact add-one word-count normalization on c11 comes from the supplemental count model. The campus data, score trace and diagrams are teaching examples. Detailed library calls, Gaussian variants and log-space implementation are omitted to keep the focus on interpretation. How many final questions cover Week 8 is unconfirmed.

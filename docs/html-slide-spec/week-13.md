@@ -35,7 +35,7 @@ One graphic splits the same monitoring timeline into two model routes. The recur
 
 ## Conceptual exercise cards
 
-One card per ID, initially in English. **ภาษาไทย / English** switches the prompt and explanation together. Think first, then **Show answer**. Use **Got it / Review again** for self-assessment. **Review this idea** opens the listed content slide and preserves a return to the card.
+**Draft format.** These checks were written before the switch to four-choice, Thai-first questions. Before building this week, convert each one to the [question format](README.md#question-format). Keep the IDs, the revisit targets, and the idea each question tests.
 
 | ID | EN prompt | TH prompt | EN reveal | TH reveal | Revisit |
 | --- | --- | --- | --- | --- | --- |
@@ -49,4 +49,4 @@ One card per ID, initially in English. **ภาษาไทย / English** switc
 
 ## Source decisions
 
-The recurrent encoder on P 26–28 supplies a final context vector. For Transformer cross-attention, T 1377–1393 and physical P 50 show the decoder consulting keys and values from encoder positions. The bounded candidate 0.5 on slide w13-c06 follows the corrected pool example and the tanh branch on P 21. The exact scalar arithmetic, gate endpoints, rain traces and attention distributions illustrate the mechanism. The head count and embedding widths in the PDF are examples. The pool's optional Python trace becomes a replayable hand trace here. T 624–630 in **Week 12** concerns that lecturer’s own NN/CNN portion. The local Week 13 material establishes no separate exam format (K §§8, 13).
+The recurrent encoder on P 26–28 supplies a final context vector. For Transformer cross-attention, T 1377–1393 and physical P 50 show the decoder consulting keys and values from encoder positions. The bounded candidate 0.5 on slide w13-c06 follows the corrected pool example and the tanh branch on P 21. The exact scalar arithmetic, gate endpoints, rain traces and attention distributions illustrate the mechanism. The head count and embedding widths in the PDF are examples. The pool's optional Python trace becomes a replayable hand trace here. T 624–630 in **Week 12** concerns that lecturer’s own NN/CNN portion. The student-reported format (four-choice, mostly Thai, no coding) applies to the whole final. The local Week 13 material says nothing more about its questions (K §§8, 13).

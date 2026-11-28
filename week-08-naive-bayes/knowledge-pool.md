@@ -3,7 +3,7 @@
 ## Source and exam notes
 
 - **Primary:** [Video transcript](./video_transcript.txt). No local lecture slide PDF was provided. The clips cover Bayes’ theorem, a classifier, and text classification.
-- **Study priority:** Read conditional probabilities in the right direction, update a prior, and write or trace a short class-scoring function. The transcript includes a Python demonstration. The format of this week’s exam questions is unconfirmed.
+- **Study priority:** Read conditional probabilities in the right direction, update a prior, and compare class scores by hand. The final is four-choice, mostly in Thai, with no coding questions (student-reported). The transcript’s Python demonstration and this pool’s scoring task are optional practice in reading basic Python. How many questions come from this week is unknown.
 - **Supplemental:** Counts, sensor readings, message examples, and exercises in this pool are invented. They illustrate probability and classification with no real-world alert thresholds.
 
 ## Start here

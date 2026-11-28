@@ -35,7 +35,7 @@ One annotated flow: 5×5×1 input → two 3×3 filters, s=2, P=1 → **3×3×2 /
 
 ## Conceptual exercise cards
 
-One card per ID, initially in English. **ภาษาไทย / English** switches the prompt and explanation together. Think first, then **Show answer**. Use **Got it / Review again** for self-assessment. **Review this idea** opens the listed content slide and preserves a return to the card.
+**Draft format.** These checks were written before the switch to four-choice, Thai-first questions. Before building this week, convert each one to the [question format](README.md#question-format). Keep the IDs, the revisit targets, and the idea each question tests.
 
 | ID | EN prompt | TH prompt | EN reveal | TH reveal | Revisit |
 | --- | --- | --- | --- | --- | --- |
@@ -49,4 +49,4 @@ One card per ID, initially in English. **ภาษาไทย / English** switc
 
 ## Source decisions
 
-The captioned convolution puzzles occasionally garble channel counts. Physical pages 14–23 show the geometry and filter depth. Page 25's Gaussian wording describes standardization too broadly. Scaling and centering can preserve a two-peaked distribution. The general receptive-field recurrence is supplemental to the p. 24 diagram. Architecture names support recognition of mechanisms. The lecturer’s theory-only/no-coding statement applies to their own neural-network and CNN portion, including architecture, loss, training, regularization, shapes, learned parameters and receptive field (T 624–630; P 75; K §13). The historical timeline, lab walkthrough and architecture benchmarks stay in the sources for further reading.
+The captioned convolution puzzles occasionally garble channel counts. Physical pages 14–23 show the geometry and filter depth. Page 25's Gaussian wording describes standardization too broadly. Scaling and centering can preserve a two-peaked distribution. The general receptive-field recurrence is supplemental to the p. 24 diagram. Architecture names support recognition of mechanisms. The lecturer’s theory-only/no-coding statement covers their own 20-question neural-network and CNN portion, including architecture, loss, training, regularization, shapes, learned parameters and receptive field (T 624–630; P 75; K §13). The whole final is student-reported to have no coding questions. The historical timeline, lab walkthrough and architecture benchmarks stay in the sources for further reading.
