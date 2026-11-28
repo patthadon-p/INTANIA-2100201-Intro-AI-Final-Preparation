@@ -185,7 +185,7 @@
     section.querySelector("[data-check-region]").hidden = true;
     panel.hidden = false;
     Deck.refreshNav();
-    Deck.where("Week " + week + " · Check results");
+    Deck.where("Week " + week + " · Check results", "Results");
     panel.querySelector(".headline").focus({ preventScroll: true });
   }
 

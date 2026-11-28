@@ -207,6 +207,7 @@ sub { font-size: 0.7em; line-height: 0; }
 .footer-tools .tool { font-size: var(--fs-meta); }
 .tool-more { display: none; }
 .where { font-size: var(--fs-meta); color: var(--muted); margin-right: calc(14 * var(--u)); }
+.where-short { display: none; }
 .navbtn {
   font-size: var(--fs-meta);
   min-height: calc(48 * var(--u));
@@ -506,6 +507,7 @@ svg .edge-label { fill: var(--muted); }
   .tool-more { display: inline; }
   .where { font-size: 16px; margin-right: 0; white-space: nowrap; }
   .where .where-long { display: none; }
+  .where .where-short { display: inline; }
   .navbtn { min-height: 44px; font-size: 18px; padding: 0 10px; }
   .page-outline { height: auto; overflow: visible; }
   .ow-lessons { columns: 1; }

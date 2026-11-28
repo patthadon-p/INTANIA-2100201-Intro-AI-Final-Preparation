@@ -34,9 +34,14 @@
     dlgOutline: byId("dlg-outline"),
     dlgSources: byId("dlg-sources"),
     dlgTerms: byId("dlg-terms"),
+    dlgNotes: byId("dlg-notes"),
+    dlgTools: byId("dlg-tools"),
+    dlgFeedback: byId("dlg-feedback"),
     btnOutline: byId("btn-outline"),
     btnSources: byId("btn-sources"),
     btnTerms: byId("btn-terms"),
+    btnNotes: byId("btn-notes"),
+    btnMore: byId("btn-more"),
   };
 
   /* ---------- Saved progress (works without storage) ---------- */
@@ -96,32 +101,37 @@
   function weekItem(c, open) {
     var li = el("li", { class: "outline-week" + (c.built ? " is-built" : ""), "data-week": c.week });
     if (!c.built) {
-      li.appendChild(el("span", { text: "Week " + c.week + " · " + c.title + " " }));
+      li.appendChild(el("span", { text: "Week " + c.week + " · " + c.title }));
       li.appendChild(el("span", { class: "ow-status", text: "Not built yet" }));
       return li;
     }
     var details = el("details", open ? { open: "" } : {});
     details.appendChild(el("summary", { text: "Week " + c.week + " · " + c.title }));
-    var list = el("ol", { class: "ow-screens" });
     var ids = Core.weekIds(c.week);
-    list.appendChild(el("li", {}, [el("a", { href: "#" + ids[0], text: "Title" })]));
+    function group(title, content) {
+      details.appendChild(el("div", { class: "ow-group" }, [el("p", { class: "ow-group-title", text: title }), content]));
+    }
+    group("Start", el("p", { class: "ow-single" }, [el("a", { href: "#" + ids[0], text: "Title: " + c.title })]));
+    var lessons = el("ol", { class: "ow-lessons" });
     ids.slice(1, 13).forEach(function (id, i) {
-      list.appendChild(el("li", {}, [el("a", { href: "#" + id, text: (i + 1) + ". " + headlineText(id) })]));
+      lessons.appendChild(el("li", {}, [
+        el("span", { class: "ow-num", "aria-hidden": "true", text: String(i + 1) }),
+        el("a", { href: "#" + id, text: headlineText(id) }),
+      ]));
     });
-    list.appendChild(el("li", {}, [el("a", { href: "#" + ids[13], text: "Conclusion" })]));
-    var checks = el("li", { class: "ow-checks" }, [el("span", { text: "Checks:" })]);
+    group("Lessons", lessons);
+    group("Recap", el("p", { class: "ow-single" }, [el("a", { href: "#" + ids[13], text: headlineText(ids[13]) })]));
+    var checks = el("ul", { class: "ow-checks" });
     ids.slice(14).forEach(function (qid, i) {
       var status = checkStatus(qid);
-      var mark = /^correct/.test(status) ? "✓" : /^incorrect/.test(status) ? "✗" : "·";
-      checks.appendChild(
-        el("a", { href: "#" + qid, "aria-label": "Check " + (i + 1) + ", " + status, title: status }, [
-          "Check " + (i + 1) + " ",
-          el("span", { class: "ow-mark", "aria-hidden": "true", text: mark }),
-        ])
-      );
+      var word = /^correct/.test(status) ? "correct" : /^incorrect/.test(status) ? "wrong" : "not done";
+      if (/marked/.test(status)) word += ", marked";
+      checks.appendChild(el("li", {}, [
+        el("a", { href: "#" + qid, "aria-label": "Check " + (i + 1) + ", " + status, title: status, text: "Check " + (i + 1) }),
+        el("span", { class: "ow-mark", "aria-hidden": "true", text: word }),
+      ]));
     });
-    list.appendChild(checks);
-    details.appendChild(list);
+    group("Checks", checks);
     li.appendChild(details);
     return li;
   }
@@ -230,6 +240,32 @@
     body.appendChild(el("p", { class: "cite-codes", text: "T = transcript line, K = friend's recap section (cross-check only), S = supplemental example written for this deck." }));
   }
 
+  function notesFor(id) {
+    var body = byId("dlg-notes-body");
+    body.innerHTML = "";
+    var s = sectionOf(id);
+    body.appendChild(el("p", { class: "muted", text: Core.describe(id).label + " · " + headlineText(id) }));
+    var notes = s && s.querySelector(".notes-content");
+    if (notes) {
+      body.insertAdjacentHTML("beforeend", notes.innerHTML);
+      return;
+    }
+    // Slides not yet recomposed keep their panel copy and details.
+    s.querySelectorAll(".lead").forEach(function (p) { body.appendChild(el("p", { html: p.innerHTML })); });
+    s.querySelectorAll("details").forEach(function (d) {
+      var title = d.querySelector("summary");
+      body.appendChild(el("h3", { text: title ? title.textContent : "" }));
+      Array.prototype.forEach.call(d.children, function (child) {
+        if (child.tagName !== "SUMMARY") body.appendChild(child.cloneNode(true));
+      });
+    });
+  }
+
+  function hasNotes(id) {
+    var s = sectionOf(id);
+    return !!(s && Core.describe(id).kind !== "check" && (s.querySelector(".notes-content") || s.querySelector("details, .lead")));
+  }
+
   function termsFor(week) {
     var body = byId("dlg-terms-body");
     body.innerHTML = "";
@@ -238,27 +274,15 @@
       body.appendChild(el("p", { text: "This week has no term list yet." }));
       return;
     }
-    body.appendChild(el("p", { class: "th", lang: "th", text: "คำศัพท์ที่ใช้ในบทเรียนนี้ ข้อสอบมักใช้คำภาษาอังกฤษปนในประโยคภาษาไทย" }));
-    var table = el("table", { class: "terms-table" });
-    table.appendChild(el("thead", {}, [el("tr", {}, [
-      el("th", { scope: "col", text: "English term" }),
-      el("th", { scope: "col", text: "Heard in lecture" }),
-      el("th", { scope: "col", lang: "th", text: "คำไทย" }),
-      el("th", { scope: "col", lang: "th", text: "คำอธิบาย" }),
-      el("th", { scope: "col", text: "Slide" }),
-    ])]));
-    var tbody = el("tbody");
-    w.terms.forEach(function (t) {
-      tbody.appendChild(el("tr", {}, [
-        el("th", { scope: "row", html: t.en }),
-        el("td", { lang: "th", html: t.heard }),
-        el("td", { lang: "th", html: t.th }),
-        el("td", { lang: "th", html: t.explain }),
-        el("td", {}, [el("a", { href: "#" + t.slide, text: String(Number(t.slide.slice(-2))) })]),
+    body.appendChild(el("p", { class: "th muted", lang: "th", text: "คำศัพท์ที่ใช้ในบทเรียนนี้ ข้อสอบมักใช้คำภาษาอังกฤษปนในประโยคภาษาไทย" }));
+    w.terms.forEach(function (term) {
+      body.appendChild(el("div", { class: "term" }, [
+        el("p", { class: "term-en" }, [el("span", { html: term.en }), el("a", { href: "#" + term.slide, text: "Lesson " + Number(term.slide.slice(-2)) })]),
+        el("p", { class: "term-line" }, [el("span", { class: "k", text: "Heard in lecture" }), el("span", { lang: "th", html: term.heard })]),
+        el("p", { class: "term-line", lang: "th" }, [el("span", { class: "k", text: "คำไทย" }), el("span", { html: term.th })]),
+        el("p", { class: "term-line", lang: "th" }, [el("span", { class: "k", text: "คำอธิบาย" }), el("span", { html: term.explain })]),
       ]));
     });
-    table.appendChild(tbody);
-    body.appendChild(table);
   }
 
   function checkData(qid) {
@@ -401,14 +425,29 @@
     };
   }
 
+  function shortLabel(id) {
+    var d = Core.describe(id);
+    if (d.kind === "content") return d.index + " / " + d.total;
+    if (d.kind === "check") return "Q " + d.index + " / " + d.total;
+    return { title: "Title", summary: "Recap", outline: "Outline" }[d.kind];
+  }
+
+  function setWhere(long, short) {
+    els.where.innerHTML = "";
+    els.where.appendChild(el("span", { class: "where-long", text: long }));
+    els.where.appendChild(el("span", { class: "where-short", "aria-hidden": "true", text: short }));
+  }
+
   function show(id, message) {
     var d = Core.describe(id);
     document.querySelectorAll("#slides > section").forEach(function (s) { s.hidden = s.id !== id; });
     current = id;
-    els.where.textContent = d.label;
+    setWhere(d.label, shortLabel(id));
     els.crumb.textContent = d.week ? "Week " + d.week + " · " + course(d.week).title : "2100201 Introduction to AI";
     els.btnSources.disabled = id === "outline";
     els.btnTerms.disabled = id === "outline" || !(data.weeks[String(d.week)] || { terms: [] }).terms.length;
+    els.btnMore.disabled = id === "outline";
+    els.btnNotes.disabled = !hasNotes(id);
 
     if (d.kind === "check" || id === "outline") returnTo = null;
     if (returnTo && Core.describe(returnTo).week !== d.week) returnTo = null;
@@ -468,7 +507,20 @@
     activate(e.key === "ArrowRight" ? nav.next : nav.prev);
   }
 
+  function openTool(tool, trigger) {
+    if (tool === "terms") { termsFor(Core.describe(current).week); openDialog(els.dlgTerms, trigger); }
+    if (tool === "sources") { sourcesFor(current); openDialog(els.dlgSources, trigger); }
+  }
+
   function onAction(e) {
+    var tool = e.target.closest("[data-tool]");
+    if (tool) {
+      // Close More first; the drawer it opens returns focus to the More button.
+      els.dlgTools.dataset.navigating = "1";
+      els.dlgTools.close();
+      openTool(tool.getAttribute("data-tool"), els.btnMore);
+      return;
+    }
     var b = e.target.closest("[data-action]");
     if (!b) return;
     var action = b.getAttribute("data-action");
@@ -478,7 +530,9 @@
   }
 
   function start() {
-    [els.dlgOutline, els.dlgSources, els.dlgTerms].forEach(setupDialog);
+    [els.dlgOutline, els.dlgSources, els.dlgTerms, els.dlgNotes, els.dlgTools, els.dlgFeedback].forEach(setupDialog);
+    els.btnNotes.addEventListener("click", function () { notesFor(current); openDialog(els.dlgNotes, els.btnNotes); });
+    els.btnMore.addEventListener("click", function () { openDialog(els.dlgTools, els.btnMore); });
     els.btnOutline.addEventListener("click", function () { openOutline(els.btnOutline); });
     els.btnSources.addEventListener("click", function () { sourcesFor(current); openDialog(els.dlgSources, els.btnSources); });
     els.btnTerms.addEventListener("click", function () { termsFor(Core.describe(current).week); openDialog(els.dlgTerms, els.btnTerms); });
@@ -505,8 +559,9 @@
     return { href: "#outline", label: "Course outline" };
   }
 
-  function where(text) {
-    els.where.textContent = text || Core.describe(current).label;
+  function where(text, short) {
+    if (text) setWhere(text, short || text);
+    else setWhere(Core.describe(current).label, shortLabel(current));
   }
 
   window.Deck = {
@@ -524,6 +579,7 @@
     state: function () { return state; },
     update: update,
     el: el,
+    openDialog: openDialog,
   };
 
   document.addEventListener("DOMContentLoaded", start);

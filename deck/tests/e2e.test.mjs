@@ -530,3 +530,100 @@ describe("worked-example layout", () => {
     await context.close();
   });
 });
+
+const PHONE = { width: 390, height: 844 };
+
+describe("footer tools, notes and equation lifecycle", () => {
+  test("Notes shows the lesson's full explanation and Text version, and Escape returns focus", async () => {
+    const { page, context } = await open("#w09-c04");
+    await page.click("#btn-notes");
+    const notes = page.locator("#dlg-notes");
+    assert.ok(await notes.isVisible());
+    const text = await notes.innerText();
+    assert.match(text, /Why this works/);
+    assert.match(text, /H = −Σ p log\s*2\s*p/);
+    assert.match(text, /2 Recheck: H ≈ 0\.811/);
+    await page.keyboard.press("Escape");
+    assert.ok(!(await notes.isVisible()));
+    assert.equal(await page.evaluate(() => document.activeElement.id), "btn-notes");
+    await context.close();
+  });
+
+  test("Notes follows the current lesson and is disabled on the outline", async () => {
+    const { page, context } = await open("#w09-c04");
+    await page.click("#btn-notes");
+    await page.keyboard.press("Escape");
+    await page.goto(URL_BASE + "#w09-c06");
+    await settled(page, "w09-c06");
+    await page.click("#btn-notes");
+    const text = await page.locator("#dlg-notes").innerText();
+    assert.match(text, /0\.689/);
+    assert.doesNotMatch(text, /Class mix|log\s*2\s*0\.25/);
+    await page.keyboard.press("Escape");
+    await page.goto(URL_BASE + "#outline");
+    await settled(page, "outline");
+    assert.ok(await page.locator("#btn-notes").isDisabled());
+    await context.close();
+  });
+
+  test("Reset and re-entry restore the starting equation without touching saved answers", async () => {
+    const { page, context } = await open();
+    await answer(page, "w09-q01", "C");
+    const before = (await saved(page)).checks;
+    await page.goto(URL_BASE + "#w09-c04");
+    await role(page, "w09-c04", "r-2").click();
+    const band = page.locator("section#w09-c04 .equation-band");
+    assert.match(await band.innerText(), /0\.811/);
+    await page.locator("section#w09-c04 [data-reset]").click();
+    assert.doesNotMatch(await band.innerText(), /0\.811/);
+    await role(page, "w09-c04", "r-2").click();
+    await page.click("#nav-next");
+    await settled(page, "w09-c05");
+    await page.click("#nav-prev");
+    await settled(page, "w09-c04");
+    assert.doesNotMatch(await band.innerText(), /0\.811/);
+    assert.deepEqual((await saved(page)).checks, before);
+    await context.close();
+  });
+
+  test("the outline groups each week and numbers each lesson once", async () => {
+    const { page, context } = await open();
+    const week = page.locator('#outline .outline-week[data-week="9"]');
+    assert.equal(await week.locator('a[href="#w09-c01"]').innerText(), "A labeled report has inputs and an outcome");
+    assert.doesNotMatch(await week.innerText(), /\b(\d+)\.\s*\1\./);
+    for (const g of ["Lessons", "Checks"]) assert.match(await week.innerText(), new RegExp(g));
+    await context.close();
+  });
+
+  test("Terms lists every entry as readable rows with all fields", async () => {
+    const { page, context } = await open("#w09-c03");
+    await page.click("#btn-terms");
+    const terms = page.locator("#dlg-terms .term");
+    assert.equal(await terms.count(), 17);
+    const first = await terms.first().innerText();
+    for (const s of ["decision tree", "ต้นไม้ตัดสินใจ", "โมเดลที่ถามคำถามทีละข้อ"]) assert.ok(first.includes(s), s);
+    assert.equal(await terms.first().locator("a").getAttribute("href"), "#w09-c02");
+    await context.close();
+  });
+
+  test("on a phone, More opens Terms and Sources, and focus returns to More", async () => {
+    const { page, context } = await open("#w09-c03", { viewport: PHONE });
+    assert.ok(!(await page.locator("#btn-terms").isVisible()));
+    await page.click("#btn-more");
+    assert.ok(await page.locator("#dlg-tools").isVisible());
+    await page.click('#dlg-tools [data-tool="terms"]');
+    assert.ok(await shown(page.locator("#dlg-terms")));
+    assert.ok(!(await page.locator("#dlg-tools").isVisible()));
+    await page.keyboard.press("Escape");
+    assert.equal(await page.evaluate(() => document.activeElement.id), "btn-more");
+    await context.close();
+  });
+
+  test("the phone footer fits: a short location and Next stay on screen", async () => {
+    const { page, context } = await open("#w09-c04", { viewport: PHONE });
+    assert.equal(await page.locator("#where").innerText(), "4 / 12");
+    const next = await page.locator("#nav-next").boundingBox();
+    assert.ok(next.x + next.width <= PHONE.width, `Next ends at ${next.x + next.width}`);
+    await context.close();
+  });
+});
