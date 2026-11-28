@@ -273,59 +273,83 @@
   /* ---------- c04: entropy curve ---------- */
 
   Deck.widget("w09-entropy", (ctx) => {
-    const svg = stage(ctx, 960, 500, "Eight report tiles beside the binary entropy curve, from 0 bits at a pure group to 1 bit at an even mix.");
-    svg.appendChild(text(30, 90, "Eight reports", "tree-name"));
-    const tiles = s("g");
-    svg.appendChild(tiles);
-    const X0 = 470, Y0 = 430, W = 450, H = 340;
-    const px = (p) => X0 + p * W;
-    const py = (h) => Y0 - h * H;
-    svg.append(
-      s("line", { class: "axis", x1: X0, y1: Y0, x2: X0 + W, y2: Y0 }),
-      s("line", { class: "axis", x1: X0, y1: Y0, x2: X0, y2: Y0 - H - 10 }),
-      text(X0, Y0 - H - 24, "Entropy (bits)", "axis-title"),
-      text(X0 + W, Y0 + 62, "Share of Recheck", "axis-title", "end")
+    const st = { r: 0 };
+    const pR = F.el("p");
+    const pU = F.el("p");
+    const strip = F.el("div");
+    ctx.input.append(
+      F.el("h3", { text: "Class mix" }),
+      strip,
+      F.el("p", { class: "legend", html: `${F.cm("R")}Recheck ${F.cm("U")}Routine` }),
+      pR,
+      pU,
+      F.el("p", { class: "muted", html: "H = −Σ p log<sub>2</sub> p" })
     );
-    [0, 0.25, 0.5, 0.75, 1].forEach((t) => svg.appendChild(text(px(t), Y0 + 30, String(t), "tick", "middle")));
-    [0, 0.5, 1].forEach((t) => svg.appendChild(text(X0 - 12, py(t) + 8, String(t), "tick", "end")));
-    let d = "";
-    for (let i = 0; i <= 100; i++) {
-      const p = i / 100;
-      d += `${i ? "L" : "M"}${px(p).toFixed(1)} ${py(F.entropy([p, 1 - p])).toFixed(1)} `;
-    }
-    svg.appendChild(s("path", { class: "curve", d }));
-    const guideV = s("line", { class: "guide" });
-    const guideH = s("line", { class: "guide" });
-    const dot = s("circle", { class: "dot", r: 10 });
-    const readout = text(0, 0, "", "readout-svg");
-    svg.append(guideV, guideH, dot, readout);
 
-    function set(r) {
-      tiles.innerHTML = "";
-      for (let i = 0; i < 8; i++) tiles.appendChild(F.tile(i < r ? "R" : "U", 30 + (i % 4) * 86, 120 + Math.floor(i / 4) * 92, 72));
-      const p = r / 8;
-      const h = F.entropy([r, 8 - r]);
-      dot.setAttribute("cx", px(p));
-      dot.setAttribute("cy", py(h));
-      Object.entries({ x1: px(p), x2: px(p), y1: Y0, y2: py(h) }).forEach(([k, v]) => guideV.setAttribute(k, v));
-      Object.entries({ x1: X0, x2: px(p), y1: py(h), y2: py(h) }).forEach(([k, v]) => guideH.setAttribute(k, v));
-      readout.textContent = `H ≈ ${F.fmt(h)}`;
-      // Keep the readout off the curve: left of the dot on the rising side.
-      const left = (p >= 0.15 && p <= 0.5) || p > 0.85;
-      readout.setAttribute("text-anchor", left ? "end" : "start");
-      readout.setAttribute("x", px(p) + (left ? -18 : 18));
-      readout.setAttribute("y", Math.max(py(h) - 18, 60));
-      const msg = {
-        0: "0 of 8 Recheck: every report has the same label, so entropy is 0 bits.",
-        2: "2 of 8 Recheck: entropy ≈ 0.811 bits.",
-        4: "4 of 8 Recheck: an even mix, so entropy is 1 bit, its maximum.",
-        6: "6 of 8 Recheck: entropy ≈ 0.811 bits, the same as 2 of 8.",
-        8: "8 of 8 Recheck: one label again, so entropy is 0 bits.",
-      };
-      ctx.caption(msg[r]);
+    function draw() {
+      ctx.figure.innerHTML = "";
+      const phone = ctx.compact();
+      // Geometry in stage px (desktop) or for a 320-unit-wide phone column.
+      const G = phone
+        ? { w: 320, h: 236, x0: 44, x1: 300, y0: 186, y1: 46, tickY: 214, titleY: 24, axisY: 236, fs: 22 }
+        : { w: 760, h: 320, x0: 90, x1: 730, y0: 240, y1: 60, tickY: 280, titleY: 34, axisY: 316, fs: 32 };
+      const svg = F.canvas(ctx.figure, G.w, G.h, "Binary entropy curve: 0 bits at a pure group, 1 bit at an even mix.");
+      const px = (p) => G.x0 + p * (G.x1 - G.x0);
+      const py = (h) => G.y0 - h * (G.y0 - G.y1);
+      const label = (x, y, str, cls, anchor) =>
+        s("text", { x, y, class: cls || null, "text-anchor": anchor || "start", style: `font-size:${G.fs}px`, text: str });
+      svg.append(
+        s("line", { class: "axis", x1: G.x0, y1: G.y0, x2: G.x1, y2: G.y0 }),
+        s("line", { class: "axis", x1: G.x0, y1: G.y0, x2: G.x0, y2: G.y1 - 8 }),
+        label(G.x0 + 12, G.titleY, "Entropy (bits)", "muted-text"),
+        label(G.x0 - 12, py(1) + G.fs * 0.35, "1", "muted-text", "end"),
+        label(G.x0 - 12, py(0) + G.fs * 0.35, "0", "muted-text", "end"),
+        label(px(0), G.tickY, "0", "muted-text", "middle"),
+        label(px(0.5), G.tickY, "0.5", "muted-text", "middle"),
+        label(px(1), G.tickY, "1", "muted-text", "middle"),
+        label(px(0.5), G.axisY, "Fraction Recheck", "muted-text", "middle")
+      );
+      let d = "";
+      for (let i = 0; i <= 100; i++) d += `${i ? "L" : "M"}${px(i / 100).toFixed(1)} ${py(F.entropy([i, 100 - i])).toFixed(1)} `;
+      svg.appendChild(s("path", { class: "curve", d }));
+      const p = st.r / 8;
+      const h = F.entropy([st.r, 8 - st.r]);
+      svg.append(
+        s("line", { class: "guide", x1: px(p), y1: G.y0, x2: px(p), y2: py(h) }),
+        s("circle", { class: "dot", cx: px(p), cy: py(h), r: phone ? 7 : 10 }),
+        label(G.x1, G.titleY, `H ${h === 0 || h === 1 ? "=" : "≈"} ${F.fmt(h)}`, "result-text", "end")
+      );
     }
-    segment(ctx, "Recheck out of 8", [0, 2, 4, 6, 8].map((v) => ({ value: v, text: String(v), role: `r-${v}` })), 0, set);
-    set(0);
+
+    const TERMS = {
+      0: [["H = −(1 log<sub>2</sub> 1)", "= 0 bits"], "Recheck has p = 0 and contributes 0."],
+      2: [["H = −(0.25 log<sub>2</sub> 0.25", "+ 0.75 log<sub>2</sub> 0.75)", "≈ 0.811 bits"], ""],
+      4: [["H = −(0.5 log<sub>2</sub> 0.5", "+ 0.5 log<sub>2</sub> 0.5)", "= 1 bit"], ""],
+      6: [["H = −(0.75 log<sub>2</sub> 0.75", "+ 0.25 log<sub>2</sub> 0.25)", "≈ 0.811 bits"], ""],
+      8: [["H = −(1 log<sub>2</sub> 1)", "= 0 bits"], "Routine has p = 0 and contributes 0."],
+    };
+    const MSG = {
+      0: "0 of 8 Recheck: every report has the same label, so entropy is 0 bits.",
+      2: "2 of 8 Recheck: entropy ≈ 0.811 bits.",
+      4: "4 of 8 Recheck: an even mix, so entropy is 1 bit, its maximum.",
+      6: "6 of 8 Recheck: entropy ≈ 0.811 bits, the same as 2 of 8.",
+      8: "8 of 8 Recheck: one label again, so entropy is 0 bits.",
+    };
+    function render() {
+      strip.replaceChildren(F.markStrip(Array.from({ length: 8 }, (_, i) => (i < st.r ? "R" : "U"))));
+      pR.innerHTML = `p(Recheck) = ${st.r}/8 = ${F.fmt(st.r / 8, 2)}`;
+      pU.innerHTML = `p(Routine) = ${8 - st.r}/8 = ${F.fmt((8 - st.r) / 8, 2)}`;
+      draw();
+      const [parts, note] = TERMS[st.r];
+      ctx.equation(F.eq(parts) + (note ? ` <span class="t op">·</span> <span class="t ask">${note}</span>` : ""));
+      ctx.caption(MSG[st.r]);
+    }
+    segment(ctx, "Recheck out of 8", [0, 2, 4, 6, 8].map((v) => ({ value: v, text: String(v), role: `r-${v}` })), 0, (v) => {
+      st.r = v;
+      render();
+    });
+    ctx.onLayout(draw);
+    render();
   });
 
   /* ---------- c05: compare two splits ---------- */

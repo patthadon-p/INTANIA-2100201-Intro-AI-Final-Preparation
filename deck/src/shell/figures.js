@@ -107,5 +107,34 @@
     return g;
   }
 
-  window.DeckFig = { el: el, svg: svg, entropy: entropy, gini: gini, fmt: fmt, CLASSES: CLASSES, marker: marker, tile: tile, reportTag: reportTag };
+  /* An SVG drawn at its natural size: one user unit = one stage pixel on
+     desktop (so a 32 px label really displays at 32 px). Phones override the
+     size in CSS and scale the drawing to the column width. */
+  function canvas(host, w, h, label) {
+    var root = svg("svg", { viewBox: "0 0 " + w + " " + h, role: "img", "aria-label": label, preserveAspectRatio: "xMidYMid meet" });
+    root.style.width = "calc(" + w + " * var(--u))";
+    root.style.height = "calc(" + h + " * var(--u))";
+    host.appendChild(root);
+    return root;
+  }
+
+  /* Inline HTML class mark: a rust triangle (Recheck), a teal dot (Routine) or a dashed box (unknown). */
+  function cm(k) {
+    return '<span class="cm cm-' + (k === "R" || k === "U" ? k : "Q") + '" aria-hidden="true"></span>';
+  }
+
+  /* A row of class marks with an accessible summary. */
+  function markStrip(kinds) {
+    var r = kinds.filter(function (k) { return k === "R"; }).length;
+    var u = kinds.length - r;
+    return el("div", { class: "mark-strip", role: "img", "aria-label": r + " Recheck and " + u + " Routine", html: kinds.map(cm).join("") });
+  }
+
+  /* An equation from parts. Line breaks fall only between parts, never
+     inside a number or a logarithm. */
+  function eq(parts) {
+    return parts.map(function (p) { return '<span class="t">' + p + "</span>"; }).join(" ");
+  }
+
+  window.DeckFig = { el: el, svg: svg, entropy: entropy, gini: gini, fmt: fmt, CLASSES: CLASSES, marker: marker, tile: tile, reportTag: reportTag, canvas: canvas, cm: cm, markStrip: markStrip, eq: eq };
 })();

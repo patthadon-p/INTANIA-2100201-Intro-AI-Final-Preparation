@@ -108,21 +108,22 @@
 
 <section class="slide" id="w09-c04" data-kind="content" data-week="9" aria-labelledby="w09-c04-h">
   <h2 class="headline" id="w09-c04-h" tabindex="-1">Entropy measures the mix of labels</h2>
-  <figure class="fig">
+  <p class="premise"><span class="cue">New example:</span> eight reports. Entropy measures how mixed their labels are, in bits.</p>
+  <div class="working-area" style="--split: 43%">
+    <div class="working-input"></div>
     <div class="fig-body" data-widget="w09-entropy"></div>
-    <figcaption class="caption" aria-live="polite"></figcaption>
-    <p class="fig-tag">Illustrative example · synthetic data</p>
-  </figure>
-  <div class="panel">
-    <p class="lead">Entropy measures how mixed the labels in a group are. A group with one label has 0 bits; an even two-class mix has 1 bit. Change how many of the eight reports are Recheck.</p>
-    <div class="controls" data-controls></div>
-    <details class="why"><summary>Why this works</summary>
-      <p><strong>H = −Σ p log₂ p</strong>, summed over the classes, where p is each class’s share of the group. A class with no reports adds 0.</p>
-      <p>With 2 Recheck out of 8, p = 0.25 and 0.75, so H = −(0.25 log₂ 0.25 + 0.75 log₂ 0.75) ≈ 0.811 bits.</p>
-    </details>
-    <details class="textview"><summary>Text version</summary>
-      <p>Eight reports. 0 Recheck: H = 0. 2 Recheck: H ≈ 0.811. 4 Recheck: H = 1. 6 Recheck: H ≈ 0.811. 8 Recheck: H = 0. The curve is highest at an even mix and 0 at both pure ends.</p>
-    </details>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <p>Entropy measures how mixed the labels in a group are. A group with one label has 0 bits; an even two-class mix has 1 bit. Change how many of the eight reports are Recheck.</p>
+    <p>This slide moves from reports A to D to a separate group of eight synthetic reports, so that the share of Recheck can take the values 0, 2/8, 4/8, 6/8 and 8/8.</p>
+    <h3>Why this works</h3>
+    <p><strong>H = −Σ p log<sub>2</sub> p</strong>, summed over the classes, where p is each class’s share of the group. A class with no reports adds 0.</p>
+    <p>With 2 Recheck out of 8, p = 0.25 and 0.75, so H = −(0.25 log<sub>2</sub> 0.25 + 0.75 log<sub>2</sub> 0.75) ≈ 0.811 bits.</p>
+    <h3>Text version</h3>
+    <p>Eight reports. 0 Recheck: H = 0. 2 Recheck: H ≈ 0.811. 4 Recheck: H = 1. 6 Recheck: H ≈ 0.811. 8 Recheck: H = 0. The curve is highest at an even mix and 0 at both pure ends.</p>
   </div>
   <aside class="sources" hidden>
     <ul>

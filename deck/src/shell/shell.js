@@ -13,6 +13,9 @@
 
   var widgets = {};
   var originals = new Map();
+  var layoutHandlers = new Map();
+  // The production breakpoint: phones and portrait screens reflow (selected-design.md).
+  var compactMQ = window.matchMedia("(max-width: 899px), (orientation: portrait)");
   var hooks = { nav: [], enter: [] };
   var current = null;
   var returnTo = null;
@@ -273,24 +276,40 @@
     if (!fig) return;
     var controls = section.querySelector("[data-controls]");
     var caption = section.querySelector(".caption");
+    var input = section.querySelector(".working-input");
+    var band = section.querySelector(".equation-band");
     if (!originals.has(section.id)) {
       originals.set(section.id, {
         fig: fig.innerHTML,
         controls: controls ? controls.innerHTML : "",
         caption: caption ? caption.textContent : "",
+        input: input ? input.innerHTML : "",
+        band: band ? band.innerHTML : "",
       });
     }
     var o = originals.get(section.id);
     fig.innerHTML = o.fig;
     if (controls) controls.innerHTML = o.controls;
     if (caption) caption.textContent = o.caption;
+    if (input) input.innerHTML = o.input;
+    if (band) band.innerHTML = o.band;
+    var layoutFns = [];
+    layoutHandlers.set(section.id, layoutFns);
     var mount = widgets[fig.getAttribute("data-widget")];
     if (!mount) return;
     var ctx = {
       slide: section,
       figure: fig,
+      input: input,
       controls: controls,
+      /* The live takeaway in words. */
       caption: function (text) { if (caption) caption.textContent = text; },
+      /* The worked calculation or trace (trusted HTML from the widget). */
+      equation: function (html) { if (band) band.innerHTML = html; },
+      /* True on phones and portrait screens. */
+      compact: function () { return compactMQ.matches; },
+      /* Redraw on a breakpoint change, keeping the widget's state. */
+      onLayout: function (fn) { layoutFns.push(fn); },
       button: function (label, onClick, opts) {
         opts = opts || {};
         var b = el("button", {
@@ -468,6 +487,9 @@
     document.addEventListener("keydown", onKey);
     document.addEventListener("click", onAction);
     window.addEventListener("hashchange", function () { route(true); });
+    compactMQ.addEventListener("change", function () {
+      (layoutHandlers.get(current) || []).forEach(function (fn) { fn(); });
+    });
     route(false);
     // The browser's own scroll-to-fragment on first load resets focus, so
     // move focus to the heading only once loading has finished.

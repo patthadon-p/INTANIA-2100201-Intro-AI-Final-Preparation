@@ -11,14 +11,7 @@
 <body>
 <div id="app" class="deck">
   <div class="stage">
-    <header class="topbar">
-      <p class="crumb" id="crumb">2100201 Introduction to AI</p>
-      <div class="tools" role="toolbar" aria-label="Deck tools">
-        <button type="button" class="tool" id="btn-outline" aria-haspopup="dialog">Outline</button>
-        <button type="button" class="tool" id="btn-terms" aria-haspopup="dialog">Terms · คำศัพท์</button>
-        <button type="button" class="tool" id="btn-sources" aria-haspopup="dialog">Sources</button>
-      </div>
-    </header>
+    <p class="sr-only" id="crumb">2100201 Introduction to AI</p>
     <div class="backbar" id="backbar" hidden>
       <a id="back-to-check" class="btn" href="#outline">Back to check</a>
     </div>
@@ -28,33 +21,46 @@
       </section>
 <!--{{SLIDES}}-->
     </main>
-    <nav class="navbar" aria-label="Slide navigation">
-      <a class="navbtn prev" id="nav-prev" href="#outline">Previous</a>
+    <nav class="navbar" aria-label="Deck navigation">
+      <div class="footer-tools" role="toolbar" aria-label="Deck tools">
+        <button type="button" class="tool" id="btn-outline" aria-haspopup="dialog">Outline</button>
+        <button type="button" class="tool" id="btn-notes" aria-haspopup="dialog">Notes</button>
+        <button type="button" class="tool tool-wide" id="btn-terms" aria-haspopup="dialog">Terms · คำศัพท์</button>
+        <button type="button" class="tool tool-wide" id="btn-sources" aria-haspopup="dialog">Sources</button>
+        <button type="button" class="tool tool-more" id="btn-more" aria-haspopup="dialog">More</button>
+      </div>
       <p class="where" id="where" aria-live="polite">Course outline</p>
+      <a class="navbtn prev" id="nav-prev" href="#outline">Previous</a>
       <a class="navbtn next" id="nav-next" href="#outline">Next</a>
     </nav>
   </div>
 
   <dialog class="drawer" id="dlg-outline" aria-labelledby="dlg-outline-h">
-    <div class="drawer-head">
-      <h2 id="dlg-outline-h">Outline</h2>
-      <button type="button" class="tool drawer-close" data-close>Close</button>
-    </div>
+    <div class="drawer-head"><h2 id="dlg-outline-h">Outline</h2><button type="button" class="tool" data-close>Close</button></div>
     <div class="drawer-body" id="dlg-outline-body"></div>
   </dialog>
+  <dialog class="drawer drawer-wide" id="dlg-notes" aria-labelledby="dlg-notes-h">
+    <div class="drawer-head"><h2 id="dlg-notes-h">Notes</h2><button type="button" class="tool" data-close>Close</button></div>
+    <div class="drawer-body" id="dlg-notes-body"></div>
+  </dialog>
   <dialog class="drawer" id="dlg-sources" aria-labelledby="dlg-sources-h">
-    <div class="drawer-head">
-      <h2 id="dlg-sources-h">Sources for this slide</h2>
-      <button type="button" class="tool drawer-close" data-close>Close</button>
-    </div>
+    <div class="drawer-head"><h2 id="dlg-sources-h">Sources for this slide</h2><button type="button" class="tool" data-close>Close</button></div>
     <div class="drawer-body" id="dlg-sources-body"></div>
   </dialog>
   <dialog class="drawer drawer-wide" id="dlg-terms" aria-labelledby="dlg-terms-h">
-    <div class="drawer-head">
-      <h2 id="dlg-terms-h">Terms · คำศัพท์</h2>
-      <button type="button" class="tool drawer-close" data-close>Close</button>
-    </div>
+    <div class="drawer-head"><h2 id="dlg-terms-h">Terms · คำศัพท์</h2><button type="button" class="tool" data-close>Close</button></div>
     <div class="drawer-body" id="dlg-terms-body"></div>
+  </dialog>
+  <dialog class="drawer drawer-small" id="dlg-tools" aria-labelledby="dlg-tools-h">
+    <div class="drawer-head"><h2 id="dlg-tools-h">More</h2><button type="button" class="tool" data-close>Close</button></div>
+    <div class="drawer-body">
+      <button type="button" class="btn" data-tool="terms">Terms · คำศัพท์</button>
+      <button type="button" class="btn" data-tool="sources">Sources</button>
+    </div>
+  </dialog>
+  <dialog class="drawer drawer-wide" id="dlg-feedback" aria-labelledby="dlg-feedback-h">
+    <div class="drawer-head"><h2 id="dlg-feedback-h">Explanation</h2><button type="button" class="tool" data-close>Close</button></div>
+    <div class="drawer-body feedback-body" id="dlg-feedback-body"></div>
   </dialog>
 </div>
 <noscript><p class="noscript">This deck needs JavaScript for navigation and the interactive examples.</p></noscript>

@@ -462,3 +462,71 @@ describe("visual review regressions", () => {
     await context.close();
   });
 });
+
+/* ---------- Draft C worked-example layout ---------- */
+
+const ORDER = [".headline", ".premise", ".working-area", ".equation-band", "[data-controls]", ".caption"];
+async function layoutBoxes(page, id) {
+  const out = [];
+  for (const sel of ORDER) out.push(await page.locator(`section#${id} ${sel}`).first().boundingBox());
+  return out;
+}
+// Smallest displayed SVG label in a section, in CSS px (font size × screen scale).
+const minSvgText = (page, id) =>
+  page.evaluate((sid) => {
+    let min = Infinity;
+    document.querySelectorAll(`section#${sid} svg text`).forEach((t) => {
+      if (!t.textContent.trim() || !t.getClientRects().length) return;
+      const m = t.getScreenCTM();
+      min = Math.min(min, parseFloat(getComputedStyle(t).fontSize) * Math.hypot(m.a, m.b));
+    });
+    return min;
+  }, id);
+async function assertStacked(page, id) {
+  const b = await layoutBoxes(page, id);
+  b.forEach((x, i) => assert.ok(x, `${id}: ${ORDER[i]} missing`));
+  for (let i = 1; i < b.length; i++) {
+    assert.ok(b[i].y >= b[i - 1].y + b[i - 1].height - 1, `${id}: ${ORDER[i]} starts above the end of ${ORDER[i - 1]}`);
+  }
+  const foot = await page.locator(".navbar").boundingBox();
+  const last = b.at(-1);
+  assert.ok(last.y + last.height <= foot.y + 1, `${id}: takeaway ends at ${last.y + last.height}, footer starts at ${foot.y}`);
+}
+
+describe("worked-example layout", () => {
+  test("c04 stacks heading, premise, working area, equation, controls and takeaway above the footer", async () => {
+    const { page, context } = await open("#w09-c04");
+    await assertStacked(page, "w09-c04");
+    assert.equal(await page.locator("section#w09-c04 .panel").count(), 0);
+    assert.equal(await page.locator("section#w09-c04 .fig-body").evaluate((n) => getComputedStyle(n).backgroundImage), "none");
+    const input = await page.locator("section#w09-c04 .working-input").boundingBox();
+    const fig = await page.locator("section#w09-c04 .fig-body").boundingBox();
+    assert.ok(input.x + input.width <= fig.x + 1, "inputs sit left of the figure");
+    await context.close();
+  });
+
+  test("c04 equation substitutes the mix and never writes log of zero", async () => {
+    const { page, context } = await open("#w09-c04");
+    const band = page.locator("section#w09-c04 .equation-band");
+    assert.doesNotMatch(await band.innerText(), /\b0 log/);
+    await role(page, "w09-c04", "r-2").click();
+    assert.match(await band.innerText(), /0\.25 log\s*2\s*0\.25.*0\.75 log\s*2\s*0\.75.*0\.811/s);
+    await role(page, "w09-c04", "r-8").click();
+    assert.doesNotMatch(await band.innerText(), /\b0 log/);
+    await context.close();
+  });
+
+  test("c04 diagram labels display at 32 stage px or more", async () => {
+    const { page, context } = await open("#w09-c04");
+    await role(page, "w09-c04", "r-2").click();
+    assert.ok((await minSvgText(page, "w09-c04")) >= 31.5, `smallest label ${await minSvgText(page, "w09-c04")}`);
+    await context.close();
+  });
+
+  test("a two-line heading does not push the takeaway under the footer", async () => {
+    const { page, context } = await open("#w09-c04");
+    await page.locator("#w09-c04-h").evaluate((h) => { h.textContent = "Entropy measures the mix of labels in a group of reports, from pure to evenly mixed"; });
+    await assertStacked(page, "w09-c04");
+    await context.close();
+  });
+});
