@@ -4,6 +4,8 @@
 **Selected by the user:** “Okay, final decision. ‘Draft C’” — 28 November 2026.  
 **Implementation:** Claude, in a later coding session. This selection does not implement the production deck.  
 **Implementation plan:** [Draft C plan](../superpowers/plans/2026-11-28-draft-c-slide-redesign.md).
+**Implemented:** Week 9 and the shared shell, 28 November 2026 ([screenshots](implemented-c/)).
+**Scope update (user decision, 28 November 2026):** build the remaining weeks desktop-first at 1600 × 900. The phone and portrait requirements below are deferred to a later polish phase, together with detailed design perfection and full layout testing. Week 9 keeps the phone layout it already has; new weeks do not need one yet.
 
 ## Decision and document authority
 
@@ -74,7 +76,9 @@ Outline  Notes  Terms  Sources   4 / 12   Previous Next
 
 Purple denotes interface hierarchy and selection, not a class or a correct answer. Keep synthetic-data labels unobtrusive and readable. Use HTML subscripts or reliable glyph fallback for mathematical notation; never display log₂ 0 as a defined arithmetic term. A zero-probability class contributes zero.
 
-## Phone and portrait behavior
+## Phone and portrait behavior (deferred for new weeks)
+
+> Deferred by the scope update above: Week 9 meets these rules; the other weeks will adopt them in the later polish phase.
 
 - Reflow below 900 CSS px wide or on a portrait viewport, consistent with the production deck's existing breakpoint. The prototype's narrower demonstration breakpoint is not the production requirement.
 - Stack heading → premise → inputs → diagram → equation → controls → takeaway. Permit vertical page scrolling. Never shrink the entire 1600 × 900 slide into a portrait viewport.

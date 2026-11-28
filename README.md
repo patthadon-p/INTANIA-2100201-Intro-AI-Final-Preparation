@@ -145,6 +145,10 @@ Open `deck/dist/deck.html` directly in a browser. The layout follows the approve
 
 ## Next steps
 
-1. **Try the Week 9 pilot with a friend.** Check that they can open a direct link, use the split diagram, switch a question to English and back, and return from a review link without losing their place.
-2. **Build Week 12 next.** First convert its checks to the four-choice format. The worked-example layout fits a padded 7×7 grid (lesson 3) at full label size; lessons 6 and 7 (three aligned grids, a layer pipeline) need the single full-width working area on desktop and stacked, branch-focused drawings on phones.
-3. **Add the mock exams** after the six chapters, using the reserved `#m1-q01` routes.
+1. **Complete all weeks first, desktop only.** Convert each week's checks to the four-choice, Thai-first format, add its term list, and build its twelve lessons, title and recap in the worked-example design at 1600×900. Suggested order: Weeks 11 and 12 first (the lecturer's 20-question portion), then 13, 10 and 8. Phone support is not needed for these weeks yet.
+2. **Later phases, after all weeks are built:**
+   - Two or three mock exam sets, using the reserved `#m1-q01` routes.
+   - Phone and portrait layouts for every week, design polish and fuller layout tests. Week 9 already has these; the other weeks will follow the same rules.
+3. **Try the deck with a friend** when convenient: opening a direct link, using an interactive figure, switching a question to English and back, and returning from a review link without losing their place.
+
+Notes for Week 12: the worked-example layout fits its padded 7×7 grid (lesson 3) at full label size; lessons 6 and 7 (three aligned grids, a layer pipeline) need the single full-width working area.

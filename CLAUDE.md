@@ -9,11 +9,18 @@ This is a study and teaching project for the final exam of Chulalongkorn's 21002
 - `week-NN-*/knowledge-pool.md`: one study pool per lecture, next to that lecture's sources. These are complete.
 - `docs/html-slide-spec/`: the specification for a future static interactive HTML deck. `README.md` covers the shared design, navigation, bilingual checks, and acceptance criteria. `week-NN.md` holds the per-week storyboards. `source-audit.md` holds the evidence cross-check. These are complete and awaiting review.
 - `docs/superpowers/`: design specs and plans, including the Week 9 HTML pilot plan.
-- `deck/`: the interactive HTML deck. Week 9 is built in the approved Draft C worked-example design (`docs/ux-ui/selected-design.md`); build Week 12 next, then the rest (README.md, "Next steps").
+- `deck/`: the interactive HTML deck. Week 9 is built in the approved Draft C worked-example design (`docs/ux-ui/selected-design.md`). The current priority is completing the other five weeks (see below and README.md, "Next steps").
 
 Each week builds to its own HTML file, and `deck.html` combines every built week into **one self-contained file**. Two or three mock exam sets come later, on the reserved `#m1-q01` routes.
 
 ## Deck: commands and architecture
+
+**Current priority (user decision, 28 November 2026): complete every week first, desktop only.** Build the remaining weeks (8, 10, 11, 12, 13) for the 1600×900 stage. Do not add phone or portrait layouts, phone tests or pixel-level polish for new weeks; that is a later phase. The minimum bar for each new week:
+
+- Convert its storyboard checks to the four-choice, Thai-first question format and add its English–Thai term list (the build refuses unconverted weeks).
+- Write all twelve lessons, the title and the recap in the worked-example structure, with each widget's controls, equation and takeaway.
+- The build passes, every route renders without script errors, each lesson's interactions show the storyboard's numbers, and content fits above the footer at 1600×900.
+- Keep the existing test suite green. A few behaviour and number tests per week are enough; fuller layout tests come later.
 
 ```bash
 python deck/build.py                  # write deck/dist/week-NN.html + deck/dist/deck.html
@@ -30,8 +37,8 @@ python -m unittest deck.tests.test_build -k terms                 # one build te
 - **Shell** (`src/shell/`): `core.js` holds the pure logic (route order, hash parsing, labels, and progress state, where the first answer counts). It runs in Node tests and the browser. `shell.js` holds the router, navigation, outline, drawers, keyboard, `localStorage` progress, and the widget lifecycle. `checks.js` holds the Thai-first card and end panel. `figures.js` holds the SVG helpers, `entropy`/`gini`/`fmt`, report tags, and class markers (triangle = Recheck, dot = Routine).
 - **Slides** are hand-written sections in `slides.html`, composed as worked examples: `.headline`, `.premise`, a `.working-area` holding `.working-input` (left) and `.fig-body[data-widget]` (right; `style="--split: 40%"` sets the input share, `.single` drops it), `.equation-band`, `[data-controls]`, the live `.caption` (the one takeaway), a hidden `.notes-content` (original lead, "Why this works" and the full Text version, shown by Notes) and a hidden `aside.sources`. There is no side panel.
 - **Widgets** register with `Deck.widget(name, ctx => …)`. `ctx` gives `figure`, `input`, `controls`, `caption(text)`, `equation(html)`, `button(label, fn, {primary, pressed, role})`, `group(label)`, `compact()` and `onLayout(fn)`. On every slide entry and every Reset the shell restores the original markup and calls the widget again. Keep state in the widget, render inputs, figure, equation and caption from it, and redraw the figure in `onLayout` without resetting state. Give interactive buttons a `role` (rendered as `data-role`); the e2e tests select by it.
-- **Styling:** follow `docs/ux-ui/selected-design.md` (white/purple palette, 64/40/36/32 px type on the 1600×900 stage). Desktop SVGs are drawn at natural size with `DeckFig.canvas` (one unit = one stage px, labels 32 px); phones (`(max-width: 899px), (orientation: portrait)`) get a separate 320-unit geometry with 22 px labels. Equations come from `DeckFig.eq([...terms])` and break only between terms; join log terms with `&nbsp;`. New font sizes must use a `--fs-*` token, never a bare `calc(N * var(--u))`.
-- **Tests:** hash routing is asynchronous, so in e2e tests wait with `settled(page, id)` or `shown(locator)` after a navigation, not `isVisible()`. Layout tests check the stacking order above the footer, displayed SVG label size (`minSvgText`: 32 px desktop, 22 px phone), phone overflow and 44 px touch targets. Screenshot new slides at 1600×900, 390×844 and 360×800, initial and revealed, before calling them done.
+- **Styling:** follow `docs/ux-ui/selected-design.md` (white/purple palette, 64/40/36/32 px type on the 1600×900 stage). Desktop SVGs are drawn at natural size with `DeckFig.canvas` (one unit = one stage px, labels 32 px). Week 9 also has phone geometry (320 units, 22 px labels, breakpoint `(max-width: 899px), (orientation: portrait)`); new weeks draw desktop geometry only for now, and phones simply scale those drawings down. Equations come from `DeckFig.eq([...terms])` and break only between terms; join log terms with `&nbsp;`. New font sizes must use a `--fs-*` token, never a bare `calc(N * var(--u))`.
+- **Tests:** hash routing is asynchronous, so in e2e tests wait with `settled(page, id)` or `shown(locator)` after a navigation, not `isVisible()`. Week 9 has full layout tests (stacking above the footer, `minSvgText` label sizes, phone overflow, touch targets); new weeks need only behaviour and number tests for now. Screenshot new slides at 1600×900, initial and revealed, before calling them done; phone screenshots are deferred.
 
 ## Week numbering
 

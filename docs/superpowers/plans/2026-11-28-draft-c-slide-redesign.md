@@ -1,5 +1,7 @@
 # Draft C Lecture Slide Redesign Implementation Plan
 
+**Status:** Implemented for Week 9 and the shared shell on 28 November 2026 (Tasks 1–6). The remaining weeks follow the scope update in the [selected design](../../ux-ui/selected-design.md): desktop-first, with phone support and polish later.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking. The user has chosen Claude for the later implementation session; this document does not start implementation or authorize delegation.
 
 **Goal:** Recompose the existing offline HTML deck as the selected Draft C worked-example slides while preserving academic content, routes, interaction states and scored progress.
