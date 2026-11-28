@@ -41,6 +41,9 @@ async function open(hash = "", { viewport = WIDE, blockStorage = false } = {}) {
 const hashOf = (page) => page.evaluate(() => location.hash);
 // Wait for a locator to become visible after an async hash change.
 const shown = (locator) => locator.waitFor({ state: "visible" }).then(() => true);
+// Wait until the shell has rendered the screen for `id` (hash routing is async).
+const settled = (page, id) =>
+  page.waitForFunction((want) => document.querySelector("#slides > section:not([hidden])")?.id === want, id);
 
 describe("shell", () => {
   test("lands on the outline with all six weeks and Week 9 linked", async () => {
@@ -57,11 +60,13 @@ describe("shell", () => {
   test("Next and Previous follow the sequence and update the location", async () => {
     const { page, context, errors } = await open("#w09-title");
     await page.click("#nav-next");
+    await settled(page, "w09-c01");
     assert.equal(await hashOf(page), "#w09-c01");
     assert.equal(await page.locator("#where").innerText(), "Week 9 · Content 1 of 12");
     assert.ok(await shown(page.locator("section#w09-c01")));
     assert.ok(!(await page.locator("section#w09-title").isVisible()));
     await page.click("#nav-prev");
+    await settled(page, "w09-title");
     assert.equal(await hashOf(page), "#w09-title");
     assert.equal(await page.locator("#nav-prev").innerText(), "Outline");
     await page.click("#nav-prev");
@@ -156,5 +161,128 @@ describe("shell", () => {
       assert.ok(sw <= cw, `${hash || "outline"}: scrollWidth ${sw} > clientWidth ${cw}`);
       await context.close();
     }
+  });
+});
+
+const card = (page, qid) => page.locator(`section#${qid} [data-check-region]`);
+async function answer(page, qid, letter) {
+  await page.goto(URL_BASE + "#" + qid);
+  await page.locator(`section#${qid} input[value="${letter}"]`).check();
+  await page.locator(`section#${qid} [data-role="check"]`).click();
+}
+const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem("deck-2100201-v1")));
+
+describe("checks", () => {
+  test("a check opens in Thai with an English toggle and Check disabled until a choice", async () => {
+    const { page, context, errors } = await open("#w09-q01");
+    const region = card(page, "w09-q01");
+    assert.equal(await region.getAttribute("lang"), "th");
+    assert.equal(await region.locator(".lang-toggle").innerText(), "English");
+    assert.match(await region.locator(".prompt").innerText(), /ต้นไม้ตัดสินใจ/);
+    assert.equal(await region.locator("input[type=radio]").count(), 4);
+    assert.ok(await region.locator('[data-role="check"]').isDisabled());
+    assert.equal(await page.evaluate(() => document.activeElement.id), "w09-q01-h");
+    assert.deepEqual(errors, []);
+    await context.close();
+  });
+
+  test("switching language after checking keeps the choice and the result", async () => {
+    const { page, context, errors } = await open();
+    await answer(page, "w09-q01", "C");
+    const region = card(page, "w09-q01");
+    assert.match(await region.locator(".check-result").innerText(), /ถูกต้อง/);
+    await region.locator(".lang-toggle").click();
+    assert.equal(await region.getAttribute("lang"), "en");
+    assert.equal(await region.locator(".lang-toggle").innerText(), "ภาษาไทย");
+    assert.equal(await page.evaluate(() => document.activeElement.className), "tool lang-toggle");
+    assert.ok(await region.locator('input[value="C"]').isChecked());
+    assert.match(await region.locator(".check-result").innerText(), /Correct/);
+    assert.match(await region.locator(".check-why").innerText(), /5 is not greater than 5/);
+    assert.deepEqual(errors, []);
+    await context.close();
+  });
+
+  test("the first checked answer is the one that counts", async () => {
+    const { page, context } = await open();
+    await answer(page, "w09-q04", "A");
+    const region = card(page, "w09-q04");
+    assert.match(await region.locator(".check-result").innerText(), /คำตอบที่ถูกคือ D/);
+    assert.match(await region.locator(".check-chosen").innerText(), /เฉลี่ยโหนดลูกสองโหนดเท่ากัน/);
+    await region.locator('input[value="D"]').check();
+    await region.locator('[data-role="check"]').click();
+    assert.match(await region.locator(".check-first").innerText(), /A/);
+    assert.deepEqual((await saved(page)).checks["w09-q04"], { first: "A", correct: false, latest: "D", marked: false });
+    await context.close();
+  });
+
+  test("Next from the seventh check opens the end panel with the counts", async () => {
+    const { page, context, errors } = await open();
+    await answer(page, "w09-q01", "C");
+    await answer(page, "w09-q04", "A");
+    await page.goto(URL_BASE + "#w09-q06");
+    await card(page, "w09-q06").locator('[data-role="mark"]').click();
+    await page.goto(URL_BASE + "#w09-q07");
+    await page.click("#nav-next");
+    const panel = page.locator("section#w09-q07 .end-panel");
+    assert.ok(await shown(panel));
+    assert.ok(!(await card(page, "w09-q07").isVisible()));
+    const count = (k) => panel.locator(`[data-count="${k}"]`).innerText();
+    assert.deepEqual(
+      [await count("correct"), await count("answered"), await count("unanswered"), await count("marked")],
+      ["1", "2", "5", "1"]
+    );
+    assert.equal(await panel.locator('[data-role="review-incorrect"]').getAttribute("href"), "#w09-q04");
+    assert.equal(await panel.locator('[data-role="review-marked"]').getAttribute("href"), "#w09-q06");
+    assert.equal(await page.locator("#where").innerText(), "Week 9 · Check results");
+    assert.equal(await page.locator("#nav-next").innerText(), "Course outline");
+    await page.click("#nav-prev");
+    assert.ok(await shown(card(page, "w09-q07")));
+    assert.deepEqual(errors, []);
+    await context.close();
+  });
+
+  test("Review this idea opens the revisit slide and Back to check restores the answer", async () => {
+    const { page, context } = await open();
+    await answer(page, "w09-q04", "A");
+    await card(page, "w09-q04").locator('[data-role="revisit"]').click();
+    assert.ok(await shown(page.locator("section#w09-c06")));
+    assert.equal(await page.locator("#back-to-check").innerText(), "Back to check 4");
+    await page.click("#back-to-check");
+    const region = card(page, "w09-q04");
+    assert.ok(await shown(region));
+    assert.ok(await region.locator('input[value="A"]').isChecked());
+    assert.match(await region.locator(".check-result").innerText(), /คำตอบที่ถูกคือ D/);
+    assert.ok(!(await page.locator("#backbar").isVisible()));
+    await context.close();
+  });
+
+  test("arrow keys inside the radio group move the choice, not the slide", async () => {
+    const { page, context } = await open("#w09-q02");
+    await page.locator('section#w09-q02 input[value="A"]').check();
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("ArrowRight");
+    assert.equal(await hashOf(page), "#w09-q02");
+    assert.ok(await page.locator('section#w09-q02 input[value="C"]').isChecked());
+    await context.close();
+  });
+
+  test("a card keeps its chosen language when revisited in the same session", async () => {
+    const { page, context } = await open("#w09-q01");
+    await card(page, "w09-q01").locator(".lang-toggle").click();
+    await page.click("#nav-next");
+    assert.equal(await card(page, "w09-q02").getAttribute("lang"), "th");
+    await page.click("#nav-prev");
+    assert.equal(await card(page, "w09-q01").getAttribute("lang"), "en");
+    await context.close();
+  });
+
+  test("the review mark toggles and shows in the outline", async () => {
+    const { page, context } = await open("#w09-q03");
+    const mark = card(page, "w09-q03").locator('[data-role="mark"]');
+    await mark.click();
+    assert.equal(await mark.getAttribute("aria-pressed"), "true");
+    await page.click("#btn-outline");
+    assert.match(await page.locator('#dlg-outline a[href="#w09-q03"]').getAttribute("aria-label"), /marked for review/);
+    await context.close();
   });
 });

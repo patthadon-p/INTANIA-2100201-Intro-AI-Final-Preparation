@@ -401,7 +401,7 @@
 
   function focusHeading(id) {
     var s = sectionOf(id);
-    var target = s && (s.querySelector("[data-focus]") || s.querySelector(".headline, .outline-title"));
+    var target = s && (s.querySelector("[data-focus]") || s.querySelector(".headline, .prompt, .outline-title"));
     if (target) target.focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }
@@ -459,6 +459,22 @@
     document.addEventListener("click", onAction);
     window.addEventListener("hashchange", function () { route(true); });
     route(false);
+    // The browser's own scroll-to-fragment on first load resets focus, so
+    // move focus to the heading only once loading has finished.
+    function focusAfterLoad() { setTimeout(function () { focusHeading(current); }, 0); }
+    if (document.readyState === "complete") focusAfterLoad();
+    else window.addEventListener("load", focusAfterLoad, { once: true });
+  }
+
+  /* After a week's last check: the next week's title, or the outline. */
+  function computeNextAfterEnd(qid) {
+    var nb = Core.neighbors(qid, order);
+    if (nb.next && Core.describe(nb.next).kind === "title") return { href: "#" + nb.next, label: "Next week" };
+    return { href: "#outline", label: "Course outline" };
+  }
+
+  function where(text) {
+    els.where.textContent = text || Core.describe(current).label;
   }
 
   window.Deck = {
@@ -469,6 +485,8 @@
     go: go,
     revisit: revisit,
     refreshNav: refreshNav,
+    computeNextAfterEnd: computeNextAfterEnd,
+    where: where,
     checkData: checkData,
     current: function () { return current; },
     state: function () { return state; },
