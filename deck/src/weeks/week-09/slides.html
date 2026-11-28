@@ -1,19 +1,30 @@
-<!-- Week 9 · Decision trees. Storyboard: docs/html-slide-spec/week-09.md -->
+<!-- Week 9 · Decision trees. Content: docs/html-slide-spec/week-09.md.
+     Layout: docs/ux-ui/selected-design.md (Draft C, worked example). -->
 
 <section class="slide slide-title" id="w09-title" data-kind="title" data-week="9" aria-labelledby="w09-title-h">
   <h2 class="headline" id="w09-title-h" tabindex="-1">Decision trees</h2>
-  <figure class="fig">
-    <div class="fig-body" data-widget="w09-title-art" aria-label="Four sample reports above two ways of sorting them: by sensor flag and by morning shift."></div>
-    <figcaption class="caption"></figcaption>
-    <p class="fig-tag">Illustrative example · synthetic data</p>
-  </figure>
-  <div class="panel">
-    <p class="lead hook">“Both rules split the four reports in half. Only one sorts them by outcome.”</p>
-    <p class="lead">This week you will trace a prediction through a tree, choose the split that removes the most uncertainty, and pick a tree size using reports it has not seen.</p>
-    <div class="controls">
-      <a class="btn primary" href="#w09-c01">Start week</a>
-      <button type="button" class="btn" data-action="outline">Outline</button>
+  <p class="premise">“Both rules split the four reports in half. Only one sorts them by outcome.”</p>
+  <div class="working-area" style="--split: 40%">
+    <div class="working-input">
+      <h3>This week you will</h3>
+      <ul class="goal-list">
+        <li>trace a prediction through a tree,</li>
+        <li>choose the split that removes the most uncertainty,</li>
+        <li>pick a tree size using reports it has not seen.</li>
+      </ul>
     </div>
+    <div class="fig-body" data-widget="w09-title-art"></div>
+  </div>
+  <div class="equation-band"><span class="t">Input: an unflagged report, reading 6</span> <span class="t op">→</span> <span class="t">tree</span> <span class="t op">→</span> <span class="t res">prediction: Recheck</span></div>
+  <div class="controls">
+    <a class="btn primary" href="#w09-c01">Start week</a>
+    <button type="button" class="btn" data-action="outline">Outline</button>
+  </div>
+  <p class="caption">Every example this week uses synthetic water-sample reports.</p>
+  <div class="notes-content" hidden>
+    <p>This week you will trace a prediction through a tree, choose the split that removes the most uncertainty, and pick a tree size using reports it has not seen.</p>
+    <h3>Text version</h3>
+    <p>Four reports, A to D, sit above two ways of sorting them: by sensor flag and by morning shift. Both rules split the reports into two groups of two; only one of them sorts the reports by outcome. A tree takes an input report, such as an unflagged report with a reading of 6, and predicts its outcome, here Recheck.</p>
   </div>
   <aside class="sources" hidden>
     <ul>
@@ -27,20 +38,20 @@
 
 <section class="slide" id="w09-c01" data-kind="content" data-week="9" aria-labelledby="w09-c01-h">
   <h2 class="headline" id="w09-c01-h" tabindex="-1">A labeled report has inputs and an outcome</h2>
-  <figure class="fig">
+  <p class="premise">Five synthetic water-sample reports. A to D have known outcomes; E’s is unknown.</p>
+  <div class="working-area" style="--split: 38%">
+    <div class="working-input"></div>
     <div class="fig-body" data-widget="w09-anatomy"></div>
-    <figcaption class="caption" aria-live="polite"></figcaption>
-    <p class="fig-tag">Illustrative example · synthetic data</p>
-  </figure>
-  <div class="panel">
-    <p class="lead">Each training report lists what was measured and what happened. The measurements are the inputs, or features. The outcome is the label the tree learns to predict.</p>
-    <div class="controls" data-controls></div>
-    <details class="why"><summary>Why this works</summary>
-      <p>A tree learns only from reports whose label is known. Report E’s outcome is what the tree must predict, so it stays hidden. The ID names a card; it is not a measurement.</p>
-    </details>
-    <details class="textview"><summary>Text version</summary>
-      <p>Five reports. A: flagged yes, morning yes, Recheck. B: flagged yes, morning no, Recheck. C: flagged no, morning yes, Routine. D: flagged no, morning no, Routine. E: flagged no, morning yes, outcome unknown. The inputs are “flagged” and “morning shift”. The label is the outcome.</p>
-    </details>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <p>Each training report lists what was measured and what happened. The measurements are the inputs, or features. The outcome is the label the tree learns to predict.</p>
+    <h3>Why this works</h3>
+    <p>A tree learns only from reports whose label is known. Report E’s outcome is what the tree must predict, so it stays hidden. The ID names a card; it is not a measurement.</p>
+    <h3>Text version</h3>
+    <p>Five reports. A: flagged yes, morning yes, Recheck. B: flagged yes, morning no, Recheck. C: flagged no, morning yes, Routine. D: flagged no, morning no, Routine. E: flagged no, morning yes, outcome unknown. The inputs are “flagged” and “morning shift”. The label is the outcome.</p>
   </div>
   <aside class="sources" hidden>
     <ul>
@@ -54,20 +65,21 @@
 
 <section class="slide" id="w09-c02" data-kind="content" data-week="9" aria-labelledby="w09-c02-h">
   <h2 class="headline" id="w09-c02-h" tabindex="-1">Follow one report from root to leaf</h2>
-  <figure class="fig">
+  <p class="premise">A given rule tests the flag first, then the reading.</p>
+  <div class="working-area" style="--split: 34%">
+    <div class="working-input"></div>
     <div class="fig-body" data-widget="w09-route"></div>
-    <figcaption class="caption" aria-live="polite"></figcaption>
-    <p class="fig-tag">Illustrative example · synthetic data</p>
-  </figure>
-  <div class="panel">
-    <p class="lead">Each node asks one question, and the answer picks the branch. The leaf at the end is the prediction. Step one report through.</p>
-    <div class="controls" data-controls></div>
-    <details class="why"><summary>Why this works</summary>
-      <p>“Reading &gt; 5” is a strict test: 5 is not greater than 5, so a reading of exactly 5 takes the No branch. The root is the first test, an internal node is a later test, a branch is one answer, and a leaf is a prediction.</p>
-    </details>
-    <details class="textview"><summary>Text version</summary>
-      <p>The root asks “Flag present?”. Yes leads to the leaf Recheck. No leads to the node “Reading &gt; 5?”, whose Yes leads to Recheck and No leads to Routine. An unflagged report reading 5 goes No, then No, and reaches Routine. With a reading of 6 it goes No, then Yes, and reaches Recheck.</p>
-    </details>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <p>Each node asks one question, and the answer picks the branch. The leaf at the end is the prediction. Step one report through.</p>
+    <p>This rule is given, not learned from reports A to D: it adds a sensor reading so that the path can depend on a number.</p>
+    <h3>Why this works</h3>
+    <p>“Reading &gt; 5” is a strict test: 5 is not greater than 5, so a reading of exactly 5 takes the No branch. The root is the first test, an internal node is a later test, a branch is one answer, and a leaf is a prediction.</p>
+    <h3>Text version</h3>
+    <p>The root asks “Flag present?”. Yes leads to the leaf Recheck. No leads to the node “Reading &gt; 5?”, whose Yes leads to Recheck and No leads to Routine. An unflagged report reading 5 goes No, then No, and reaches Routine. With a reading of 6 it goes No, then Yes, and reaches Recheck.</p>
   </div>
   <aside class="sources" hidden>
     <ul>
@@ -81,20 +93,20 @@
 
 <section class="slide" id="w09-c03" data-kind="content" data-week="9" aria-labelledby="w09-c03-h">
   <h2 class="headline" id="w09-c03-h" tabindex="-1">Two trees can fit the same records</h2>
-  <figure class="fig">
+  <p class="premise">Back to reports A to D. Tree 1 tests the flag; Tree 2 tests the shift, then the flag.</p>
+  <div class="working-area" style="--split: 30%">
+    <div class="working-input"></div>
     <div class="fig-body" data-widget="w09-two-trees"></div>
-    <figcaption class="caption" aria-live="polite"></figcaption>
-    <p class="fig-tag">Illustrative example · synthetic data</p>
-  </figure>
-  <div class="panel">
-    <p class="lead">Tree 1 tests the flag once. Tree 2 tests the shift first, then the flag. Run reports A to D through both trees and count the tests each one needs.</p>
-    <div class="controls" data-controls></div>
-    <details class="why"><summary>Why this works</summary>
-      <p>Both trees predict every training label, but Tree 1 needs one test per report and Tree 2 needs two. When two rules fit equally well, prefer the simpler one. A tree builder grows greedily: it picks a good split at each node, which does not guarantee the smallest possible tree.</p>
-    </details>
-    <details class="textview"><summary>Text version</summary>
-      <p>Tree 1: “Flag present?” Yes leads to Recheck, No to Routine. Tree 2: “Morning shift?” first, then “Flag present?” in both branches. Both trees give A–D their correct labels. Tree 1 uses 4 tests in total and Tree 2 uses 8.</p>
-    </details>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <p>Tree 1 tests the flag once. Tree 2 tests the shift first, then the flag. Run reports A to D through both trees and count the tests each one needs.</p>
+    <h3>Why this works</h3>
+    <p>Both trees predict every training label, but Tree 1 needs one test per report and Tree 2 needs two. When two rules fit equally well, prefer the simpler one. A tree builder grows greedily: it picks a good split at each node, which does not guarantee the smallest possible tree.</p>
+    <h3>Text version</h3>
+    <p>Tree 1: “Flag present?” Yes leads to Recheck, No to Routine. Tree 2: “Morning shift?” first, then “Flag present?” in both branches. Both trees give A–D their correct labels. Tree 1 uses 4 tests in total and Tree 2 uses 8.</p>
   </div>
   <aside class="sources" hidden>
     <ul>
@@ -118,7 +130,7 @@
   <p class="caption" aria-live="polite"></p>
   <div class="notes-content" hidden>
     <p>Entropy measures how mixed the labels in a group are. A group with one label has 0 bits; an even two-class mix has 1 bit. Change how many of the eight reports are Recheck.</p>
-    <p>This slide moves from reports A to D to a separate group of eight synthetic reports, so that the share of Recheck can take the values 0, 2/8, 4/8, 6/8 and 8/8.</p>
+    <p>This lesson moves from reports A to D to a separate group of eight synthetic reports, so that the share of Recheck can take the values 0, 2/8, 4/8, 6/8 and 8/8.</p>
     <h3>Why this works</h3>
     <p><strong>H = −Σ p log<sub>2</sub> p</strong>, summed over the classes, where p is each class’s share of the group. A class with no reports adds 0.</p>
     <p>With 2 Recheck out of 8, p = 0.25 and 0.75, so H = −(0.25 log<sub>2</sub> 0.25 + 0.75 log<sub>2</sub> 0.75) ≈ 0.811 bits.</p>
@@ -137,20 +149,20 @@
 
 <section class="slide" id="w09-c05" data-kind="content" data-week="9" aria-labelledby="w09-c05-h">
   <h2 class="headline" id="w09-c05-h" tabindex="-1">Compare what each split leaves behind</h2>
-  <figure class="fig">
+  <p class="premise">Back to reports A to D. Each question splits them into two groups of two.</p>
+  <div class="working-area" style="--split: 40%">
+    <div class="working-input"></div>
     <div class="fig-body" data-widget="w09-split-compare"></div>
-    <figcaption class="caption" aria-live="polite"></figcaption>
-    <p class="fig-tag">Illustrative example · synthetic data</p>
-  </figure>
-  <div class="panel">
-    <p class="lead">Both questions split reports A to D into two groups of two. Choose a question, then sort the reports to see how mixed each group is.</p>
-    <div class="controls" data-controls></div>
-    <details class="why"><summary>Why this works</summary>
-      <p>The parent group holds two of each label, so its entropy is 1 bit. Flag sends A and B (both Recheck) one way and C and D (both Routine) the other, so both children have entropy 0. Morning shift pairs A with C and B with D, so each child stays at 1 bit. Equal group sizes can hide very different mixes.</p>
-    </details>
-    <details class="textview"><summary>Text version</summary>
-      <p>Parent: A and B are Recheck, C and D are Routine, entropy 1 bit. Split on Flag: {A, B} entropy 0 and {C, D} entropy 0. Split on Morning shift: {A, C} entropy 1 and {B, D} entropy 1.</p>
-    </details>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <p>Both questions split reports A to D into two groups of two. Choose a question, then sort the reports to see how mixed each group is.</p>
+    <h3>Why this works</h3>
+    <p>The parent group holds two of each label, so its entropy is 1 bit. Flag sends A and B (both Recheck) one way and C and D (both Routine) the other, so both children have entropy 0. Morning shift pairs A with C and B with D, so each child stays at 1 bit. Equal group sizes can hide very different mixes.</p>
+    <h3>Text version</h3>
+    <p>Parent: A and B are Recheck, C and D are Routine, entropy 1 bit. Split on Flag: {A, B} entropy 0 and {C, D} entropy 0. Split on Morning shift: {A, C} entropy 1 and {B, D} entropy 1.</p>
   </div>
   <aside class="sources" hidden>
     <ul>
@@ -164,20 +176,21 @@
 
 <section class="slide" id="w09-c06" data-kind="content" data-week="9" aria-labelledby="w09-c06-h">
   <h2 class="headline" id="w09-c06-h" tabindex="-1">Give the larger child its share</h2>
-  <figure class="fig">
+  <p class="premise"><span class="cue">New example:</span> eight reports, 4 Recheck and 4 Routine, split into groups of 2 and 6.</p>
+  <div class="working-area" style="--split: 40%">
+    <div class="working-input"></div>
     <div class="fig-body" data-widget="w09-weighting"></div>
-    <figcaption class="caption" aria-live="polite"></figcaption>
-    <p class="fig-tag">Illustrative example · synthetic data</p>
-  </figure>
-  <div class="panel">
-    <p class="lead">Eight reports split into a pure child of 2 and a mixed child of 6. Weight each child’s entropy by its share of the reports before adding them.</p>
-    <div class="controls" data-controls></div>
-    <details class="why"><summary>Why this works</summary>
-      <p>Weighted remainder = (2/8) × 0 + (6/8) × 0.918 ≈ 0.689 bits. Averaging the two children equally gives 0.459 bits, which lets the small pure child count as much as the large mixed one and understates the uncertainty left.</p>
-    </details>
-    <details class="textview"><summary>Text version</summary>
-      <p>Left child: 2 Recheck, entropy 0, share 2/8. Right child: 2 Recheck and 4 Routine, entropy ≈ 0.918, share 6/8. Weighted remainder ≈ 0.689 bits. An equal average would give 0.459 bits.</p>
-    </details>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <p>Eight reports split into a pure child of 2 and a mixed child of 6. Weight each child’s entropy by its share of the reports before adding them.</p>
+    <p>This is a separate eight-report case, not reports A to D: the parent holds 4 Recheck and 4 Routine, so its entropy is 1 bit. Lessons 7 and 8 reuse it.</p>
+    <h3>Why this works</h3>
+    <p>Weighted remainder = (2/8) × 0 + (6/8) × 0.9183 ≈ 0.689 bits. Averaging the two children equally gives 0.459 bits, which lets the small pure child count as much as the large mixed one and understates the uncertainty left.</p>
+    <h3>Text version</h3>
+    <p>Left child: 2 Recheck, entropy 0, share 2/8. Right child: 2 Recheck and 4 Routine, entropy ≈ 0.9183, share 6/8. Weighted remainder ≈ 0.689 bits. An equal average would give 0.459 bits, which is incorrect.</p>
   </div>
   <aside class="sources" hidden>
     <ul>
@@ -191,21 +204,21 @@
 
 <section class="slide" id="w09-c07" data-kind="content" data-week="9" aria-labelledby="w09-c07-h">
   <h2 class="headline" id="w09-c07-h" tabindex="-1">Select the greatest reduction in entropy</h2>
-  <figure class="fig">
+  <p class="premise">Information gain is what a split removes from its parent’s entropy.</p>
+  <div class="working-area single">
     <div class="fig-body" data-widget="w09-ledger"></div>
-    <figcaption class="caption" aria-live="polite"></figcaption>
-    <p class="fig-tag">Illustrative example · synthetic data</p>
-  </figure>
-  <div class="panel">
-    <p class="lead">Information gain is the parent’s entropy minus the weighted entropy left in the children. Compare candidates on the same parent and choose the larger gain.</p>
-    <div class="controls" data-controls></div>
-    <details class="why"><summary>Why this works</summary>
-      <p><strong>IG = H(parent) − Σ (child size ÷ parent size) × H(child)</strong>. On A–D, Flag gains 1 − 0 = 1 bit and Morning shift gains 1 − 1 = 0 bits.</p>
-      <p>The eight-report split gains 1 − 0.689 ≈ 0.311 bits. It has a different parent, so compare it only with other splits of those eight reports.</p>
-    </details>
-    <details class="textview"><summary>Text version</summary>
-      <p>Reports A–D, parent 1 bit: Flag leaves 0 and gains 1 bit; Morning shift leaves 1 and gains 0. Choose Flag. Eight reports, parent 1 bit: the split leaves 0.689 and gains about 0.311 bits.</p>
-    </details>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <p>Information gain is the parent’s entropy minus the weighted entropy left in the children. Compare candidates on the same parent and choose the larger gain.</p>
+    <p>The table has two parents: reports A to D (lesson 5) and the separate eight-report case (lesson 6). Only rows that share a parent can be compared.</p>
+    <h3>Why this works</h3>
+    <p><strong>IG = H(parent) − Σ (child size ÷ parent size) × H(child)</strong>. On A–D, Flag gains 1 − 0 = 1 bit and Morning shift gains 1 − 1 = 0 bits.</p>
+    <p>The eight-report split gains 1 − 0.689 ≈ 0.311 bits. It has a different parent, so compare it only with other splits of those eight reports.</p>
+    <h3>Text version</h3>
+    <p>Reports A–D, parent 1 bit: Flag leaves 0 and gains 1 bit; Morning shift leaves 1 and gains 0. Choose Flag. Eight reports, parent 1 bit: the split leaves 0.689 and gains about 0.311 bits.</p>
   </div>
   <aside class="sources" hidden>
     <ul>
@@ -219,20 +232,20 @@
 
 <section class="slide" id="w09-c08" data-kind="content" data-week="9" aria-labelledby="w09-c08-h">
   <h2 class="headline" id="w09-c08-h" tabindex="-1">Grow only the branch that still needs work</h2>
-  <figure class="fig">
+  <p class="premise">The eight-report tree again: the left child is pure, the right child is still mixed.</p>
+  <div class="working-area" style="--split: 33%">
+    <div class="working-input"></div>
     <div class="fig-body" data-widget="w09-grow"></div>
-    <figcaption class="caption" aria-live="polite"></figcaption>
-    <p class="fig-tag">Illustrative example · synthetic data</p>
-  </figure>
-  <div class="panel">
-    <p class="lead">The left child is already pure. The right child still mixes 2 Recheck with 4 Routine. Decide whether to split it again or stop here.</p>
-    <div class="controls" data-controls></div>
-    <details class="why"><summary>Why this works</summary>
-      <p>Each new split is chosen using only the reports that reached that node. In the right child, a high reading separates the 2 Recheck from the 4 Routine, giving two pure leaves. Stopping at depth 1 turns the node into a Routine leaf by majority, 4 of 6, so its 2 Recheck training reports are misclassified.</p>
-    </details>
-    <details class="textview"><summary>Text version</summary>
-      <p>Root split: the left child holds 2 Recheck and is a pure leaf; the right child holds 2 Recheck and 4 Routine. Splitting the right child on a high or low reading gives two pure leaves. Stopping at depth 1 makes the right child a Routine leaf that is right for 4 of its 6 reports.</p>
-    </details>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <p>The left child is already pure. The right child still mixes 2 Recheck with 4 Routine. Decide whether to split it again or stop here.</p>
+    <h3>Why this works</h3>
+    <p>Each new split is chosen using only the reports that reached that node. In the right child, a high reading separates the 2 Recheck from the 4 Routine, giving two pure leaves. Stopping at depth 1 turns the node into a Routine leaf by majority, 4 of 6, so its 2 Recheck training reports are misclassified.</p>
+    <h3>Text version</h3>
+    <p>Root split: the left child holds 2 Recheck and is a pure leaf; the right child holds 2 Recheck and 4 Routine. Splitting the right child on a high or low reading gives two pure leaves. Stopping at depth 1 makes the right child a Routine leaf that is right for 4 of its 6 reports.</p>
   </div>
   <aside class="sources" hidden>
     <ul>
@@ -246,20 +259,20 @@
 
 <section class="slide" id="w09-c09" data-kind="content" data-week="9" aria-labelledby="w09-c09-h">
   <h2 class="headline" id="w09-c09-h" tabindex="-1">Gain ratio accounts for the number and sizes of branches</h2>
-  <figure class="fig">
+  <p class="premise">Back to reports A to D: a real feature against a split on each report’s ID.</p>
+  <div class="working-area" style="--split: 40%">
+    <div class="working-input"></div>
     <div class="fig-body" data-widget="w09-gain-ratio"></div>
-    <figcaption class="caption" aria-live="polite"></figcaption>
-    <p class="fig-tag">Illustrative example · synthetic data</p>
-  </figure>
-  <div class="panel">
-    <p class="lead">A split on each report’s ID makes four pure branches of one, so it also gains 1 bit. Gain ratio divides the gain by the entropy of the branch sizes.</p>
-    <div class="controls" data-controls></div>
-    <details class="why"><summary>Why this works</summary>
-      <p>Branch-size entropy, also called split information: Flag has two branches of 2/4, so 1 bit; ID has four branches of 1/4, so 2 bits. The gain ratios are 1 ÷ 1 = 1 and 1 ÷ 2 = ½. The ID split has memorized the training reports, so a new report E has no branch to follow.</p>
-    </details>
-    <details class="textview"><summary>Text version</summary>
-      <p>Flag: branches {A, B} and {C, D}, gain 1 bit, split information 1 bit, gain ratio 1. ID: branches {A}, {B}, {C} and {D}, gain 1 bit, split information 2 bits, gain ratio ½. New report E: the Flag split routes it by its flag; the ID split has no branch for E.</p>
-    </details>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <p>A split on each report’s ID makes four pure branches of one, so it also gains 1 bit. Gain ratio divides the gain by the entropy of the branch sizes.</p>
+    <h3>Why this works</h3>
+    <p>Branch-size entropy, also called split information: Flag has two branches of 2/4, so 1 bit; ID has four branches of 1/4, so 2 bits. The gain ratios are 1 ÷ 1 = 1 and 1 ÷ 2 = ½. The ID split has memorized the training reports, so a new report E has no branch to follow.</p>
+    <h3>Text version</h3>
+    <p>Flag: branches {A, B} and {C, D}, gain 1 bit, split information 1 bit, gain ratio 1. ID: branches {A}, {B}, {C} and {D}, gain 1 bit, split information 2 bits, gain ratio ½. New report E: the Flag split routes it by its flag; the ID split has no branch for E.</p>
   </div>
   <aside class="sources" hidden>
     <ul>
@@ -273,20 +286,20 @@
 
 <section class="slide" id="w09-c10" data-kind="content" data-week="9" aria-labelledby="w09-c10-h">
   <h2 class="headline" id="w09-c10-h" tabindex="-1">Gini measures impurity on a different scale</h2>
-  <figure class="fig">
+  <p class="premise">The same class mixes scored two ways: entropy and Gini impurity.</p>
+  <div class="working-area" style="--split: 34%">
+    <div class="working-input"></div>
     <div class="fig-body" data-widget="w09-gini"></div>
-    <figcaption class="caption" aria-live="polite"></figcaption>
-    <p class="fig-tag">Illustrative example · synthetic data</p>
-  </figure>
-  <div class="panel">
-    <p class="lead">Gini impurity is another score for how mixed a group is. It peaks where entropy peaks, at an even mix, but on a scale from 0 to 0.5.</p>
-    <div class="controls" data-controls></div>
-    <details class="why"><summary>Why this works</summary>
-      <p><strong>Gini = 1 − Σ p²</strong>. At 25% Recheck: 1 − (0.25² + 0.75²) = 0.375, while entropy ≈ 0.811. At 50%: Gini 0.5 and entropy 1. Score every candidate split with the same criterion; never compare a Gini number with an entropy number.</p>
-    </details>
-    <details class="textview"><summary>Text version</summary>
-      <p>Share of Recheck 0%: entropy 0, Gini 0. 25%: entropy ≈ 0.811, Gini 0.375. 50%: entropy 1, Gini 0.5. 75%: entropy ≈ 0.811, Gini 0.375. 100%: both 0.</p>
-    </details>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <p>Gini impurity is another score for how mixed a group is. It peaks where entropy peaks, at an even mix, but on a scale from 0 to 0.5.</p>
+    <h3>Why this works</h3>
+    <p><strong>Gini = 1 − Σ p²</strong>. At 25% Recheck: 1 − (0.25² + 0.75²) = 0.375, while entropy ≈ 0.811. At 50%: Gini 0.5 and entropy 1. Score every candidate split with the same criterion; never compare a Gini number with an entropy number.</p>
+    <h3>Text version</h3>
+    <p>Share of Recheck 0%: entropy 0, Gini 0. 25%: entropy ≈ 0.811, Gini 0.375. 50%: entropy 1, Gini 0.5. 75%: entropy ≈ 0.811, Gini 0.375. 100%: both 0.</p>
   </div>
   <aside class="sources" hidden>
     <ul>
@@ -300,21 +313,22 @@
 
 <section class="slide" id="w09-c11" data-kind="content" data-week="9" aria-labelledby="w09-c11-h">
   <h2 class="headline" id="w09-c11-h" tabindex="-1">A larger tree can learn training quirks</h2>
-  <figure class="fig">
+  <p class="premise"><span class="cue">New example:</span> a validation experiment with trees of depth 1, 2 and 4.</p>
+  <div class="working-area" style="--split: 50%">
+    <div class="working-input"></div>
     <div class="fig-body" data-widget="w09-depth"></div>
-    <figcaption class="caption" aria-live="polite"></figcaption>
-    <p class="fig-tag">Illustrative example · synthetic data</p>
-  </figure>
-  <div class="panel">
-    <p class="lead">Deeper trees fit the training reports better. Reveal how the same trees score on held-out validation reports, then choose the depth to keep.</p>
-    <div class="controls" data-controls></div>
-    <details class="why"><summary>Why this works</summary>
-      <p>Training accuracy rises from 75% to 90% to 100% as the depth grows from 1 to 2 to 4, but validation accuracy goes 70%, 85%, 65%. The depth-4 tree has learned quirks of its training reports: overfitting.</p>
-      <p>Pre-pruning stops growth early, for example with a depth cap. Post-pruning grows the full tree, then removes branches that do not help on validation data.</p>
-    </details>
-    <details class="textview"><summary>Text version</summary>
-      <p>Depth 1: training 75%, validation 70%. Depth 2: training 90%, validation 85%. Depth 4: training 100%, validation 65%. Keep depth 2. The scores are illustrative.</p>
-    </details>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <p>Deeper trees fit the training reports better. Reveal how the same trees score on held-out validation reports, then choose the depth to keep.</p>
+    <p>This is a separate, illustrative experiment: three trees of different depth are scored on their training reports and on validation reports they never saw.</p>
+    <h3>Why this works</h3>
+    <p>Training accuracy rises from 75% to 90% to 100% as the depth grows from 1 to 2 to 4, but validation accuracy goes 70%, 85%, 65%. The depth-4 tree has learned quirks of its training reports: overfitting.</p>
+    <p>Pre-pruning stops growth early, for example with a depth cap. Post-pruning grows the full tree, then removes branches that do not help on validation data.</p>
+    <h3>Text version</h3>
+    <p>Depth 1: training 75%, validation 70%. Depth 2: training 90%, validation 85%. Depth 4: training 100%, validation 65%. Keep depth 2. The scores are illustrative.</p>
   </div>
   <aside class="sources" hidden>
     <ul>
@@ -328,20 +342,21 @@
 
 <section class="slide" id="w09-c12" data-kind="content" data-week="9" aria-labelledby="w09-c12-h">
   <h2 class="headline" id="w09-c12-h" tabindex="-1">Read a fitted tree like a small program</h2>
-  <figure class="fig">
+  <p class="premise">Lecture demo: four Iris measurements + species → fit a tree → inspect thresholds and class counts.</p>
+  <div class="working-area" style="--split: 47%">
+    <div class="working-input"></div>
     <div class="fig-body" data-widget="w09-program"></div>
-    <figcaption class="caption" aria-live="polite"></figcaption>
-    <p class="fig-tag">Illustrative example · synthetic data</p>
-  </figure>
-  <div class="panel">
-    <p class="lead">A fitted tree is a set of if–else rules. Step three reports through the rule and predict each output before revealing it.</p>
-    <div class="controls" data-controls></div>
-    <details class="why"><summary>Why this works</summary>
-      <p>In the lecture’s Python demo, a tree is fitted to four Iris flower measurements and their species, and its thresholds and class counts are inspected. The rule here is a tiny hand-written tree: “flagged or reading &gt; 5” means Recheck. The final is not expected to ask coding questions; reading a rule like this is enough.</p>
-    </details>
-    <details class="textview"><summary>Text version</summary>
-      <p>Rule: if flagged or reading &gt; 5, Recheck; otherwise Routine. (True, 2) gives Recheck because flagged is true. (False, 5) gives Routine because 5 is not greater than 5. (False, 6) gives Recheck because 6 is greater than 5.</p>
-    </details>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <p>A fitted tree is a set of if–else rules. Step three reports through the rule and predict each output before revealing it.</p>
+    <p>The Iris demo comes from the lecture; the water rule beside it is a separate, hand-written tree that reuses this week’s reports.</p>
+    <h3>Why this works</h3>
+    <p>In the lecture’s Python demo, a tree is fitted to four Iris flower measurements and their species, and its thresholds and class counts are inspected. The rule here is a tiny hand-written tree: “flagged or reading &gt; 5” means Recheck. The final is not expected to ask coding questions; reading a rule like this is enough.</p>
+    <h3>Text version</h3>
+    <p>Rule: if flagged or reading &gt; 5, Recheck; otherwise Routine. (True, 2) gives Recheck because flagged is true. (False, 5) gives Routine because 5 is not greater than 5. (False, 6) gives Recheck because 6 is greater than 5.</p>
   </div>
   <aside class="sources" hidden>
     <ul>
@@ -355,25 +370,33 @@
 
 <section class="slide slide-summary" id="w09-summary" data-kind="summary" data-week="9" aria-labelledby="w09-summary-h">
   <h2 class="headline" id="w09-summary-h" tabindex="-1">A tree makes two kinds of decisions</h2>
-  <figure class="fig">
-    <div class="fig-body" data-widget="w09-summary-art" aria-label="Recap: a training strip, a prediction strip and a validation inset."></div>
-    <figcaption class="caption">Choose splits on training reports, trace predictions one branch at a time and choose the tree size on held-out reports.</figcaption>
-    <p class="fig-tag">Illustrative example · synthetic data</p>
-  </figure>
-  <div class="panel">
-    <p class="lead">Training decides which question each node asks. Prediction follows those questions for one new report. Validation decides how large the tree should grow.</p>
-    <div class="controls">
-      <a class="btn primary" href="#w09-q01">Start check</a>
-      <button type="button" class="btn" data-action="outline">Review slides</button>
-      <button type="button" class="btn" data-action="terms">Terms · คำศัพท์</button>
+  <p class="premise">Training chooses the questions, prediction follows them, and validation sets the size.</p>
+  <div class="working-area single">
+    <div class="fig-body">
+      <table class="recap">
+        <thead><tr><th scope="col"><span class="sr-only">Decision</span></th><th scope="col">Rule</th><th scope="col">Example</th><th scope="col">Conclusion</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Choose a split</th><td>Take the largest information gain on the training reports.</td><td>Flag gains 1 bit, Morning 0 bits.</td><td class="concl">choose Flag</td></tr>
+          <tr><th scope="row">Trace a prediction</th><td>Follow one branch per test down to a leaf.</td><td>Report B is flagged: “Flag present?” Yes.</td><td class="concl"><span class="cm cm-R" aria-hidden="true"></span>Recheck</td></tr>
+          <tr><th scope="row">Validate the size</th><td>Keep the depth that scores best on held-out reports.</td><td>Depth 2: 85%. Depth 4: 65%.</td><td class="concl">keep depth 2</td></tr>
+        </tbody>
+      </table>
     </div>
-    <details class="textview"><summary>Text version</summary>
-      <p>Training: Flag gains 1 bit, so choose Flag. Prediction: report B is flagged, so it reaches Recheck. Validation: depth 2 scores 85% and depth 4 scores 65%, so keep depth 2.</p>
-    </details>
+  </div>
+  <div class="controls">
+    <a class="btn primary" href="#w09-q01">Start check</a>
+    <button type="button" class="btn" data-action="outline">Review slides</button>
+    <button type="button" class="btn" data-action="terms">Terms · คำศัพท์</button>
+  </div>
+  <p class="caption">Choose splits on training reports, trace predictions one branch at a time and choose the tree size on held-out reports.</p>
+  <div class="notes-content" hidden>
+    <p>Training decides which question each node asks. Prediction follows those questions for one new report. Validation decides how large the tree should grow.</p>
+    <h3>Text version</h3>
+    <p>Training: Flag gains 1 bit, so choose Flag. Prediction: report B is flagged, so it reaches Recheck. Validation: depth 2 scores 85% and depth 4 scores 65%, so keep depth 2.</p>
   </div>
   <aside class="sources" hidden>
     <ul>
-      <li>The three panels recap content slides 7 (gain), 2 (routing) and 11 (validation).</li>
+      <li>The three rows recap lessons 7 (gain), 2 (routing) and 11 (validation).</li>
       <li>Illustrative example: the reports and scores are synthetic.</li>
     </ul>
     <p class="cite-codes">w09-c07 · w09-c02 · w09-c11 · S</p>

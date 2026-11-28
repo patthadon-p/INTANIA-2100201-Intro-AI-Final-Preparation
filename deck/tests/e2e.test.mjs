@@ -510,7 +510,7 @@ describe("worked-example layout", () => {
     const band = page.locator("section#w09-c04 .equation-band");
     assert.doesNotMatch(await band.innerText(), /\b0 log/);
     await role(page, "w09-c04", "r-2").click();
-    assert.match(await band.innerText(), /0\.25 log\s*2\s*0\.25.*0\.75 log\s*2\s*0\.75.*0\.811/s);
+    assert.match(await band.innerText(), /0\.25\slog\s*2\s*0\.25.*0\.75\slog\s*2\s*0\.75.*0\.811/s);
     await role(page, "w09-c04", "r-8").click();
     assert.doesNotMatch(await band.innerText(), /\b0 log/);
     await context.close();
@@ -624,6 +624,148 @@ describe("footer tools, notes and equation lifecycle", () => {
     assert.equal(await page.locator("#where").innerText(), "4 / 12");
     const next = await page.locator("#nav-next").boundingBox();
     assert.ok(next.x + next.width <= PHONE.width, `Next ends at ${next.x + next.width}`);
+    await context.close();
+  });
+});
+
+/* Each lesson's main action, used to reach its revealed state. */
+const REVEAL = {
+  "w09-c01": ["separate"], "w09-c02": ["show-path"], "w09-c03": ["run-all"], "w09-c04": ["r-4"],
+  "w09-c05": ["split-flag", "sort"], "w09-c06": ["weighted"], "w09-c07": ["subtract"], "w09-c08": ["expand"],
+  "w09-c09": ["split-info", "route-e"], "w09-c10": ["p-25"], "w09-c11": ["reveal", "post"], "w09-c12": ["show-all"],
+};
+const band = (page, id) => page.locator(`section#${id} .equation-band`).innerText();
+
+describe("week 9 worked-example lessons", () => {
+  test("every lesson fits the stage with readable labels, before and after its reveal", async () => {
+    const { page, context, errors } = await open();
+    for (const [id, actions] of Object.entries(REVEAL)) {
+      await page.goto(URL_BASE + "#" + id);
+      await settled(page, id);
+      assert.equal(await page.locator(`section#${id} .panel`).count(), 0, `${id} still has a side panel`);
+      await assertStacked(page, id);
+      for (const r of actions) await role(page, id, r).click();
+      await assertStacked(page, id);
+      const min = await minSvgText(page, id);
+      assert.ok(min === Infinity || min >= 31.5, `${id}: smallest diagram label ${min.toFixed(1)} px`);
+      await page.click("#btn-notes");
+      assert.match(await page.locator("#dlg-notes").innerText(), /Text version/, `${id} notes keep the Text version`);
+      await page.keyboard.press("Escape");
+    }
+    assert.deepEqual(errors, []);
+    await context.close();
+  });
+
+  test("c01 band names the inputs and the label", async () => {
+    const { page, context } = await open("#w09-c01");
+    await role(page, "w09-c01", "separate").click();
+    assert.match(await band(page, "w09-c01"), /Inputs.*Flagged.*Morning.*Label.*Outcome/s);
+    await context.close();
+  });
+
+  test("c02 traces No, No to Routine at 5 and No, Yes to Recheck at 6", async () => {
+    const { page, context } = await open("#w09-c02");
+    await role(page, "w09-c02", "show-path").click();
+    assert.match(await band(page, "w09-c02"), /No.*No.*Routine/s);
+    await role(page, "w09-c02", "reading-up").click();
+    await role(page, "w09-c02", "show-path").click();
+    assert.match(await band(page, "w09-c02"), /No.*Yes.*Recheck/s);
+    await context.close();
+  });
+
+  test("c03 sums 4 tests for Tree 1 and 8 for Tree 2", async () => {
+    const { page, context } = await open("#w09-c03");
+    await role(page, "w09-c03", "run-all").click();
+    assert.match(await band(page, "w09-c03"), /1 \+ 1 \+ 1 \+ 1 = 4.*2 \+ 2 \+ 2 \+ 2 = 8/s);
+    await context.close();
+  });
+
+  test("c04 gives 0, 0.811, 1, 0.811 and 0 bits for 0 to 8 Recheck", async () => {
+    const { page, context } = await open("#w09-c04");
+    const want = { 0: /= 0 bits/, 2: /≈ 0\.811 bits/, 4: /= 1 bit/, 6: /≈ 0\.811 bits/, 8: /= 0 bits/ };
+    for (const [r, re] of Object.entries(want)) {
+      await role(page, "w09-c04", `r-${r}`).click();
+      assert.match(await band(page, "w09-c04"), re, `r=${r}`);
+    }
+    await context.close();
+  });
+
+  test("c05 band shows the children's entropies for each split", async () => {
+    const { page, context } = await open("#w09-c05");
+    await role(page, "w09-c05", "split-flag").click();
+    await role(page, "w09-c05", "sort").click();
+    assert.match(await band(page, "w09-c05"), /\{A, B\}.*H = 0.*\{C, D\}.*H = 0/s);
+    await role(page, "w09-c05", "split-morning").click();
+    await role(page, "w09-c05", "sort").click();
+    assert.match(await band(page, "w09-c05"), /\{A, C\}.*H = 1.*\{B, D\}.*H = 1/s);
+    await context.close();
+  });
+
+  test("c06 labels the equal average incorrect and weights to 0.689", async () => {
+    const { page, context } = await open("#w09-c06");
+    const b0 = await band(page, "w09-c06");
+    assert.match(b0, /0\.459/);
+    assert.match(b0, /incorrect/i);
+    await role(page, "w09-c06", "weighted").click();
+    assert.match(await band(page, "w09-c06"), /2\/8.*0.*6\/8.*0\.9183.*0\.689/s);
+    await context.close();
+  });
+
+  test("c07 subtracts on each parent: 1, 0 and 0.311", async () => {
+    const { page, context } = await open("#w09-c07");
+    await role(page, "w09-c07", "subtract").click();
+    assert.match(await band(page, "w09-c07"), /1 − 0 = 1.*1 − 1 = 0.*1 − 0\.689 ≈ 0\.311/s);
+    await context.close();
+  });
+
+  test("c08 band explains the majority leaf, 4 of 6", async () => {
+    const { page, context } = await open("#w09-c08");
+    await role(page, "w09-c08", "stop").click();
+    assert.match(await band(page, "w09-c08"), /Routine.*4 of 6/s);
+    await context.close();
+  });
+
+  test("c09 band divides gain by split information", async () => {
+    const { page, context } = await open("#w09-c09");
+    await role(page, "w09-c09", "split-info").click();
+    assert.match(await band(page, "w09-c09"), /1 ÷ 1 = 1.*1 ÷ 2 = ½/s);
+    await context.close();
+  });
+
+  test("c10 band works both scores at 25%", async () => {
+    const { page, context } = await open("#w09-c10");
+    await role(page, "w09-c10", "p-25").click();
+    const b = await band(page, "w09-c10");
+    assert.match(b, /0\.375/);
+    assert.match(b, /0\.811/);
+    await context.close();
+  });
+
+  test("c11 band compares 70%, 85% and 65% after the reveal", async () => {
+    const { page, context } = await open("#w09-c11");
+    await role(page, "w09-c11", "reveal").click();
+    assert.match(await band(page, "w09-c11"), /70%.*85%.*65%/s);
+    await context.close();
+  });
+
+  test("c12 band traces the latest input", async () => {
+    const { page, context } = await open("#w09-c12");
+    await role(page, "w09-c12", "next-input").click();
+    await role(page, "w09-c12", "next-input").click();
+    assert.match(await band(page, "w09-c12"), /\(False, 5\).*Routine/s);
+    await context.close();
+  });
+
+  test("the title and recap keep their actions and end above the footer", async () => {
+    const { page, context } = await open("#w09-title");
+    const foot = await page.locator(".navbar").boundingBox();
+    for (const id of ["w09-title", "w09-summary"]) {
+      await page.goto(URL_BASE + "#" + id);
+      await settled(page, id);
+      const ctl = await page.locator(`section#${id} .controls`).boundingBox();
+      assert.ok(ctl.y + ctl.height <= foot.y + 1, `${id} controls overlap the footer`);
+    }
+    assert.equal(await page.locator('section#w09-summary a.btn.primary').getAttribute("href"), "#w09-q01");
     await context.close();
   });
 });

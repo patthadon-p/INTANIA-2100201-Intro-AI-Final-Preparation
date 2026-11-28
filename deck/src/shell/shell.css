@@ -112,7 +112,8 @@ sub { font-size: 0.7em; line-height: 0; }
   justify-content: center;
   font-size: var(--fs-label);
 }
-.fig-body > svg, .working-input > svg { display: block; max-width: 100%; max-height: 100%; font-family: var(--font); flex: 0 1 auto; }
+.fig-body > svg, .working-input > svg, .chart-host > svg { display: block; max-width: 100%; max-height: 100%; font-family: var(--font); flex: 0 1 auto; }
+.chart-host { min-height: 0; height: 100%; display: flex; align-items: center; justify-content: center; }
 
 .equation-band {
   margin-top: calc(20 * var(--u));
@@ -174,7 +175,7 @@ sub { font-size: 0.7em; line-height: 0; }
 .btn:not(:disabled):not([aria-disabled="true"]):hover { background: var(--tint); }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 .btn.primary:not(:disabled):hover { background: var(--accent-dark); }
-.btn[aria-pressed="true"] { background: var(--tint); border-width: calc(2 * var(--line)); border-color: var(--accent-dark); font-weight: 700; padding: calc(6 * var(--u) - var(--line)) calc(20 * var(--u) - var(--line)); }
+.btn[aria-pressed="true"] { color: var(--ink); background: var(--tint); border-width: calc(2 * var(--line)); border-color: var(--accent-dark); font-weight: 700; padding: calc(6 * var(--u) - var(--line)) calc(20 * var(--u) - var(--line)); }
 .btn:disabled, .btn[aria-disabled="true"] { cursor: default; color: var(--muted); border-color: var(--rule); background: var(--canvas); }
 .btn.primary:disabled { background: #b9b0da; border-color: #b9b0da; color: #fff; }
 .btn.reset, .tool {
@@ -323,8 +324,8 @@ svg .edge-label { fill: var(--muted); }
 .curve { fill: none; stroke: var(--accent); stroke-width: 6; }
 .guide { stroke: var(--accent); stroke-width: 3; stroke-dasharray: 8 8; }
 .dot { fill: var(--accent); }
-.bin rect { fill: none; stroke: #a9a3c6; stroke-width: 3; stroke-dasharray: 12 8; }
-.bin.is-target rect { stroke: var(--accent); stroke-width: 6; stroke-dasharray: none; }
+.bin > rect { fill: none; stroke: #a9a3c6; stroke-width: 3; stroke-dasharray: 12 8; }
+.bin.is-target > rect { stroke: var(--accent); stroke-width: 6; stroke-dasharray: none; }
 .child rect.child-box { fill: var(--tint); }
 .child rect.child-top { fill: var(--accent); }
 .bar-train { fill: var(--train); }
@@ -354,6 +355,7 @@ svg .edge-label { fill: var(--muted); }
 .data-table th, .data-table td { text-align: left; padding: calc(4 * var(--u)) calc(18 * var(--u)); border-bottom: var(--line) solid var(--rule); line-height: 1.25; }
 .data-table thead th { color: var(--muted); font-weight: 400; font-size: var(--fs-label); }
 .data-table td { font-variant-numeric: tabular-nums; }
+.data-table.compact { font-size: var(--fs-label); }
 .data-table .band-row th { border-bottom: 0; padding-bottom: 0; font-weight: 700; }
 .data-table .band-row th[data-band="inputs"] { color: var(--accent); border-top: calc(5 * var(--u)) solid var(--accent); }
 .data-table .band-row th[data-band="label"] { color: var(--accent-dark); border-top: calc(5 * var(--u)) solid var(--accent-dark); }
@@ -399,7 +401,8 @@ svg .edge-label { fill: var(--muted); }
 .recap th, .recap td { text-align: left; vertical-align: top; padding: calc(12 * var(--u)) calc(18 * var(--u)); border-bottom: var(--line) solid var(--rule); }
 .recap thead th { color: var(--muted); font-weight: 400; font-size: var(--fs-label); }
 .recap tbody th { color: var(--accent); }
-.recap .concl { font-weight: 700; color: var(--accent-dark); }
+.recap .concl { font-weight: 700; color: var(--accent-dark); white-space: nowrap; }
+.recap tbody th { white-space: nowrap; }
 .goal-list { padding-left: 1.1em; display: grid; gap: calc(8 * var(--u)); }
 
 /* ---------- Check cards ---------- */
@@ -490,8 +493,11 @@ svg .edge-label { fill: var(--muted); }
   .working-area > .fig-body { height: auto; border-left: 0; padding-left: 0; border-top: 1px solid var(--rule); padding-top: 16px; }
   .working-area.single > .fig-body { border-top: 0; padding-top: 0; }
   .fig-body, .working-input { width: 100%; }
-  .fig-body > svg, .working-input > svg { width: 100% !important; height: auto !important; max-height: none; }
+  .fig-body > svg, .working-input > svg, .chart-host > svg { width: 100% !important; height: auto !important; max-height: none; }
+  .chart-host { height: auto; }
   .equation-band { margin-top: 16px; padding: 12px 14px; text-align: left; }
+  /* Break at spaces between words and around operators; log terms use no-break spaces. */
+  .equation-band .t { white-space: normal; }
   .band-note { font-size: 20px; }
   .mark-strip { font-size: 40px; }
   .controls { justify-content: flex-start; gap: 8px; margin-top: 14px; }
