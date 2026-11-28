@@ -437,3 +437,28 @@ describe("week 9 slides 7-12", () => {
     await context.close();
   });
 });
+
+describe("visual review regressions", () => {
+  test("the summary keeps its fixed caption after its figure mounts", async () => {
+    const { page, context } = await open("#w09-summary");
+    assert.match(await caption(page, "w09-summary"), /Choose splits on training reports/);
+    await context.close();
+  });
+
+  test("a wrong checked choice is tinted as wrong, not as selected", async () => {
+    const { page, context } = await open();
+    await answer(page, "w09-q04", "A");
+    const bg = await page.locator('section#w09-q04 .choice[data-choice="A"]').evaluate((n) => getComputedStyle(n).backgroundColor);
+    assert.equal(bg, "rgb(246, 232, 227)");
+    await context.close();
+  });
+
+  test("the end panel separates each check link from its status", async () => {
+    const { page, context } = await open();
+    await answer(page, "w09-q04", "A");
+    await page.goto(URL_BASE + "#w09-q07");
+    await page.click("#nav-next");
+    assert.match(await page.locator("section#w09-q07 .end-list").innerText(), /Check 4: Incorrect first try/);
+    await context.close();
+  });
+});

@@ -19,6 +19,8 @@
   --fs-body: calc(38 * var(--u));
   --fs-fig: calc(32 * var(--u));
   --fs-cite: calc(28 * var(--u));
+  --fs-ctl: calc(30 * var(--u));
+  --fs-code: calc(24 * var(--u));
   --gap: calc(32 * var(--u));
   --pad: calc(48 * var(--u));
   --panel: calc(450 * var(--u));
@@ -177,11 +179,11 @@ h1, h2, h3, p, ol, ul, figure { margin: 0; }
 .controls { display: flex; flex-wrap: wrap; gap: calc(12 * var(--u)); align-items: center; }
 .controls:empty { display: none; }
 .controls .group { display: flex; flex-wrap: wrap; gap: calc(8 * var(--u)); align-items: center; width: 100%; }
-.controls .group-label { width: 100%; font-size: var(--fs-cite); color: var(--slate); }
+.controls .group-label { font-size: var(--fs-cite); color: var(--slate); margin-right: calc(6 * var(--u)); }
 
 .btn {
   font: inherit;
-  font-size: calc(30 * var(--u));
+  font-size: var(--fs-ctl);
   line-height: 1.2;
   display: inline-flex;
   align-items: center;
@@ -421,7 +423,7 @@ code, .code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 0.85
 .workflow li { position: relative; background: var(--surface); border: var(--line) solid var(--slate); border-radius: var(--radius); padding: calc(8 * var(--u)) calc(14 * var(--u)); }
 .workflow li + li::before { content: "→"; position: absolute; left: calc(-30 * var(--u)); color: var(--ink); }
 .program-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: calc(20 * var(--u)); align-items: start; margin-top: calc(6 * var(--u)); }
-.code-block { margin: 0; background: var(--ink); color: var(--surface); border-radius: var(--radius); padding: calc(14 * var(--u)) calc(16 * var(--u)); font-family: Consolas, "Cascadia Mono", monospace; font-size: calc(24 * var(--u)); line-height: 1.55; white-space: pre; overflow-x: auto; }
+.code-block { margin: 0; background: var(--ink); color: var(--surface); border-radius: var(--radius); padding: calc(14 * var(--u)) calc(16 * var(--u)); font-family: Consolas, "Cascadia Mono", monospace; font-size: var(--fs-code); line-height: 1.55; white-space: pre; overflow-x: auto; }
 .code-line { display: block; }
 .code-line.is-active { background: rgba(0, 108, 102, 0.55); outline: 1px solid #66b2ad; }
 .trace td, .trace th { padding: calc(8 * var(--u)) calc(10 * var(--u)); }
@@ -479,10 +481,10 @@ code, .code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 0.85
 .choice-letter { font-weight: 700; color: var(--teal); }
 .choice:has(input:checked) { border-color: var(--teal); background: var(--teal-tint); }
 .choice-mark { font-size: var(--fs-cite); font-weight: 700; white-space: nowrap; }
-.choice.is-answer { border-color: var(--teal); border-width: calc(2 * var(--line)); }
+.choice.is-answer, .choice.is-answer:has(input:checked) { border-color: var(--teal); border-width: calc(2 * var(--line)); }
 .choice.is-answer .choice-mark { color: var(--teal); }
 .choice.is-answer .choice-mark::before { content: "✓ "; }
-.choice.is-wrong { border-color: var(--rust); background: var(--rust-tint); }
+.choice.is-wrong, .choice.is-wrong:has(input:checked) { border-color: var(--rust); background: var(--rust-tint); }
 .choice.is-wrong .choice-mark { color: var(--rust); }
 .choice.is-wrong .choice-mark::before { content: "✗ "; }
 
@@ -510,6 +512,7 @@ code, .code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 0.85
 .end-count { border-top: calc(6 * var(--u)) solid var(--teal); padding-top: calc(8 * var(--u)); }
 .end-count dt { font-size: var(--fs-cite); color: var(--slate); }
 .end-count dd { margin: 0; font-size: calc(88 * var(--u)); font-weight: 700; line-height: 1; }
+.end-panel > p { font-size: var(--fs-cite); }
 .end-list { font-size: var(--fs-fig); columns: 2; padding-left: 1.4em; }
 .end-list a { color: var(--teal); }
 .end-actions { display: flex; flex-wrap: wrap; gap: calc(12 * var(--u)); }
@@ -522,6 +525,9 @@ code, .code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 0.85
     --fs-body: 24px;
     --fs-fig: 22px;
     --fs-cite: 20px;
+    --fs-ctl: 20px;
+    --fs-code: 15px;
+    --u: 0.6px;
     --gap: 16px;
     --pad: 16px;
     --radius: 6px;
@@ -533,7 +539,7 @@ code, .code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 0.85
   .tools { gap: 16px; flex-wrap: wrap; }
   .slide { display: flex; flex-direction: column; height: auto; gap: 14px; padding-top: 12px; }
   .fig-body { padding: 12px; overflow-x: auto; background-size: 24px 24px; }
-  .fig-body svg { min-width: 680px; height: auto; }
+  .fig-body svg { min-width: 600px; height: auto; }
   .fig-tag { font-size: 16px; top: 4px; right: 6px; }
   .caption { border-left-width: 4px; padding-left: 10px; }
   .panel { overflow: visible; gap: 12px; }

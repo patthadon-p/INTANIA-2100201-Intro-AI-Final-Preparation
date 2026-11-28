@@ -310,7 +310,10 @@
       Object.entries({ x1: px(p), x2: px(p), y1: Y0, y2: py(h) }).forEach(([k, v]) => guideV.setAttribute(k, v));
       Object.entries({ x1: X0, x2: px(p), y1: py(h), y2: py(h) }).forEach(([k, v]) => guideH.setAttribute(k, v));
       readout.textContent = `H ≈ ${F.fmt(h)}`;
-      readout.setAttribute("x", Math.min(px(p) + 16, X0 + W - 150));
+      // Keep the readout off the curve: left of the dot on the rising side.
+      const left = (p >= 0.15 && p <= 0.5) || p > 0.85;
+      readout.setAttribute("text-anchor", left ? "end" : "start");
+      readout.setAttribute("x", px(p) + (left ? -18 : 18));
       readout.setAttribute("y", Math.max(py(h) - 18, 60));
       const msg = {
         0: "0 of 8 Recheck: every report has the same label, so entropy is 0 bits.",
@@ -321,7 +324,7 @@
       };
       ctx.caption(msg[r]);
     }
-    segment(ctx, "Recheck reports out of 8", [0, 2, 4, 6, 8].map((v) => ({ value: v, text: String(v), role: `r-${v}` })), 0, set);
+    segment(ctx, "Recheck out of 8", [0, 2, 4, 6, 8].map((v) => ({ value: v, text: String(v), role: `r-${v}` })), 0, set);
     set(0);
   });
 

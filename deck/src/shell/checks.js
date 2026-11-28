@@ -171,7 +171,7 @@
     panel.appendChild(el("p", { class: "muted", text: "Each check counts your first answer, out of " + qids.length + "." }));
     var list = el("ol", { class: "end-list" });
     qids.forEach(function (id, i) {
-      list.appendChild(el("li", {}, [el("a", { href: "#" + id, text: "Check " + (i + 1) }), " " + statusText(id)]));
+      list.appendChild(el("li", {}, [el("a", { href: "#" + id, text: "Check " + (i + 1) }), ": " + statusText(id)]));
     });
     panel.appendChild(list);
     var n = Deck.computeNextAfterEnd(qid);

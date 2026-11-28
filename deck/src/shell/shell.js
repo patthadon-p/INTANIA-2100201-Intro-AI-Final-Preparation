@@ -274,12 +274,16 @@
     var controls = section.querySelector("[data-controls]");
     var caption = section.querySelector(".caption");
     if (!originals.has(section.id)) {
-      originals.set(section.id, { fig: fig.innerHTML, controls: controls ? controls.innerHTML : "" });
+      originals.set(section.id, {
+        fig: fig.innerHTML,
+        controls: controls ? controls.innerHTML : "",
+        caption: caption ? caption.textContent : "",
+      });
     }
     var o = originals.get(section.id);
     fig.innerHTML = o.fig;
     if (controls) controls.innerHTML = o.controls;
-    if (caption) caption.textContent = "";
+    if (caption) caption.textContent = o.caption;
     var mount = widgets[fig.getAttribute("data-widget")];
     if (!mount) return;
     var ctx = {
