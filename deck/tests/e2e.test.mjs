@@ -1517,3 +1517,173 @@ describe("week 11 lessons", () => {
     await context.close();
   });
 });
+
+/* ---------- Week 12 (desktop only for now: behaviour and numbers) ---------- */
+
+const URL12 = new URL("../dist/week-12.html", import.meta.url).href;
+async function open12(hash) {
+  const context = await browser.newContext({ viewport: WIDE });
+  context.setDefaultTimeout(3000);
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto(URL12 + hash);
+  await settled(page, hash.slice(1));
+  return { page, context, errors };
+}
+const REVEAL12 = {
+  "w12-c01": ["move", "fill"], "w12-c02": ["sum"], "w12-c03": ["fill"], "w12-c04": ["add-b", "count", "depth-3"],
+  "w12-c05": ["mean", "trace"], "w12-c06": ["stride-2", "trace", "trace"], "w12-c07": ["head"], "w12-c08": ["standardize", "affine"],
+  "w12-c09": ["add"], "w12-c10": ["inception"], "w12-c11": ["three", "project"], "w12-c12": ["compare"],
+};
+
+describe("week 12 lessons", () => {
+  test("every Week 12 lesson fits above the footer before and after its main actions", async () => {
+    const { page, context, errors } = await open12("#w12-title");
+    for (const [id, actions] of Object.entries(REVEAL12)) {
+      await page.goto(URL12 + "#" + id);
+      await settled(page, id);
+      await assertStacked(page, id);
+      for (const r of actions) await role(page, id, r).click();
+      await assertStacked(page, id);
+    }
+    for (const id of ["w12-summary", "w12-q01"]) {
+      await page.goto(URL12 + "#" + id);
+      await settled(page, id);
+    }
+    assert.equal(await card(page, "w12-q01").getAttribute("lang"), "th");
+    assert.deepEqual(errors, []);
+    await context.close();
+  });
+
+  test("c01 scores 3 on both identical patches and fills the map", async () => {
+    const { page, context } = await open12("#w12-c01");
+    assert.match(await band(page, "w12-c01"), /score 3/);
+    await role(page, "w12-c01", "move").click();
+    assert.match(await band(page, "w12-c01"), /Start 6.*score 3/s);
+    await role(page, "w12-c01", "fill").click();
+    assert.match(await band(page, "w12-c01"), /\[0, 0, 3, 0, −3, 0, 3, 0\]/);
+    await context.close();
+  });
+
+  test("c02 sums the patch to 1", async () => {
+    const { page, context } = await open12("#w12-c02");
+    await role(page, "w12-c02", "sum").click();
+    assert.match(await band(page, "w12-c02"), /\(−1 × 0\) \+ \(1 × 1\) \+ 0.*= 1/s);
+    await context.close();
+  });
+
+  test("c03 fits 3 × 3 windows with padding 1 and 2 × 2 without", async () => {
+    const { page, context } = await open12("#w12-c03");
+    for (let i = 0; i < 3; i++) await role(page, "w12-c03", "step").click();
+    assert.match(await band(page, "w12-c03"), /Starts 0, 2, 4.*3 positions per row/s);
+    await role(page, "w12-c03", "fill").click();
+    assert.match(await band(page, "w12-c03"), /= 3.*3 × 3 output/s);
+    await role(page, "w12-c03", "pad-0").click();
+    await role(page, "w12-c03", "fill").click();
+    assert.match(await band(page, "w12-c03"), /= 2.*2 × 2 output/s);
+    await context.close();
+  });
+
+  test("c04 counts 20 parameters for two filters, 56 with three input channels", async () => {
+    const { page, context } = await open12("#w12-c04");
+    await role(page, "w12-c04", "add-b").click();
+    assert.match(await band(page, "w12-c04"), /3 × 3 × 2/);
+    await role(page, "w12-c04", "count").click();
+    assert.match(await band(page, "w12-c04"), /2 × \(3 × 3 × 1 \+ 1\).*= 20/s);
+    await role(page, "w12-c04", "depth-3").click();
+    assert.match(await band(page, "w12-c04"), /= 56.*3 × 3 × 2/s);
+    await context.close();
+  });
+
+  test("c05 pools the window to 8 (max) or 2 (mean) and both maps to 2 × 2 × 2", async () => {
+    const { page, context } = await open12("#w12-c05");
+    assert.match(await band(page, "w12-c05"), /max\(0, 0, 0, 8\).*= 8/s);
+    await role(page, "w12-c05", "mean").click();
+    assert.match(await band(page, "w12-c05"), /= 2/);
+    await role(page, "w12-c05", "trace").click();
+    assert.match(await band(page, "w12-c05"), /2 × 2 × 2.*0 weights/s);
+    await context.close();
+  });
+
+  test("c06 traces a 5 × 5 receptive field, 7 × 7 with first stride 2", async () => {
+    const { page, context } = await open12("#w12-c06");
+    await role(page, "w12-c06", "trace").click();
+    await role(page, "w12-c06", "trace").click();
+    assert.match(await band(page, "w12-c06"), /3 \+ 1 \+ 1.*5 × 5/s);
+    await role(page, "w12-c06", "stride-2").click();
+    assert.match(await band(page, "w12-c06"), /3 \+ 2 \+ 2.*7 × 7/s);
+    await context.close();
+  });
+
+  test("c07 maps −2 to 0 and counts 18 dense-head parameters", async () => {
+    const { page, context } = await open12("#w12-c07");
+    await role(page, "w12-c07", "relu").click();
+    assert.match(await band(page, "w12-c07"), /max\(0, −2\).*= 0/s);
+    await role(page, "w12-c07", "head").click();
+    assert.match(await band(page, "w12-c07"), /8 features.*8 × 2 \+ 2 = 18 parameters/s);
+    await context.close();
+  });
+
+  test("c08 standardizes [2, 2, 6, 6] to [−1, −1, 1, 1], then [−1, −1, 3, 3]", async () => {
+    const { page, context } = await open12("#w12-c08");
+    await role(page, "w12-c08", "standardize").click();
+    assert.match(await band(page, "w12-c08"), /= \[−1, −1, 1, 1\]/);
+    await role(page, "w12-c08", "affine").click();
+    assert.match(await band(page, "w12-c08"), /= \[−1, −1, 3, 3\]/);
+    await context.close();
+  });
+
+  test("c09 mixes [2, 1, 4] to −2 and 1", async () => {
+    const { page, context } = await open12("#w12-c09");
+    await role(page, "w12-c09", "mix").click();
+    assert.match(await band(page, "w12-c09"), /4 × \(−1\).*= −2/s);
+    await role(page, "w12-c09", "add").click();
+    assert.match(await band(page, "w12-c09"), /= 1.*4 × 4 × 2/s);
+    await context.close();
+  });
+
+  test("c10 names each architecture's junction", async () => {
+    const { page, context } = await open12("#w12-c10");
+    for (const [r, re] of [["vgg", /3×3 → 3×3/], ["inception", /concatenate/], ["resnet", /F\(x\) \+ x/]]) {
+      await role(page, "w12-c10", r).click();
+      assert.match(await band(page, "w12-c10"), re, r);
+    }
+    await context.close();
+  });
+
+  test("c11 adds [−1, 3] + [2, 1] = [1, 4] and needs a projection for three channels", async () => {
+    const { page, context } = await open12("#w12-c11");
+    await role(page, "w12-c11", "join").click();
+    assert.match(await band(page, "w12-c11"), /= \[1, 4\]/);
+    await role(page, "w12-c11", "three").click();
+    assert.match(await band(page, "w12-c11"), /do not match/);
+    await role(page, "w12-c11", "project").click();
+    assert.match(await band(page, "w12-c11"), /= \[1, 4, 3\]/);
+    await context.close();
+  });
+
+  test("c12 compares 13, 15 and 17 of 20 held-out images", async () => {
+    const { page, context } = await open12("#w12-c12");
+    await role(page, "w12-c12", "replace").click();
+    assert.match(await band(page, "w12-c12"), /2 scores/);
+    await role(page, "w12-c12", "compare").click();
+    assert.match(await band(page, "w12-c12"), /scratch 13.*frozen 15.*fine-tuned 17/s);
+    await context.close();
+  });
+
+  test("in the combined deck, Week 11's results lead on to Week 12", async () => {
+    const context = await browser.newContext({ viewport: WIDE });
+    context.setDefaultTimeout(3000);
+    const page = await context.newPage();
+    const DECK = new URL("../dist/deck.html", import.meta.url).href;
+    await page.goto(DECK + "#w11-q07");
+    await settled(page, "w11-q07");
+    await page.click("#nav-next");
+    assert.ok(await shown(page.locator("section#w11-q07 .end-panel")));
+    assert.equal(await page.locator("#nav-next").innerText(), "Next week");
+    await page.click("#nav-next");
+    await settled(page, "w12-title");
+    await context.close();
+  });
+});

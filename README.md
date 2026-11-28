@@ -2,7 +2,7 @@
 
 This workspace turns six lectures from Chulalongkorn University’s introductory AI course into a study resource and a specification for an interactive HTML deck. It helps students prepare for the final exam and teach the same ideas to engineering friends, especially students in Environmental and Sustainability Engineering. The materials assume basic algebra and introduce machine-learning terms as they come up.
 
-**Current status:** The six weekly knowledge pools, the six slide storyboards, the shared deck design, and the source audit are complete. Week 9 was the first interactive HTML chapter. The outline in the combined deck shows which chapters are available to open.
+**Current status:** The six weekly knowledge pools, the six slide storyboards, the shared deck design, and the source audit are complete. All six chapters are built as interactive HTML in `deck/`. Week 9 also has the phone layout; Weeks 8 and 10–13 are desktop-only for now.
 
 ## What the project aims to teach
 
@@ -145,10 +145,8 @@ Open `deck/dist/deck.html` directly in a browser. The layout follows the approve
 
 ## Next steps
 
-1. **Complete all weeks first, desktop only.** Convert each week's checks to the four-choice, Thai-first format, add its term list, and build its twelve lessons, title and recap in the worked-example design at 1600×900. Weeks 11 and 12 cover their lecturer’s 20-question portion. Phone support is not needed for these weeks yet.
-2. **Later phases, after all weeks are built:**
+1. **All six chapters are built (desktop, 1600×900).** Each has a title, twelve worked-example lessons, a recap, seven four-choice Thai-first checks and a term list. Weeks 11 and 12 cover their lecturer’s 20-question portion.
+2. **Next phases:**
    - Two or three mock exam sets, using the reserved `#m1-q01` routes.
    - Phone and portrait layouts for every week, design polish and fuller layout tests. Week 9 already has these; the other weeks will follow the same rules.
 3. **Try the deck with a friend** when convenient: opening a direct link, using an interactive figure, switching a question to English and back, and returning from a review link without losing their place.
-
-Notes for Week 12: the worked-example layout fits its padded 7×7 grid (lesson 3) at full label size; lessons 6 and 7 (three aligned grids, a layer pipeline) need the single full-width working area.

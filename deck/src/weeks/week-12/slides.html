@@ -1,0 +1,416 @@
+<!-- Week 12 · Convolutional neural networks. Content: docs/html-slide-spec/week-12.md.
+     Layout: docs/ux-ui/selected-design.md (Draft C, worked example); desktop first. -->
+
+<section class="slide slide-title" id="w12-title" data-kind="title" data-week="12" aria-labelledby="w12-title-h">
+  <h2 class="headline" id="w12-title-h" tabindex="-1">Convolutional neural networks</h2>
+  <p class="premise">“The edge moved four pixels. Your detector can move with it.”</p>
+  <div class="working-area" style="--split: 38%">
+    <div class="working-input">
+      <h3>This week you will</h3>
+      <ul class="goal-list">
+        <li>trace one filter score along a canal image,</li>
+        <li>count output positions and learned weights,</li>
+        <li>measure how much of the image one output sees.</li>
+      </ul>
+    </div>
+    <div class="fig-body" data-widget="w12-title-art"></div>
+  </div>
+  <div class="equation-band"><span class="t">window</span> <span class="t op">→</span> <span class="t">multiply and add</span> <span class="t op">→</span> <span class="t">feature map</span> <span class="t op">→</span> <span class="t">pool</span> <span class="t op">→</span> <span class="t res">class scores</span></div>
+  <div class="controls">
+    <a class="btn primary" href="#w12-c01">Start week</a>
+    <button type="button" class="btn" data-action="outline">Outline</button>
+  </div>
+  <p class="caption">An edge is a clue for inspection. On its own, it cannot identify debris.</p>
+  <div class="notes-content" hidden>
+    <p>Drone images of a canal bank, drawn as simple pixel grids, show the same bright edge in two places, four pixels apart. One 3 × 3 detector outlines both.</p>
+    <p>All images, filters and scores this week are synthetic teaching examples.</p>
+    <h3>Text version</h3>
+    <p>A strip of canal-bank pixels: dark water (0) and bright bank (1). The pattern 0, 1, 1 appears at columns 2–4 and again at columns 6–8. The same 3 × 3 outline sits on both patches.</p>
+  </div>
+  <aside class="sources" hidden>
+    <ul>
+      <li>Lecture transcript, lines 28–46: why convolution layers are used for images.</li>
+      <li>Lecture slides, pages 3–5.</li>
+      <li>Friend’s recap §7.1, used as a cross-check.</li>
+      <li>Illustrative example: the canal images are synthetic.</li>
+    </ul>
+    <p class="cite-codes">T 28–46 · P 3–5 · K §7.1 · S</p>
+  </aside>
+</section>
+
+<section class="slide" id="w12-c01" data-kind="content" data-week="12" aria-labelledby="w12-c01-h">
+  <h2 class="headline" id="w12-c01-h" tabindex="-1">Slide the same detector along the bank</h2>
+  <p class="premise">A canal-bank strip, 3 rows × 10 columns: water 0, bank 1. One 3 × 3 filter, bias 0.</p>
+  <div class="working-area" style="--split: 30%">
+    <div class="working-input"></div>
+    <div class="fig-body" data-widget="w12-slide"></div>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <p>The filter’s rows are −1, 1, 0: it responds where water (0) meets bank (1) from left to right. It starts over the first edge; moving it four columns lands the same nine weights on an identical patch.</p>
+    <h3>Why this works</h3>
+    <p>A convolution layer reuses one filter at every position. Identical patches therefore give identical scores, and each score is written at its own position in the feature map. This weight sharing is why a CNN needs far fewer weights than a dense layer on the same image, and why the map still records where each edge is.</p>
+    <h3>Text version</h3>
+    <p>Every row of the strip reads 0, 0, 0, 1, 1, 0, 0, 1, 1, 0 (columns 0–9). Filter rows: −1, 1, 0; bias 0. The window at start 2 covers 0, 1, 1 in each row, so each row gives −1 × 0 + 1 × 1 + 0 × 1 = 1 and the score is 3. The window at start 6 covers the same values and also scores 3. All eight starts give the feature map 0, 0, 3, 0, −3, 0, 3, 0; the −3 marks where bank meets water again.</p>
+  </div>
+  <aside class="sources" hidden>
+    <ul>
+      <li>Lecture transcript, lines 28–57: a filter is placed on the input, multiplied and summed, then moved.</li>
+      <li>Lecture slides, pages 3–9.</li>
+      <li>Friend’s recap §7.1, used as a cross-check.</li>
+      <li>Illustrative example: the strip and filter are synthetic.</li>
+    </ul>
+    <p class="cite-codes">T 28–57 · P 3–9 · K §7.1 · S</p>
+  </aside>
+</section>
+
+<section class="slide" id="w12-c02" data-kind="content" data-week="12" aria-labelledby="w12-c02-h">
+  <h2 class="headline" id="w12-c02-h" tabindex="-1">One patch produces one score</h2>
+  <p class="premise">A 3 × 3 input patch and a left-to-right contrast filter, bias 0.</p>
+  <div class="working-area" style="--split: 28%">
+    <div class="working-input"></div>
+    <div class="fig-body" data-widget="w12-score"></div>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <p>Input rows [1, 2, 0], [0, 3, 1], [2, 1, 0]. Filter rows [0, 0, 0], [−1, 0, 1], [0, 0, 0]. Multiply matching cells, add the products, then add the bias.</p>
+    <h3>Why this works</h3>
+    <p>A filter score is a weighted sum, like one neuron: multiply each input by its weight, add the products, then add the bias. Zero weights ignore their inputs, so only the middle-left and middle-right pixels count here. The score is positive when the right side is brighter than the left.</p>
+    <h3>Text version</h3>
+    <p>Products: middle-left −1 × 0 = 0, middle-right 1 × 1 = 1; the other seven weights are 0. Sum 0 + 1 plus bias 0 = 1.</p>
+  </div>
+  <aside class="sources" hidden>
+    <ul>
+      <li>Lecture transcript, lines 40–57: multiply, add, then add the bias, like a neuron.</li>
+      <li>Lecture slides, pages 4–8.</li>
+      <li>Friend’s recap §7.1, used as a cross-check.</li>
+      <li>Illustrative example: the patch and filter are from the Week 12 knowledge pool.</li>
+    </ul>
+    <p class="cite-codes">T 40–57 · P 4–8 · K §7.1 · S</p>
+  </aside>
+</section>
+
+<section class="slide" id="w12-c03" data-kind="content" data-week="12" aria-labelledby="w12-c03-h">
+  <h2 class="headline" id="w12-c03-h" tabindex="-1">Count the places a window fits</h2>
+  <p class="premise">A 5 × 5 single-channel grid, zero padding P = 1 on each side, a 3 × 3 window and stride 2.</p>
+  <div class="working-area" style="--split: 32%">
+    <div class="working-input"></div>
+    <div class="fig-body" data-widget="w12-stride"></div>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <p>Padded column indices run 0–6. The window starts at 0, 2 and 4 along each row; a start at 6 would run past the edge.</p>
+    <h3>Why this works</h3>
+    <p>Each output value is one window position, so count the starts that fit. Along one axis that is floor((D + 2P − K)/s) + 1, where D is the input length, P the padding per side, K the window length and s the stride. Apply it to height and width separately.</p>
+    <h3>Text version</h3>
+    <p>With P = 1: floor((5 + 2 − 3)/2) + 1 = 3 starts per axis (0, 2 and 4), so the output is 3 × 3. With P = 0: floor((5 − 3)/2) + 1 = 2 starts (0 and 2), so the output is 2 × 2.</p>
+    <p>The lecture’s worked examples use a 4 × 4 input, and the captions garble some sizes; the slide pages confirm the geometry.</p>
+  </div>
+  <aside class="sources" hidden>
+    <ul>
+      <li>Lecture transcript, lines 75–110: stride, padding and the output size.</li>
+      <li>Lecture slides, pages 14–20.</li>
+      <li>Friend’s recap §7.2, used as a cross-check.</li>
+      <li>Illustrative example: the 5 × 5 grid is from the Week 12 knowledge pool.</li>
+    </ul>
+    <p class="cite-codes">T 75–110 · P 14–20 · K §7.2 · S</p>
+  </aside>
+</section>
+
+<section class="slide" id="w12-c04" data-kind="content" data-week="12" aria-labelledby="w12-c04-h">
+  <h2 class="headline" id="w12-c04-h" tabindex="-1">Each filter writes a whole map</h2>
+  <p class="premise">The same padded 5 × 5 × 1 input, 3 × 3 filters with stride 2, one bias per filter.</p>
+  <div class="working-area" style="--split: 34%">
+    <div class="working-input"></div>
+    <div class="fig-body" data-widget="w12-filters"></div>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <p>Filter A writes one 3 × 3 map. Adding filter B writes a second map, so the output has two channels. Output shapes are written height × width × channels.</p>
+    <h3>Why this works</h3>
+    <p>Each filter spans every input channel and writes exactly one output map, so the number of filters sets the output depth. Learned values are counted once per filter: K × K × C<sub>in</sub> weights plus one bias. The output size and the batch size do not change the count.</p>
+    <h3>Text version</h3>
+    <p>Two filters on 5 × 5 × 1: output 3 × 3 × 2; parameters 2 × (3 × 3 × 1 + 1) = 20. With a three-channel input (5 × 5 × 3) the output is still 3 × 3 × 2, but each filter is 3 × 3 × 3, so 2 × (27 + 1) = 56.</p>
+  </div>
+  <aside class="sources" hidden>
+    <ul>
+      <li>Lecture transcript, lines 75–129: filters span every input channel, with one bias each.</li>
+      <li>Lecture transcript, lines 624–630, and slide page 75: the exam covers shapes and parameter counts.</li>
+      <li>Lecture slides, pages 14–23.</li>
+      <li>Friend’s recap §§7.2–7.3, used as a cross-check.</li>
+      <li>Illustrative example: the layer is from the Week 12 knowledge pool.</li>
+    </ul>
+    <p class="cite-codes">T 75–129, 624–630 · P 14–23, 75 · K §§7.2–7.3 · S</p>
+  </aside>
+</section>
+
+<section class="slide" id="w12-c05" data-kind="content" data-week="12" aria-labelledby="w12-c05-h">
+  <h2 class="headline" id="w12-c05-h" tabindex="-1">Pool each channel separately</h2>
+  <p class="premise">Two 3 × 3 feature maps, a 2 × 2 window, stride 1, no padding.</p>
+  <div class="working-area" style="--split: 30%">
+    <div class="working-input"></div>
+    <div class="fig-body" data-widget="w12-pool"></div>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <p>The highlighted window, at the bottom right of map 1, holds 0, 0, 0 and 8.</p>
+    <h3>Why this works</h3>
+    <p>Pooling summarizes each window with a fixed rule: its maximum or its mean. It works on each channel separately, so the number of channels stays the same, and it learns no weights. Max keeps the strongest response; the mean spreads it over the window.</p>
+    <h3>Text version</h3>
+    <p>Map 1 rows: 2, 6, 2 / 4, 0, 0 / 4, 0, 8. Map 2 rows: 1, 3, 5 / 3, 1, 3 / 5, 3, 1. Highlighted window: max 8, mean 2. Max pooling of every window: map 1 gives 6, 6 / 4, 8 and map 2 gives 3, 5 / 5, 3. Mean pooling: map 1 gives 3, 2 / 2, 2 and map 2 gives 2, 3 / 3, 2. Output 2 × 2 × 2, with 0 parameters.</p>
+  </div>
+  <aside class="sources" hidden>
+    <ul>
+      <li>Lecture transcript, lines 57–74: max pooling and average pooling.</li>
+      <li>Lecture slides, pages 10–13.</li>
+      <li>Friend’s recap §7.2, used as a cross-check.</li>
+      <li>Illustrative example: the maps are synthetic.</li>
+    </ul>
+    <p class="cite-codes">T 57–74 · P 10–13 · K §7.2 · S</p>
+  </aside>
+</section>
+
+<section class="slide" id="w12-c06" data-kind="content" data-week="12" aria-labelledby="w12-c06-h">
+  <h2 class="headline" id="w12-c06-h" tabindex="-1">Trace one output back to the original image</h2>
+  <p class="premise">Two stacked 3 × 3 convolutions on an 11 × 11 input, no padding or dilation. One output in the middle of map 2.</p>
+  <div class="working-area" style="--split: 28%">
+    <div class="working-input"></div>
+    <div class="fig-body" data-widget="w12-field"></div>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <p>The map 2 output reads a 3 × 3 block of map 1, and each of those cells reads its own 3 × 3 window of the input.</p>
+    <h3>Why this works</h3>
+    <p>The receptive field is the input region that can affect one output. Each extra 3 × 3 layer adds K − 1 = 2 steps of the previous layer’s spacing on the input. A stride in an earlier layer spreads its outputs farther apart on the input, so every later layer sees a wider area. Per axis: start with r = 1 and j = 1; for each layer, r ← r + (K − 1) × j, then j ← j × s.</p>
+    <h3>Text version</h3>
+    <p>Both strides 1: map 1 is 9 × 9 and map 2 is 7 × 7. The middle output of map 2 reads map 1 cells 3–5, which cover input pixels 3–7: 5 × 5. First stride 2: map 1 is 5 × 5 and map 2 is 3 × 3. The middle output reads map 1 cells 1–3, whose windows start at input pixels 2, 4 and 6 and cover pixels 2–8: 7 × 7.</p>
+    <p>The recurrence is a supplemental calculation aid for the page 24 diagram.</p>
+  </div>
+  <aside class="sources" hidden>
+    <ul>
+      <li>Lecture transcript, lines 130–154: the receptive field of stacked layers.</li>
+      <li>Lecture slides, page 24.</li>
+      <li>Friend’s recap §7.4, used as a cross-check.</li>
+      <li>Supplemental: the r and j recurrence and the 11 × 11 grid.</li>
+    </ul>
+    <p class="cite-codes">T 130–154 · P 24 · K §7.4 · S</p>
+  </aside>
+</section>
+
+<section class="slide" id="w12-c07" data-kind="content" data-week="12" aria-labelledby="w12-c07-h">
+  <h2 class="headline" id="w12-c07-h" tabindex="-1">Turn a stack of maps into a decision</h2>
+  <p class="premise">A 3 × 3 × 2 convolution output on its way to two class scores: inspect and clear.</p>
+  <div class="working-area" style="--split: 28%">
+    <div class="working-input"></div>
+    <div class="fig-body" data-widget="w12-head"></div>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <p>Follow the value −2 through ReLU, then max-pool both maps and flatten them for a dense head.</p>
+    <h3>Why this works</h3>
+    <p>ReLU sets negative responses to 0 and keeps positive ones. Max pooling shrinks each map. Flatten only rearranges the pooled values into one vector and adds no weights; the dense head then learns one weight per feature for each class, plus a bias per class.</p>
+    <h3>Text version</h3>
+    <p>Map A rows 1, −2, 0 / 3, 2, −1 / 0, 1, 4; map B rows −1, 0, 2 / 1, −3, 1 / 2, 0, −2. After ReLU and 2 × 2 max pooling with stride 1: A gives 3, 2 / 3, 4 and B gives 1, 2 / 2, 1. Flattened: [3, 2, 3, 4, 1, 2, 2, 1]. A dense head from 8 features to 2 scores has 8 × 2 + 2 = 18 parameters.</p>
+  </div>
+  <aside class="sources" hidden>
+    <ul>
+      <li>Lecture transcript, lines 160–161, 212–221 and 254–281: the usual layer order and flattening for the classifier.</li>
+      <li>Lecture slides, pages 27 and 29.</li>
+      <li>Friend’s recap §§7.2 and 7.6, used as a cross-check.</li>
+      <li>Illustrative example: the maps are synthetic.</li>
+    </ul>
+    <p class="cite-codes">T 160–161, 212–221, 254–281 · P 27, 29 · K §§7.2, 7.6 · S</p>
+  </aside>
+</section>
+
+<section class="slide" id="w12-c08" data-kind="content" data-week="12" aria-labelledby="w12-c08-h">
+  <h2 class="headline" id="w12-c08-h" tabindex="-1">Batch normalization changes the scale of activations</h2>
+  <p class="premise">One channel’s values across a batch: [2, 2, 6, 6]. Unit scale, zero shift, tiny stability term ignored.</p>
+  <div class="working-area" style="--split: 32%">
+    <div class="working-input"></div>
+    <div class="fig-body" data-widget="w12-bn"></div>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <p>Standardize the batch with its mean and standard deviation, then apply a learned scale and shift.</p>
+    <h3>Why this works</h3>
+    <p>BatchNorm subtracts the batch mean and divides by the batch standard deviation, then applies a learned scale γ and shift β. That fixes the mean and the spread, not the shape: two peaks stay two peaks. Training uses each batch’s statistics; ordinary evaluation uses running estimates collected during training.</p>
+    <h3>Text version</h3>
+    <p>Mean 4, standard deviation 2. (x − 4) ÷ 2 gives [−1, −1, 1, 1]. With scale 2 and shift 1: 2 × [−1, −1, 1, 1] + 1 = [−1, −1, 3, 3].</p>
+    <p>Source correction: page 25 says normalization makes activations Gaussian. That overstates it; centering and scaling keep the shape of the distribution.</p>
+  </div>
+  <aside class="sources" hidden>
+    <ul>
+      <li>Lecture transcript, lines 162–203: BatchNorm standardizes, then learns a scale and shift.</li>
+      <li>Lecture slides, pages 25–26 (page 25’s “Gaussian” wording is corrected here).</li>
+      <li>Friend’s recap §7.6, used as a cross-check.</li>
+      <li>Illustrative example: the batch values are synthetic.</li>
+    </ul>
+    <p class="cite-codes">T 162–203 · P 25–26 · K §7.6 · S</p>
+  </aside>
+</section>
+
+<section class="slide" id="w12-c09" data-kind="content" data-week="12" aria-labelledby="w12-c09-h">
+  <h2 class="headline" id="w12-c09-h" tabindex="-1">A 1 × 1 filter reads all channels at one pixel</h2>
+  <p class="premise">Three feature maps hold [2, 1, 4] at one pixel. A 1 × 1 × 3 filter, bias 0, stride 1, no padding.</p>
+  <div class="working-area" style="--split: 28%">
+    <div class="working-input"></div>
+    <div class="fig-body" data-widget="w12-mix"></div>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <p>The 1 × 1 filter mixes the three channel values at one location and ignores the neighboring pixels.</p>
+    <h3>Why this works</h3>
+    <p>A 1 × 1 convolution acts like a small dense layer applied at every pixel: it mixes channels without looking at neighboring pixels. Height and width stay the same; the number of filters sets the number of output channels. The lecture uses one to cut 512 channels of a 7 × 7 map to 64 before costlier layers.</p>
+    <h3>Text version</h3>
+    <p>Filter 1 [1, 0, −1]: 2 × 1 + 1 × 0 + 4 × (−1) = −2. Filter 2 [0, 1, 0]: 2 × 0 + 1 × 1 + 4 × 0 = 1. Two filters give two output maps of the same height and width, 4 × 4 × 2.</p>
+  </div>
+  <aside class="sources" hidden>
+    <ul>
+      <li>Lecture transcript, lines 303–314: 1 × 1 convolution reduces 512 channels to 64.</li>
+      <li>Lecture slides, page 30.</li>
+      <li>Friend’s recap §7.3, used as a cross-check.</li>
+      <li>Illustrative example: the channel values and filters are synthetic.</li>
+    </ul>
+    <p class="cite-codes">T 303–314 · P 30 · K §7.3 · S</p>
+  </aside>
+</section>
+
+<section class="slide" id="w12-c10" data-kind="content" data-week="12" aria-labelledby="w12-c10-h">
+  <h2 class="headline" id="w12-c10-h" tabindex="-1">Recognize the architecture from its paths</h2>
+  <p class="premise">Three block diagrams: a stack, parallel branches, and a shortcut.</p>
+  <div class="working-area" style="--split: 26%">
+    <div class="working-input"></div>
+    <div class="fig-body" data-widget="w12-arch"></div>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <p>Select VGG, Inception or ResNet to highlight its path and what each junction passes on.</p>
+    <h3>Why this works</h3>
+    <p>VGG stacks 3 × 3 convolutions, so depth builds a large receptive field from small filters. Inception runs filters of several widths in parallel and joins their maps along the channel axis, capturing patterns at several scales. ResNet adds a block’s input to its output, giving information and gradients a direct route through very deep networks. Use the names to recognize these ideas; the benchmark history stays in the sources.</p>
+    <h3>Text version</h3>
+    <p>VGG: 3 × 3 conv, 3 × 3 conv, 3 × 3 conv, then pooling, repeated. Inception: 1 × 1, 3 × 3 and 5 × 5 convolutions and a pooling branch side by side, concatenated along the channels. ResNet: the input x skips the learned block F and is added to F(x).</p>
+  </div>
+  <aside class="sources" hidden>
+    <ul>
+      <li>Lecture transcript, lines 353–388: VGG, Inception and ResNet.</li>
+      <li>Lecture slides, pages 35–37.</li>
+      <li>Friend’s recap §7.7, used as a cross-check.</li>
+    </ul>
+    <p class="cite-codes">T 353–388 · P 35–37 · K §7.7</p>
+  </aside>
+</section>
+
+<section class="slide" id="w12-c11" data-kind="content" data-week="12" aria-labelledby="w12-c11-h">
+  <h2 class="headline" id="w12-c11-h" tabindex="-1">A residual block adds its shortcut</h2>
+  <p class="premise">Input x = [2, 1]. The learned block gives F(x) = [−1, 3]. A shortcut carries x around the block.</p>
+  <div class="working-area" style="--split: 30%">
+    <div class="working-input"></div>
+    <div class="fig-body" data-widget="w12-residual"></div>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <p>Join the paths: the block’s output and the shortcut add coordinate by coordinate.</p>
+    <h3>Why this works</h3>
+    <p>Addition needs matching shapes. When the block changes the number of channels, a learned projection (a 1 × 1 convolution) reshapes the shortcut first. Because the shortcut passes x on unchanged, gradients also have a direct route back through the addition, which helps very deep networks train.</p>
+    <h3>Text version</h3>
+    <p>Two channels: [−1, 3] + [2, 1] = [1, 4]. If F gives three channels, [−1, 3, 0], the two-channel shortcut no longer matches. A projection Wₛ with rows [1, 0], [0, 1] and [1, 1] maps x to [2, 1, 3]; then [−1, 3, 0] + [2, 1, 3] = [1, 4, 3].</p>
+  </div>
+  <aside class="sources" hidden>
+    <ul>
+      <li>Lecture transcript, lines 379–388 and 419–425: residual connections as a shortcut.</li>
+      <li>Lecture slides, pages 37 and 46.</li>
+      <li>Friend’s recap §7.7, used as a cross-check.</li>
+      <li>Illustrative example: the vectors and projection are synthetic.</li>
+    </ul>
+    <p class="cite-codes">T 379–388, 419–425 · P 37, 46 · K §7.7 · S</p>
+  </aside>
+</section>
+
+<section class="slide" id="w12-c12" data-kind="content" data-week="12" aria-labelledby="w12-c12-h">
+  <h2 class="headline" id="w12-c12-h" tabindex="-1">Reuse an image model for canal inspection</h2>
+  <p class="premise">A pretrained image model ends in a 1,000-class head. The canal task has two labels: inspect and clear.</p>
+  <div class="working-area" style="--split: 28%">
+    <div class="working-input"></div>
+    <div class="fig-body" data-widget="w12-transfer"></div>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <p>Replace the head, then compare training choices on the same 20 held-out images from another canal.</p>
+    <h3>Why this works</h3>
+    <p>A pretrained backbone already detects general features such as edges and textures. Replacing the head fits the output to the new labels; the backbone can then be frozen or fine-tuned. Only held-out canal images, scored the same way for every option, show whether the transfer helps.</p>
+    <h3>Text version</h3>
+    <p>Correct predictions on the same 20 held-out images (toy validation): from scratch 13, frozen backbone 15, fine-tuned backbone 17. For this split, choose the fine-tuned model; another canal or season would need its own check.</p>
+    <p>The lecture adapts a pretrained model to a new image task by replacing its output layer. Canal inspection is this deck’s teaching analogue, and the scores are invented.</p>
+  </div>
+  <aside class="sources" hidden>
+    <ul>
+      <li>Lecture transcript, lines 508–551: transfer learning by replacing the 1,000-class layer and training on the new data.</li>
+      <li>Lecture slides, pages 59–65.</li>
+      <li>Friend’s recap §7.8, used as a cross-check.</li>
+      <li>Illustrative example: the canal task and scores are synthetic.</li>
+    </ul>
+    <p class="cite-codes">T 508–551 · P 59–65 · K §7.8 · S</p>
+  </aside>
+</section>
+
+<section class="slide slide-summary" id="w12-summary" data-kind="summary" data-week="12" aria-labelledby="w12-summary-h">
+  <h2 class="headline" id="w12-summary-h" tabindex="-1">Read a CNN from window to decision</h2>
+  <p class="premise">5 × 5 × 1 input, two 3 × 3 filters with s = 2 and P = 1, 2 × 2 max pool with s = 1, then two class scores.</p>
+  <div class="working-area single">
+    <div class="fig-body">
+      <table class="recap">
+        <thead><tr><th scope="col"><span class="sr-only">Count</span></th><th scope="col">Rule</th><th scope="col">Example</th><th scope="col">Result</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Map size</th><td>floor((D + 2P − K)/s) + 1 per axis</td><td>floor((5 + 2 − 3)/2) + 1 = 3, two filters</td><td class="concl">3 × 3 × 2</td></tr>
+          <tr><th scope="row">Parameters</th><td>filters × (K × K × C<sub>in</sub> + 1)</td><td>2 × (3 × 3 × 1 + 1); pooling and flatten add 0</td><td class="concl">20</td></tr>
+          <tr><th scope="row">Pool, flatten</th><td>max of each window, per channel</td><td>3 × 3 × 2 → 2 × 2 × 2 → 8 features</td><td class="concl">2 scores</td></tr>
+          <tr><th scope="row">Receptive field</th><td>r ← r + (K − 1) × j, then j ← j × s</td><td>two 3 × 3 layers, stride 1 (first stride 2: 7 × 7)</td><td class="concl">5 × 5</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="controls">
+    <a class="btn primary" href="#w12-q01">Start check</a>
+    <button type="button" class="btn" data-action="outline">Review slides</button>
+    <button type="button" class="btn" data-action="terms">Terms · คำศัพท์</button>
+  </div>
+  <p class="caption">Count valid window positions for map size, unique weights for parameters, and covered input pixels for receptive field.</p>
+  <div class="notes-content" hidden>
+    <p>One flow from input to decision: 5 × 5 × 1 → two 3 × 3 filters with stride 2 and padding 1 → 3 × 3 × 2 with 20 learned parameters → 2 × 2 max pool with stride 1 → 2 × 2 × 2 with 0 added parameters → eight features → two class scores. A separate pair of stride-1 convolutions shows the 3 × 3 and then 5 × 5 input footprints.</p>
+    <h3>Text version</h3>
+    <p>Map size: floor((5 + 2 − 3)/2) + 1 = 3 per axis, so 3 × 3 × 2. Parameters: 2 × (3 × 3 × 1 + 1) = 20; pooling and flattening add none. Pool and flatten: 3 × 3 × 2 becomes 2 × 2 × 2, then 8 features for two class scores. Receptive field: two stacked 3 × 3 layers with stride 1 see 5 × 5 input pixels, or 7 × 7 when the first stride is 2.</p>
+  </div>
+  <aside class="sources" hidden>
+    <ul>
+      <li>Lecture transcript, lines 57–154 and 624–630.</li>
+      <li>Lecture slides, pages 10–24 and 75.</li>
+      <li>Friend’s recap §§7.2–7.4, used as a cross-check.</li>
+    </ul>
+    <p class="cite-codes">T 57–154, 624–630 · P 10–24, 75 · K §§7.2–7.4 · S</p>
+  </aside>
+</section>
