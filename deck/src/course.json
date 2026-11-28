@@ -1,0 +1,8 @@
+[
+  {"week": 8, "slug": "week-08-naive-bayes", "title": "Naive Bayes"},
+  {"week": 9, "slug": "week-09-decision-tree", "title": "Decision trees"},
+  {"week": 10, "slug": "week-10-unsupervised-learning-and-clustering", "title": "Clustering and dimensionality reduction"},
+  {"week": 11, "slug": "week-11-neural-networks", "title": "Dense neural networks"},
+  {"week": 12, "slug": "week-12-cnn", "title": "Convolutional neural networks"},
+  {"week": 13, "slug": "week-13-sequence-model", "title": "Sequence models"}
+]
