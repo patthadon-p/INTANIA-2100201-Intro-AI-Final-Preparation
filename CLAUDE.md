@@ -99,7 +99,7 @@ Checks are **four-choice questions that open in Thai**, matching the exam, with 
 
 Any new or edited check needs both languages, with the same data, notation, choice order, and answer in each. Thai copy keeps the English technical terms the lecture uses. The deck chrome and the teaching slides are in English.
 
-The visual system is in `docs/html-slide-spec/README.md`: the TH SarabunPSK typeface, a fixed color palette, a 1600×900 reference stage, and text budgets. Follow it rather than inventing new styles.
+The visual system is in `docs/html-slide-spec/README.md`: the TH SarabunPSK typeface, a fixed color palette, a 1600×900 reference stage, and text budgets. Follow it rather than inventing new styles. TH SarabunPSK is assumed to be installed on every learner's device. Reference it by name and never embed, subset, or commit the font files.
 
 ## Working with the files
 
