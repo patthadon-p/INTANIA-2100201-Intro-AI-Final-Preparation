@@ -2,13 +2,13 @@
 
 **Course:** 2100201 Introduction to Artificial Intelligence, teaching Weeks 8–13  
 **Audience:** Engineering students, especially peers in Environmental and Sustainability Engineering. Assume basic algebra and no machine-learning background.  
-**Status:** Storyboard and source review for approval. The deliverables in this folder are Markdown specifications.
+**Status:** The deliverables in this folder are Markdown specifications. Week 9 is approved for the first HTML build. The other weeks' checks get answer choices when each week is built.
 
 The deck should feel like an illustrated engineering field notebook. Use the same visual vocabulary throughout: labelled measurements, small datasets, annotated figures, and a result learners can check. Give the meaning of each technical term at first use. Make each screen useful when opened directly, without an instructor explaining the preceding slide. Design for a static HTML deck with project-local assets and browser-local progress, so learners can use a shared copy independently of the presenter.
 
 ## Deck map
 
-Each week contains **12 content slides**, one title, one conclusion, and **seven separate conceptual check cards**. The deck has **72 content slides and 42 bilingual questions**. Title, conclusion, and checks sit outside the content count.
+Each week contains **12 content slides**, one title, one conclusion, and **seven separate conceptual check cards**. The deck has **72 content slides and 42 bilingual four-choice questions**. Title, conclusion, and checks sit outside the content count.
 
 | Week | Storyboard | Setting | Signature interaction |
 | --- | --- | --- | --- |
@@ -55,8 +55,9 @@ Portrait order: headline, figure, action and result, then navigation. Figures ca
 | Week title | Name the topic, show one labelled engineering scene, and tell the learner what they will be able to do. Include **Start week** and access to the outline. |
 | Content | Use the weekly storyboard’s initial figure and headline. Put one action or one reading task beside it. In an interactive example, keep the intermediate steps available after the reveal. A static labelled view and a text equivalent must communicate the same result. |
 | Week conclusion | Show a three- or four-part recap graphic and one sentence that connects the ideas. Include **Start check** and **Review slides**. The review button opens this week’s outline, with links labelled by topic. |
-| Concept check | Show one prompt per card, default English, with **Show answer**, then a short explanation and **Got it / Review again**. Use self-assessment and a revisit link to the relevant content slide. Permit a reveal without typing. The explanation must make sense without a live lecturer. |
-| End of check | **Next** from the seventh card opens the week’s end panel, even if some cards were skipped. Show reviewed, unanswered, and marked-for-review counts. Offer **Review marked** and **Next week** (Weeks 8–12) or **Course outline** (Week 13). No score or correctness estimate is inferred from self-assessment. |
+| Concept check | Show one four-choice question per card, opening in Thai. The learner selects a choice and presses **Check answer**. The card then marks the choice correct or incorrect, shows the feedback written for that choice, and reveals the correct answer with a short explanation. The first checked answer is the one that counts. Afterwards the learner can select other choices to read their feedback. **Mark for review** and **Review this idea** stay available. The explanation must make sense without a live lecturer. |
+| End of check | **Next** from the seventh card opens the week’s end panel, even if some cards were skipped. Show correct-on-first-try, answered, unanswered, and marked-for-review counts. Offer **Review incorrect**, **Review marked**, and **Next week** (Weeks 8–12) or **Course outline** (Week 13). |
+| Week terms | Each week has an English–Thai term list. Open it from a **Terms · คำศัพท์** control on any slide in that week, and link to it from the conclusion. Each row gives the English term, the Thai form used in the lecture or in Thai exam wording, and a one-line Thai explanation. |
 
 Follow **predict or inspect → act → reveal → explain** for the hands-on slides. A learner may step through or reveal the next state immediately. Each state has a short caption, such as “New centers: 1 and 9.” Use click/keyboard controls for all examples, with drag or hover as optional shortcuts. **Reset** in the example restores its starting data, labels, and prompt while preserving general slide progress. For precomputed views, make the dataset, parameters, and seed fixed and disclose which controls switch snapshots. All teaching content is readable without autoplay, a device sensor, or a live model.
 
@@ -65,22 +66,44 @@ Follow **predict or inspect → act → reveal → explain** for the hands-on sl
 - **Course outline:** Open from any slide. Show all six weeks and the title, content, conclusion, and check list for the active week. Each row exposes an ordinary link with a readable label.
 - **Sequential:** Persistent **Previous** and **Next** follow title → content 01–12 → conclusion → checks 01–07 → end panel. The end panel is a state of the last check, so it adds no slide. On the first and last page of the whole deck, provide a clear return to the outline. Show the current location, such as “Week 10 · Content 4 of 12” or “Week 10 · Check 2 of 7.”
 - **Direct links:** Use the precise storyboard IDs, such as `#w10-title`, `#w10-c04`, `#w10-summary`, and `#w10-q02`. The deck landing route is `#outline`. Browser Back and Forward restore the route. An unknown fragment returns to the outline with a short message.
-- **Revisit:** A question’s **Review this idea** opens its first mapped teaching slide with **Back to check** visible. If another target is listed, put a second topic link by the explanation. Returning restores that exact question’s reveal and self-assessment state. A direct content link normally opens with its original visual starting state.
+- **Revisit:** A question’s **Review this idea** opens its first mapped teaching slide with **Back to check** visible. If another target is listed, put a second topic link by the explanation. Returning restores that exact question’s selected choice, result, and review mark. A direct content link normally opens with its original visual starting state.
 - **Keyboard:** Tab reaches every control in reading order. Left/Right arrows navigate slides only when focus is on the slide shell or another non-editable area and a widget is not handling those keys. Escape closes the open drawer or dialog and returns focus to its trigger. On slide navigation move focus to the destination heading or prompt. No shortcut is required for completion.
-- **Resume:** The outline offers **Resume last slide** when a previous position exists. Save progress locally in the browser when available. If storage is blocked, the deck still works for the active session. A shared deep link opens its own target before any resume action. A separate **Reset progress** asks once before clearing assessment marks and last position.
+- **Resume:** The outline offers **Resume last slide** when a previous position exists. Save progress locally in the browser when available. If storage is blocked, the deck still works for the active session. A shared deep link opens its own target before any resume action. A separate **Reset progress** asks once before clearing answers, review marks, and the last position.
 
 ## Thai and English question behavior
 
-Every conceptual check card carries a visible language button reading **ภาษาไทย** while the English prompt is active and **English** while the Thai prompt is active. The button is adjacent to the prompt and shows which version it will switch to. Each question opens in English on first view. Toggling applies to the current card and preserves selection, reveal, and self-assessment state. On revisiting that card in the same session, retain its chosen language. The deck chrome and teaching slides are primarily English.
+The final exam is written primarily in Thai, with four choices per question, so every check card opens in **Thai**. A visible language button beside the prompt reads **English** while the Thai version is active and **ภาษาไทย** while the English version is active, so it names the version it will switch to. Toggling applies to the current card. It switches the prompt, the four choices, the feedback for each choice, and the explanation together, and it preserves the selected choice, the result, and the review mark. On revisiting that card in the same session, retain its chosen language. The deck chrome and teaching slides are primarily English.
 
-Switch the prompt, the answer and rationale together. If a later revision introduces answer choices or hint text, translate those with the same toggle. Keep the same question ID, data, notation, and intended answer in both languages. Set the correct language on the question region, give the switch an accessible name, and keep focus on it after a switch. Use live text so Thai wraps and scales. The weekly tables contain the exact question and answer copy. Content controls expose steps, alternate settings, or explanations without judging a learner’s choice. Any newly introduced question or answer-check interaction must have both language versions and the same toggle.
+Write the Thai the way a Thai exam would: Thai sentences that keep standard English technical terms, such as entropy, information gain, or receptive field, where the lecture uses them. Keep the same question ID, data, notation, choice order, and correct answer in both languages. Set the correct `lang` on the question region, give the switch an accessible name, and keep focus on it after a switch. Use live text so Thai wraps and scales. The weekly storyboards contain the exact question copy. Content controls expose steps, alternate settings, or explanations without judging a learner’s choice. Any newly introduced question must have both language versions and the same toggle.
+
+## Question format
+
+Each storyboard lists its seven checks as blocks headed `wNN-qNN · Answer X · Revisit wNN-cNN`. Each block is a table with Thai and English columns and these rows:
+
+- **Prompt**
+- **A** to **D**: the four choices
+- **Why X**: the explanation of the correct choice
+- **If Y**: one row for each wrong choice, with feedback that names the likely misconception
+
+Write the choices to these rules:
+
+- Give one clearly correct choice and three plausible wrong ones. Base each wrong choice on a real mistake, such as averaging children without weights, inverting a ratio, or swapping two definitions. Avoid "all of the above", "none of the above", and joke choices.
+- Keep the choices similar in length and grammar so the correct one does not stand out.
+- Spread the correct answers across A–D within each week. Keep the choice order fixed, so that IDs, saved state, and both languages stay aligned.
+- Use only numbers that the content slides or the [source audit](source-audit.md) verify.
+
+The [Week 9 storyboard](week-09.md) uses this format. Weeks 8 and 10–13 still list a prompt and a reveal for each check. Convert them to this format before building each of those weeks.
+
+## Later: mock exams
+
+Two or three mock exam sets will follow the six chapters. They will reuse the check card in an exam mode: Thai first, four choices, no feedback until submission, a score at the end, and a review that links each question to its teaching slide. Reserve routes in the pattern `#m1-q01` for them. Their content and timing will be specified in a later task.
 
 ## Build acceptance criteria
 
 These checks apply to a future implementation.
 
 - Every weekly route includes all 12 content IDs in order, one title, one conclusion, and seven check IDs. Review links land on content IDs and return to the originating check.
-- Each check opens in English in a new session. Switching before and after an answer reveal changes the visible language, keeps the question identity and state, and leaves other cards’ default intact.
+- Each check opens in Thai in a new session. Switching language before and after checking an answer changes the prompt, choices, feedback, and explanation together. It keeps the selected choice and result and leaves the other cards’ default intact. Selecting and checking a choice works with the keyboard alone, and the end panel’s counts match the cards’ states.
 - Keyboard-only use covers navigation, outline, source panel, all interaction states, and the full check flow. Source panels and dialogs announce focus changes and close with Escape.
 - At wide and narrow widths, the question, figure, controls, and Thai text are readable and not clipped. Verify regular and bold TH SarabunPSK, long Thai answers, keyboard focus, and high-contrast text. Respect reduced-motion settings, use shape/label in addition to color, and provide a text/data view for every visual result.
 - Each main visual and quiz revisit agrees with its storyboard. Verify arithmetic against the source audit and identify synthetic or supplemental examples in the source drawer. Weeks 8 and 9 show unavailable slides as such. The exam statement applies to the lecturer’s dense-network and CNN portion only.

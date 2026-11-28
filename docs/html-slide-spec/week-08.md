@@ -36,7 +36,7 @@ Use fixed cases in the order printed. Each interactive slide has **Reset** to it
 
 ## Conceptual exercises
 
-Show one card at a time in the selected language, default English. Think first, show the answer, then self-assess with **Got it** or **Review again**. The revisit link opens the named main slide and returns to the same card.
+**Draft format.** These checks were written before the switch to four-choice, Thai-first questions. Before building this week, convert each one to the [question format](README.md#question-format). Keep the IDs, the revisit targets, and the idea each question tests.
 
 | ID | EN prompt | TH prompt | EN reveal | TH reveal | Revisit |
 | --- | --- | --- | --- | --- | --- |

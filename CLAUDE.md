@@ -95,7 +95,9 @@ Each week has the following screens:
 
 Across the deck that makes 72 content slides and 42 checks. The deck landing route is `#outline`.
 
-Check rows give the EN prompt, TH prompt, EN reveal, TH reveal, and a revisit target that points to a content ID. Any new or edited check needs both languages, with the same data, notation, and answer in each. The deck chrome and the teaching slides are in English.
+Checks are **four-choice questions that open in Thai**, matching the exam, with an English toggle. Their storyboard format is defined in the "Question format" section of `docs/html-slide-spec/README.md`. Each check is a block headed `wNN-qNN · Answer X · Revisit wNN-cNN`, with Thai and English columns for the prompt, choices A–D, the explanation, and feedback for each wrong choice. Week 9 is converted. Weeks 8 and 10–13 still use the older prompt-and-reveal tables, which must be converted before each of those weeks is built. Each week also gets an English–Thai term list.
+
+Any new or edited check needs both languages, with the same data, notation, choice order, and answer in each. Thai copy keeps the English technical terms the lecture uses. The deck chrome and the teaching slides are in English.
 
 The visual system is in `docs/html-slide-spec/README.md`: the TH SarabunPSK typeface, a fixed color palette, a 1600×900 reference stage, and text budgets. Follow it rather than inventing new styles.
 

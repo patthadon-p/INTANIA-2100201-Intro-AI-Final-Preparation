@@ -29,7 +29,7 @@ Evidence uses T for transcript lines, P for one-based physical PDF pages, K for 
 
 ## Seven exercise cards
 
-Think before revealing the explanation. Switch the prompt and explanation together using the card’s language button. Mark your result and revisit the linked slide with your place saved.
+**Draft format.** These checks were written before the switch to four-choice, Thai-first questions. Before building this week, convert each one to the [question format](README.md#question-format). Keep the IDs, the revisit targets, and the idea each question tests.
 
 | ID | EN prompt | TH prompt | EN reveal | TH reveal | Revisit |
 | --- | --- | --- | --- | --- | --- |

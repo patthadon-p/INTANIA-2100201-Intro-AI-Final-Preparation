@@ -35,7 +35,7 @@ One graphic splits the same monitoring timeline into two model routes. The recur
 
 ## Conceptual exercise cards
 
-One card per ID, initially in English. **ภาษาไทย / English** switches the prompt and explanation together. Think first, then **Show answer**. Use **Got it / Review again** for self-assessment. **Review this idea** opens the listed content slide and preserves a return to the card.
+**Draft format.** These checks were written before the switch to four-choice, Thai-first questions. Before building this week, convert each one to the [question format](README.md#question-format). Keep the IDs, the revisit targets, and the idea each question tests.
 
 | ID | EN prompt | TH prompt | EN reveal | TH reveal | Revisit |
 | --- | --- | --- | --- | --- | --- |
