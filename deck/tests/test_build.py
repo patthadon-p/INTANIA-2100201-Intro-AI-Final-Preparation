@@ -65,6 +65,21 @@ class WeekPayloadTest(unittest.TestCase):
         self.assertEqual(checks[5]["related"], "w10-c10")
         self.assertEqual(checks[6]["related"], "w10-c12")
 
+    def test_week13_checks_and_terms(self):
+        md = (REPO / "docs" / "html-slide-spec" / "week-13.md").read_text(encoding="utf-8")
+        chapter = build.week_payload(13, "Sequence models", md)
+        self.assertEqual([q["id"] for q in chapter["checks"]], [f"w13-q{i:02}" for i in range(1, 8)])
+        self.assertEqual([q["revisit"] for q in chapter["checks"]],
+                         [f"w13-c{i:02}" for i in (2, 4, 6, 8, 9, 10, 11)])
+        for q in chapter["checks"]:
+            for lang in ("en", "th"):
+                self.assertEqual(set(q[lang]["choices"]), set("ABCD"))
+                self.assertEqual(set(q[lang]["feedback"]), set("ABCD") - {q["answer"]})
+        terms = {term["en"]: term["slide"] for term in chapter["terms"]}
+        self.assertEqual(terms["teacher forcing"], "w13-c08")
+        self.assertEqual(terms["cross-attention"], "w13-c09")
+        self.assertEqual(terms["causal mask"], "w13-c11")
+
     def test_secondary_revisit_outside_the_week_is_rejected(self):
         md = WEEK9_MD.replace("Revisit w09-c02", "Revisit w09-c02, w10-c02", 1)
         with self.assertRaisesRegex(ValueError, r"w09-q01: revisit w10-c02"):
