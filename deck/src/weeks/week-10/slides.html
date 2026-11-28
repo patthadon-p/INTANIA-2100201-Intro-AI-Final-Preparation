@@ -1,0 +1,419 @@
+<!-- Week 10 worked examples. Storyboard: docs/html-slide-spec/week-10.md. -->
+
+<section class="slide slide-title" id="w10-title" data-kind="title" data-week="10" aria-labelledby="w10-title-h">
+  <h2 class="headline" id="w10-title-h" tabindex="-1">Clustering and dimensionality reduction</h2>
+  <p class="premise">Four river sites. No labels. Two ways to compare them.</p>
+  <div class="working-area" style="--split: 38%">
+    <div class="working-input">
+      <h3>This week you will</h3>
+      <ul class="goal-list">
+        <li>assign and update centers,</li>
+        <li>cut a dendrogram,</li>
+        <li>interpret PCA and t-SNE.</li>
+      </ul>
+    </div>
+    <div class="fig-body" data-widget="w10-title"></div>
+  </div>
+  <div class="equation-band"><span class="t">One row per site</span> <span class="t op">→</span> <span class="t res">Group or represent</span></div>
+  <div class="controls">
+    <a class="btn primary" href="#w10-c01">Start week</a>
+    <button type="button" class="btn" data-action="outline">Outline</button>
+  </div>
+  <p class="caption">The monitoring sites and readings are synthetic.</p>
+  <div class="notes-content" hidden>
+    <h3>Text version</h3>
+    <p>Sites A, B, C, and D lie at 0, 2, 8, and 10 on a scaled conductivity strip. B is highlighted in its group and as an individual point in a two-dimensional representation.</p>
+  </div>
+  <aside class="sources" hidden>
+    <ul><li>Introduction to unlabelled data and two tasks. The river sites are synthetic.</li></ul>
+    <p class="cite-codes">T 1–115 · P 2–10 · K §5.1 · S</p>
+  </aside>
+</section>
+
+<section class="slide" id="w10-c01" data-kind="content" data-week="10" aria-labelledby="w10-c01-h">
+  <h2 class="headline" id="w10-c01-h" tabindex="-1">One site can have a group and a coordinate</h2>
+  <p class="premise">Four unlabelled samples from a synthetic monitoring network.</p>
+  <div class="working-area" style="--split: 38%">
+    <div class="working-input">
+      <h3>Two outputs</h3>
+      <p>Group: assign a cluster ID</p>
+      <p>Project: give each site coordinates</p>
+    </div>
+    <div class="fig-body" data-widget="w10-c01"></div>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <h3>Why this works</h3>
+    <p>Clustering returns membership. Projection returns coordinates for every original row. A cluster ID is a name. Swapping cluster labels preserves which sites are together.</p>
+    <h3>Text version</h3>
+    <p>The readings are conductivity and dissolved oxygen: A (410, 8.4), B (420, 8.3), C (450, 8.0) and D (460, 7.9). Group reveals A and B together, and C and D together. Project places one point for each site on two schematic axes.</p>
+  </div>
+  <aside class="sources" hidden>
+    <ul>
+      <li>Lecture transcript, lines 86–119, 1270–1295.</li>
+      <li>Supplied slides, physical pages 2–10, 78–80.</li>
+      <li>Friend’s recap §5.1, used as a cross-check.</li>
+    </ul>
+    <p class="cite-codes">T 86–119, 1270–1295 · P 2–10, 78–80 · K §5.1 · S</p>
+  </aside>
+</section>
+
+<section class="slide" id="w10-c02" data-kind="content" data-week="10" aria-labelledby="w10-c02-h">
+  <h2 class="headline" id="w10-c02-h" tabindex="-1">Assign each site to its nearest center</h2>
+  <p class="premise">Centers start at 0 and 8. Site B has a scaled reading of 2.</p>
+  <div class="working-area" style="--split: 38%">
+    <div class="working-input">
+      <h3>Scaled conductivity</h3>
+      <p>A = 0 · B = 2 · C = 8 · D = 10</p>
+      <p>Initial centers: 0 and 8</p>
+    </div>
+    <div class="fig-body" data-widget="w10-c02"></div>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <h3>Why this works</h3>
+    <p>Euclidean distance takes the square root of the sum of squared differences. Squaring a nonnegative distance preserves the nearest-center ordering. K-Means uses squared distances in its objective.</p>
+    <h3>Text version</h3>
+    <p>Site B is 2 units from center 0 and 6 units from center 8. The squared distances are 4 and 36. Nearest-center assignment puts A/B with center 0 and C/D with center 8.</p>
+  </div>
+  <aside class="sources" hidden>
+    <ul>
+      <li>Lecture transcript, lines 175–245.</li>
+      <li>Supplied slides, physical pages 12–15.</li>
+      <li>Friend’s recap §5.2, used as a cross-check.</li>
+    </ul>
+    <p class="cite-codes">T 175–245 · P 12–15 · K §5.2 · S</p>
+  </aside>
+</section>
+
+<section class="slide" id="w10-c03" data-kind="content" data-week="10" aria-labelledby="w10-c03-h">
+  <h2 class="headline" id="w10-c03-h" tabindex="-1">The mean moves between sites</h2>
+  <p class="premise">Start with A/B assigned to the left center and C/D to the right.</p>
+  <div class="working-area" style="--split: 38%">
+    <div class="working-input">
+      <h3>Keep assignments fixed</h3>
+      <p>A/B: mean (0 + 2) ÷ 2 = 1</p>
+      <p>C/D: mean (8 + 10) ÷ 2 = 9</p>
+    </div>
+    <div class="fig-body" data-widget="w10-c03"></div>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <h3>Why this works</h3>
+    <p>Moving a center to the mean minimizes squared distances to the sites assigned to it. After the update, assign sites to the nearest centers again. Other initializations can lead to other solutions.</p>
+    <h3>Text version</h3>
+    <p>At centers 0 and 8, inertia is 0² + 2² + 0² + 2² = 8. At centers 1 and 9, all four distances are 1 and inertia is 4. Reassigning at 1 and 9 keeps A/B and C/D together.</p>
+  </div>
+  <aside class="sources" hidden>
+    <ul>
+      <li>Lecture transcript, lines 175–193, 246–325.</li>
+      <li>Supplied slides, physical pages 13–19.</li>
+      <li>Friend’s recap §5.2, used as a cross-check.</li>
+    </ul>
+    <p class="cite-codes">T 175–193, 246–325 · P 13–19 · K §5.2 · S</p>
+  </aside>
+</section>
+
+<section class="slide" id="w10-c04" data-kind="content" data-week="10" aria-labelledby="w10-c04-h">
+  <h2 class="headline" id="w10-c04-h" tabindex="-1">Units can change the nearest neighbor</h2>
+  <p class="premise">Compare how far each candidate is from the same reference site.</p>
+  <div class="working-area" style="--split: 35%">
+    <div class="working-input">
+      <h3>Feature differences</h3>
+      <p>A: 20 µS/cm and 0 °C</p>
+      <p>B: 0 µS/cm and 2 °C</p>
+      <p>Reference SDs: 40 µS/cm and 1 °C</p>
+    </div>
+    <div class="fig-body" data-widget="w10-c04"></div>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <h3>Why this works</h3>
+    <p>Raw Euclidean distance gives features with large numerical differences more influence. Centering cancels when subtracting two readings. Dividing by the reference SD puts each difference on its feature’s standardized scale.</p>
+    <h3>Text version</h3>
+    <p>In raw units, the squared differences sum to 20² + 0² = 400 for A and 0² + 2² = 4 for B. Standardized sums are (20/40)² + (0/1)² = 0.25 and (0/40)² + (2/1)² = 4. The nearer candidate changes from B to A.</p>
+  </div>
+  <aside class="sources" hidden>
+    <ul>
+      <li>Lecture transcript, lines 716–778.</li>
+      <li>Supplied slides, physical pages 42–45.</li>
+      <li>Friend’s recap §5.2, used as a cross-check.</li>
+    </ul>
+    <p class="cite-codes">T 716–778 · P 42–45 · K §5.2 · S</p>
+  </aside>
+</section>
+
+<section class="slide" id="w10-c05" data-kind="content" data-week="10" aria-labelledby="w10-c05-h">
+  <h2 class="headline" id="w10-c05-h" tabindex="-1">More centers make smaller groups possible</h2>
+  <p class="premise">Compare the best inertia for the same four sites as k increases.</p>
+  <div class="working-area" style="--split: 38%">
+    <div class="working-input">
+      <h3>What the elbow compares</h3>
+      <p>More centers improve or tie the best inertia.</p>
+      <p>Choose a grouping that suits the sampling job.</p>
+    </div>
+    <div class="fig-body" data-widget="w10-c05"></div>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <h3>Why this works</h3>
+    <p>The inertia is the best total squared distance for each k on this toy dataset. The elbow suggests an option. Silhouette compares cohesion with separation. Adjusted Rand index compares two sets of assignments, such as clusters against independent labels, adjusting for chance agreement.</p>
+    <h3>Text version</h3>
+    <p>The best inertias for k = 1, 2, 3, 4 are 68, 4, 2, and 0. The largest drop is 64 when adding the second center. A two-center fit still gives each cluster multiple sites.</p>
+  </div>
+  <aside class="sources" hidden>
+    <ul>
+      <li>Lecture transcript, lines 325–351, 540–587, 685–716.</li>
+      <li>Supplied slides, physical pages 19, 29–35, 42.</li>
+      <li>Friend’s recap §5.2, used as a cross-check.</li>
+    </ul>
+    <p class="cite-codes">T 325–351, 540–587, 685–716 · P 19, 29–35, 42 · K §5.2 · S</p>
+  </aside>
+</section>
+
+<section class="slide" id="w10-c06" data-kind="content" data-week="10" aria-labelledby="w10-c06-h">
+  <h2 class="headline" id="w10-c06-h" tabindex="-1">Linkage defines the next merge</h2>
+  <p class="premise">Use only sites A at 0, B at 2, and C at 8.</p>
+  <div class="working-area" style="--split: 38%">
+    <div class="working-input">
+      <h3>Start with singletons</h3>
+      <p>A—B: 2 · A—C: 8 · B—C: 6</p>
+      <p>Centroid: distance between means</p>
+      <p>Ward: smallest increase in within-group squared error</p>
+    </div>
+    <div class="fig-body" data-widget="w10-c06"></div>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <h3>Why this works</h3>
+    <p>Agglomerative clustering first merges the closest pair. After a merge, the linkage rule determines how to compare a group with other groups or singletons.</p>
+    <h3>Text version</h3>
+    <p>A and B first merge at height 2. The cross-pair distances from their group to C are 8 and 6. Single takes the minimum, 6. Complete takes the maximum, 8. Average takes the mean, 7.</p>
+  </div>
+  <aside class="sources" hidden>
+    <ul>
+      <li>Lecture transcript, lines 825–868, 923–951, 1087–1106.</li>
+      <li>Supplied slides, physical pages 50–56, 66–69.</li>
+      <li>Friend’s recap §5.3, used as a cross-check.</li>
+    </ul>
+    <p class="cite-codes">T 825–868, 923–951, 1087–1106 · P 50–56, 66–69 · K §5.3 · S</p>
+  </aside>
+</section>
+
+<section class="slide" id="w10-c07" data-kind="content" data-week="10" aria-labelledby="w10-c07-h">
+  <h2 class="headline" id="w10-c07-h" tabindex="-1">A horizontal cut selects a grouping</h2>
+  <p class="premise">Read a single-linkage dendrogram for A, B, C, and D.</p>
+  <div class="working-area" style="--split: 38%">
+    <div class="working-input">
+      <h3>Merge heights</h3>
+      <p>A/B at 2 · C/D at 2</p>
+      <p>Final merge at 6</p>
+      <p>Replay merges: A/B goes first in the tie.</p>
+    </div>
+    <div class="fig-body" data-widget="w10-c07"></div>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <h3>Why this works</h3>
+    <p>Groups are the connected branches below the cut. Flipping children at a join changes the order of the leaves while preserving the merge heights and membership.</p>
+    <h3>Text version</h3>
+    <p>A cut at 1 gives four singletons. At 4 there are two groups, A/B and C/D. At 7 there is one group. Flip branch swaps A and B without changing any group.</p>
+  </div>
+  <aside class="sources" hidden>
+    <ul>
+      <li>Lecture transcript, lines 845–922.</li>
+      <li>Supplied slides, physical pages 51–55.</li>
+      <li>Friend’s recap §5.3, used as a cross-check.</li>
+    </ul>
+    <p class="cite-codes">T 845–922 · P 51–55 · K §5.3 · S</p>
+  </aside>
+</section>
+
+<section class="slide" id="w10-c08" data-kind="content" data-week="10" aria-labelledby="w10-c08-h">
+  <h2 class="headline" id="w10-c08-h" tabindex="-1">Rotate an axis to capture the most variation</h2>
+  <p class="premise">Three centered toy sites lie on a diagonal.</p>
+  <div class="working-area" style="--split: 38%">
+    <div class="working-input">
+      <h3>Centered, scaled features</h3>
+      <p>A = (−1,−1) · B = (0,0) · C = (1,1)</p>
+      <p>Conductivity and dissolved solids</p>
+    </div>
+    <div class="fig-body" data-widget="w10-c08"></div>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <h3>Why this works</h3>
+    <p>Project each point onto a unit direction. For centered scores the sample variance divides their sum of squares by n − 1. PC1 maximizes that variance. PC2 is perpendicular in this two-feature example.</p>
+    <h3>Text version</h3>
+    <p>The horizontal direction gives scores −1, 0, 1 and sample variance 1. At 45°, scores are −√2, 0, √2 and variance is 2. At 135°, every score is 0. The two perpendicular PCA axes point along the latter two directions.</p>
+  </div>
+  <aside class="sources" hidden>
+    <ul>
+      <li>Lecture transcript, lines 1400–1448, 1527–1547.</li>
+      <li>Supplied slides, physical pages 88–96.</li>
+      <li>Friend’s recap §5.4, used as a cross-check.</li>
+    </ul>
+    <p class="cite-codes">T 1400–1448, 1527–1547 · P 88–96 · K §5.4 · S</p>
+  </aside>
+</section>
+
+<section class="slide" id="w10-c09" data-kind="content" data-week="10" aria-labelledby="w10-c09-h">
+  <h2 class="headline" id="w10-c09-h" tabindex="-1">A direction has coefficients. A site has a score.</h2>
+  <p class="premise">PC1 lies along the 45° axis through the origin.</p>
+  <div class="working-area" style="--split: 38%">
+    <div class="working-input">
+      <h3>Component and site</h3>
+      <p data-pca-direction>PC1 direction: (1/√2, 1/√2)</p>
+      <p>Site C: (1,1)</p>
+    </div>
+    <div class="fig-body" data-widget="w10-c09"></div>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <h3>Why this works</h3>
+    <p>The unit direction gives coefficients for a component. The site’s score is the dot product of its centered feature vector with that direction. Reversing the direction negates all scores and keeps the original-space projection fixed.</p>
+    <h3>Text version</h3>
+    <p>Select site C to reveal its score √2. The scores for A, B, C are −√2, 0, √2. Reverse axis to get √2, 0, −√2. The same points on the same line are marked.</p>
+  </div>
+  <aside class="sources" hidden>
+    <ul>
+      <li>Lecture transcript, lines 1465–1537.</li>
+      <li>Supplied slides, physical pages 92–96.</li>
+      <li>Friend’s recap §5.4, used as a cross-check.</li>
+    </ul>
+    <p class="cite-codes">T 1465–1537 · P 92–96 · K §5.4 · S</p>
+  </aside>
+</section>
+
+<section class="slide" id="w10-c10" data-kind="content" data-week="10" aria-labelledby="w10-c10-h">
+  <h2 class="headline" id="w10-c10-h" tabindex="-1">Read the fraction of variance retained</h2>
+  <p class="premise">A scree plot shows how the total variance is split across components.</p>
+  <div class="working-area" style="--split: 38%">
+    <div class="working-input">
+      <h3>Use all components in the denominator</h3>
+      <p>Lecture example: variances 15 and 3</p>
+      <p>Study example: shares 72%, 18%, and 10%</p>
+    </div>
+    <div class="fig-body" data-widget="w10-c10"></div>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <h3>Why this works</h3>
+    <p>With sample covariance the variance of projected scores is the associated eigenvalue. Its ratio to the sum of eigenvalues is the explained variance share for that direction. The ratio describes spread under the preprocessing used.</p>
+    <h3>Text version</h3>
+    <p>The lecture example has 18 units in total. PC1 retains 15/18 ≈ 83%. In the study example, the first two axes retain 72% + 18% = 90%, leaving 10% on PC3.</p>
+  </div>
+  <aside class="sources" hidden>
+    <ul>
+      <li>Lecture transcript, lines 1538–1585.</li>
+      <li>Supplied slides, physical pages 94–97.</li>
+      <li>Friend’s recap §5.4, used as a cross-check.</li>
+    </ul>
+    <p class="cite-codes">T 1538–1585 · P 94–97 · K §5.4 · S</p>
+  </aside>
+</section>
+
+<section class="slide" id="w10-c11" data-kind="content" data-week="10" aria-labelledby="w10-c11-h">
+  <h2 class="headline" id="w10-c11-h" tabindex="-1">t-SNE maps local neighbors</h2>
+  <p class="premise">Compare four schematic layouts of the same 24 sites.</p>
+  <div class="working-area" style="--split: 35%">
+    <div class="working-input">
+      <h3>Original features near B</h3>
+      <p>Closest sites: A, C, D</p>
+      <p>At larger perplexity, farther sites receive more weight.</p>
+    </div>
+    <div class="fig-body" data-widget="w10-c11"></div>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <h3>Why this works</h3>
+    <p>Perplexity controls an effective neighborhood size in the input space. Different initializations and settings can change the map, including nearby points. Look for repeat neighbors, then check the original readings. Axis units, island size, and remote island distances have no physical interpretation here.</p>
+    <h3>Text version</h3>
+    <p>At perplexity 5, A, C, and D remain near B when the start changes from 1 to 2, even though the group moves to another corner. Perplexity 12 illustrates broader input-neighbor weights. All four layouts are hand-drawn schematics.</p>
+  </div>
+  <aside class="sources" hidden>
+    <ul>
+      <li>Lecture transcript, lines 1752–1836, 1890–1917, 2045–2102.</li>
+      <li>Supplied slides, physical pages 124–129, 145–150.</li>
+      <li>Friend’s recap §5.5, used as a cross-check.</li>
+    </ul>
+    <p class="cite-codes">T 1752–1836, 1890–1917, 2045–2102 · P 124–129, 145–150 · K §5.5 · S</p>
+  </aside>
+</section>
+
+<section class="slide" id="w10-c12" data-kind="content" data-week="10" aria-labelledby="w10-c12-h">
+  <h2 class="headline" id="w10-c12-h" tabindex="-1">The field job determines what you need</h2>
+  <p class="premise">Choose the output that helps with the next sampling decision.</p>
+  <div class="working-area" style="--split: 38%">
+    <div class="working-input">
+      <h3>Four jobs</h3>
+      <p>Assign routine sampling groups</p>
+      <p>Inspect nested groups</p>
+      <p>Summarize measurements in two axes</p>
+      <p>Find sites with similar readings</p>
+    </div>
+    <div class="fig-body" data-widget="w10-c12"></div>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <h3>Why this works</h3>
+    <p>A fixed group count suits K-Means. A dendrogram shows nested merge groups. PCA provides a compact linear summary and reported variance. A t-SNE map is a prompt to compare original neighbor profiles.</p>
+    <h3>Text version</h3>
+    <p>The four cards choose K-Means, hierarchical clustering, PCA, or t-SNE. The neighbor option also shows B’s original conductivity (420 µS/cm) and dissolved oxygen (8.3 mg/L).</p>
+  </div>
+  <aside class="sources" hidden>
+    <ul>
+      <li>Lecture transcript, lines 825–853, 1270–1295, 2045–2102.</li>
+      <li>Supplied slides, physical pages 10–13, 50–55, 78–80, 124–129.</li>
+      <li>Friend’s recap §5.1–5.5, used as a cross-check.</li>
+    </ul>
+    <p class="cite-codes">T 825–853, 1270–1295, 2045–2102 · P 10–13, 50–55, 78–80, 124–129 · K §5.1–5.5 · S</p>
+  </aside>
+</section>
+
+<section class="slide slide-summary" id="w10-summary" data-kind="summary" data-week="10" aria-labelledby="w10-summary-h">
+  <h2 class="headline" id="w10-summary-h" tabindex="-1">Choose the comparison, then check the readings</h2>
+  <p class="premise">The same site measurements can support different field jobs.</p>
+  <div class="working-area single">
+    <div class="fig-body" data-widget="w10-summary"></div>
+  </div>
+  <div class="equation-band"><span class="t">Readings</span> <span class="t op">→</span> <span class="t">Groups or coordinates</span> <span class="t op">→</span> <span class="t res">Compare the original readings</span></div>
+  <div class="controls">
+    <a class="btn primary" href="#w10-q01">Start check</a>
+    <button type="button" class="btn" data-action="outline">Review slides</button>
+    <button type="button" class="btn" data-action="terms">Terms · คำศัพท์</button>
+  </div>
+  <p class="caption">A model suggests which sites to compare. The original readings help explain their similarities.</p>
+  <div class="notes-content" hidden>
+    <h3>Text version</h3>
+    <p>A table of monitoring sites feeds two branches. Group leads to K-Means and a dendrogram. Represent leads to a PCA variance view and a t-SNE neighbor map for B. All four views point back to the same field measurements.</p>
+  </div>
+  <aside class="sources" hidden>
+    <ul><li>Recap of the K-Means, hierarchical clustering, PCA and t-SNE examples.</li></ul>
+    <p class="cite-codes">T 86–119, 1538–1585, 2045–2102 · P 6–10, 51–55, 97, 124–129 · K §5 · S</p>
+  </aside>
+</section>

@@ -15,6 +15,7 @@
       check: "ตรวจคำตอบ",
       mark: "ทำเครื่องหมายไว้ทบทวน",
       revisit: "ทบทวนเนื้อหานี้",
+      related: "ทบทวนบทเรียนที่ ",
       correct: "ถูกต้อง",
       wrong: function (a) { return "ยังไม่ถูก คำตอบที่ถูกคือ " + a; },
       why: function (a) { return "ทำไมจึงเป็น " + a; },
@@ -34,6 +35,7 @@
       check: "Check answer",
       mark: "Mark for review",
       revisit: "Review this idea",
+      related: "Review lesson ",
       correct: "Correct.",
       wrong: function (a) { return "Not quite. The correct answer is " + a + "."; },
       why: function (a) { return "Why " + a; },
@@ -155,6 +157,19 @@
     }
     body.appendChild(el("p", { class: "check-why" }, [el("strong", { text: t.why(q.answer) + " " }), el("span", { html: copy.why })]));
     if (e.first !== e.latest) body.appendChild(el("p", { class: "check-first muted", text: t.first(e.first, e.correct) }));
+    if (q.related) {
+      var link = el("a", {
+        class: "tool", href: "#" + q.related, "data-role": "related-review",
+        text: t.related + Core.describe(q.related).index,
+      });
+      link.addEventListener("click", function (ev) {
+        if (ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
+        ev.preventDefault();
+        dlg.close();
+        Deck.revisit(qid, q.related);
+      });
+      body.appendChild(el("p", {}, [link]));
+    }
     Deck.openDialog(dlg, trigger);
   }
 
