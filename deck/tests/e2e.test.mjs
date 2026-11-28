@@ -1238,3 +1238,133 @@ describe("week 10 worked examples", () => {
     }
   });
 });
+
+describe("week 13 worked examples", () => {
+  const file = new URL("../dist/week-13.html", import.meta.url);
+  const steps = [
+    [["mean-only", "both means = 2 mm"], ["restore-time", "3 → 2 → 1"]],
+    [["advance", "1"], ["advance", "4"], ["advance", "[1,4,11]"], ["reverse", "h₀ = 0"],
+      ["advance", "3"], ["advance", "8"], ["advance", "[3,8,17]"]],
+    [["interval", "4 aligned outputs"], ["whole-run", "1 final output"]],
+    [["factor-half", ""], ["back-step", "0.5"], ["back-step", "0.25"], ["back-step", "0.125"], ["back-step", "0.0625"],
+      ["factor-large", ""], ["back-step", "1.5"], ["back-step", "2.25"], ["back-step", "3.375"], ["back-step", "5.0625"],
+      ["factor-one", ""], ["back-step", "1"], ["back-step", "1"], ["back-step", "1"], ["back-step", "1"]],
+    [["trace-storm", "past storm"], ["keep-memory", "f = 1"], ["output-gate", "h = 0"]],
+    [["keep", "0.5 × 4 = 2"], ["add", "2 + 0.8 × 0.5 = 2.4"], ["expose", "≈ 0.984"], ["output-gate", "h = 0 · c = 2.4"]],
+    [["read-event", "Rain begins"], ["read-event", "Level rises"], ["read-event", "Pump starts"],
+      ["decode", "Rain"], ["decode", "Rain → Pumping"], ["decode", "END"]],
+    [["training", ""], ["advance", "Rain"], ["generation", ""], ["advance", "Dry"]],
+    [["decoder-self", "Q, K, V from decoder"], ["cross-attention", "K, V from encoder"]],
+    [["compare", "[1.414,0]"], ["mix", "5.22"], ["swap-values", "2.78"]],
+    [["show-positions", "1, 2, 3"], ["apply-mask", "[0.5,0.5,0]"], ["row-1", "[1,0,0]"]],
+    [["head-b", "[0.10,0.20,0.70]"], ["combine", "Learned projection"]],
+  ];
+
+  test("lesson interactions reveal the numerical checkpoints and reset with the keyboard", async () => {
+    const context = await browser.newContext({ viewport: WIDE, offline: true });
+    try {
+      const page = await context.newPage();
+      const errors = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+      page.on("console", (message) => {
+        if (message.type() === "error") errors.push(message.text());
+      });
+      await page.goto(file.href + "#w13-title");
+      await settled(page, "w13-title");
+      await page.getByRole("link", { name: "Start week" }).click();
+      await settled(page, "w13-c01");
+      assert.match(await page.locator("#w13-c01 .equation-band").innerText(), /2 mm/);
+      for (const [i, actions] of steps.entries()) {
+        const id = "w13-c" + String(i + 1).padStart(2, "0");
+        await page.evaluate((id) => { location.hash = id; }, id);
+        await settled(page, id);
+        const slide = page.locator("#" + id);
+        const band = slide.locator(".equation-band");
+        const initial = await band.innerText();
+        const figure = slide.locator(".fig-body");
+        const original = await figure.innerHTML();
+        let backwardSteps = 0;
+        if (id === "w13-c04") {
+          assert.equal(await figure.locator('[data-gradient-edge="pending"]').count(), 4);
+        }
+        for (const [role, result] of actions) {
+          const control = slide.locator('[data-role="' + role + '"]');
+          await control.focus();
+          await control.press("Enter");
+          const text = await band.innerText();
+          assert.ok(text.includes(result), id + " after " + role + ": " + text);
+          if (id === "w13-c04") {
+            backwardSteps = role === "back-step" ? backwardSteps + 1 : 0;
+            assert.equal(await figure.locator('[data-gradient-edge="reached"]').count(), backwardSteps);
+          }
+          if (id === "w13-c08" && role === "advance") {
+            const source = result === "Rain" ? "target" : "prediction";
+            assert.equal(await figure.locator('[data-feedback-source="' + source + '"]').count(), 1);
+          }
+          if (id === "w13-c10" && role !== "compare") {
+            assert.match(text, /0\.804.*0\.196/);
+          }
+        }
+        if (id === "w13-c07") assert.ok(await slide.locator('[data-role="decode"]').isDisabled());
+        const caption = await slide.locator(".caption").boundingBox();
+        const footer = await page.locator(".navbar").boundingBox();
+        assert.ok(caption.y + caption.height <= footer.y + 1, id + " caption overlaps footer");
+        const reset = slide.locator("[data-reset]");
+        await reset.focus();
+        await reset.press("Enter");
+        assert.equal(await band.innerText(), initial, id);
+        assert.equal(await figure.innerHTML(), original, id);
+      }
+      assert.deepEqual(errors, []);
+    } finally {
+      await context.close();
+    }
+  });
+
+  test("the seven bilingual checks, glossary, and revisit work in both offline files", async () => {
+    for (const url of [file, new URL("../dist/deck.html", import.meta.url)]) {
+      const context = await browser.newContext({ viewport: WIDE, offline: true });
+      try {
+        const page = await context.newPage();
+        const requests = [];
+        page.on("request", (request) => {
+          if (!/^(file|data|about):/.test(request.url())) requests.push(request.url());
+        });
+        await page.goto(url.href + "#w13-summary");
+        await settled(page, "w13-summary");
+        if (url === file) assert.equal(await page.locator("#slides > section").count(), 22);
+        await page.click("#btn-terms");
+        const mask = page.locator("#dlg-terms .term").filter({ hasText: "causal mask" });
+        assert.equal(await mask.locator("a").getAttribute("href"), "#w13-c11");
+        await page.keyboard.press("Escape");
+        await page.getByRole("link", { name: "Start check" }).click();
+        for (const [i, answer] of [..."CADBCAD"].entries()) {
+          const id = "w13-q0" + (i + 1);
+          await page.evaluate((id) => { location.hash = id; }, id);
+          await settled(page, id);
+          const region = card(page, id);
+          assert.equal(await region.getAttribute("lang"), "th");
+          assert.match(await region.locator(".prompt").innerText(), /[ก-๙]/);
+          assert.equal(await region.locator("input[type=radio]").count(), 4);
+          await region.locator('input[value="' + answer + '"]').check();
+          await region.locator('[data-role="check"]').click();
+          assert.match(await region.locator(".check-result").innerText(), /ถูกต้อง/);
+          await region.locator(".lang-toggle").click();
+          assert.equal(await region.getAttribute("lang"), "en");
+          assert.ok(await region.locator('input[value="' + answer + '"]').isChecked());
+          assert.match(await region.locator(".check-result").innerText(), /Correct/);
+        }
+        await card(page, "w13-q07").locator('[data-role="revisit"]').click();
+        await settled(page, "w13-c11");
+        await page.click("#back-to-check");
+        await settled(page, "w13-q07");
+        const region = card(page, "w13-q07");
+        assert.equal(await region.getAttribute("lang"), "en");
+        assert.ok(await region.locator('input[value="D"]').isChecked());
+        assert.deepEqual(requests, []);
+      } finally {
+        await context.close();
+      }
+    }
+  });
+});

@@ -1,0 +1,421 @@
+<!-- Week 13 worked examples. Storyboard: docs/html-slide-spec/week-13.md. -->
+
+<section class="slide slide-title" id="w13-title" data-kind="title" data-week="13" aria-labelledby="w13-title-h">
+  <h2 class="headline" id="w13-title-h" tabindex="-1">A river gauge remembers the order</h2>
+  <p class="premise">Both stations recorded 6 mm. Only one saw the heaviest rain in the last hour.</p>
+  <div class="working-area" style="--split: 34%">
+    <div class="working-input">
+      <h3>This week you will</h3>
+      <ul class="goal-list">
+        <li>trace a recurrent state,</li>
+        <li>follow a decoder input,</li>
+        <li>calculate an attention output.</li>
+      </ul>
+    </div>
+    <div class="fig-body" data-widget="w13-title"></div>
+  </div>
+  <div class="equation-band"><span class="t">Earlier rainfall</span> <span class="t op">→</span> <span class="t res">Next gauge reading</span></div>
+  <div class="controls">
+    <a class="btn primary" href="#w13-c01">Start week</a>
+    <button type="button" class="btn" data-action="outline">Outline</button>
+  </div>
+  <p class="caption">Synthetic hourly readings from two stations.</p>
+  <div class="notes-content" hidden>
+    <h3>Text version</h3>
+    <p>One station recorded 1, 2, and 3 mm. The other recorded 3, 2, and 1 mm. Each total is 6 mm. The plot leaves space at the end for the next gauge reading. Start week reveals the shared hourly mean.</p>
+  </div>
+  <aside class="sources" hidden>
+    <ul><li>Sequence order and forecasting illustrations. Both station traces are synthetic.</li></ul>
+    <p class="cite-codes">T 6–55 · P 2–3 · K §8.1 · S</p>
+  </aside>
+</section>
+
+<section class="slide" id="w13-c01" data-kind="content" data-week="13" aria-labelledby="w13-c01-h">
+  <h2 class="headline" id="w13-c01-h" tabindex="-1">Keep the time stamps on the measurements</h2>
+  <p class="premise">Two monitoring windows contain the same three hourly rain readings.</p>
+  <div class="working-area" style="--split: 34%">
+    <div class="working-input">
+      <h3>Same total, different order</h3>
+      <p>Rising: 1, 2, 3 mm</p>
+      <p>Falling: 3, 2, 1 mm</p>
+    </div>
+    <div class="fig-body" data-widget="w13-c01"></div>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <h3>Why this works</h3>
+    <p>An average keeps the total relative to the number of readings. It discards the time of each reading. A sequence model can use both the recent observation and the earlier trend.</p>
+    <h3>Text version</h3>
+    <p>The rising record ends at 3 mm and the falling record ends at 1 mm. Each record totals 6 mm over three hours and has mean 2 mm. Show only the mean replaces both timelines with the same point. Restore time brings the hourly readings back.</p>
+  </div>
+  <aside class="sources" hidden>
+    <ul>
+      <li>Lecture transcript, lines 6–55.</li>
+      <li>Supplied slides, physical pages 2–3.</li>
+      <li>Friend’s recap §8.1, used as a cross-check.</li>
+    </ul>
+    <p class="cite-codes">T 6–55 · P 2–3 · K §8.1 · S</p>
+  </aside>
+</section>
+
+<section class="slide" id="w13-c02" data-kind="content" data-week="13" aria-labelledby="w13-c02-h">
+  <h2 class="headline" id="w13-c02-h" tabindex="-1">Carry one state through the rain sequence</h2>
+  <p class="premise">Start at zero. At each hour, reuse the same update.</p>
+  <div class="working-area" style="--split: 34%">
+    <div class="working-input">
+      <h3>Teaching recurrence</h3>
+      <p>h₀ = 0</p>
+      <p>hₜ = 2hₜ₋₁ + xₜ</p>
+    </div>
+    <div class="fig-body" data-widget="w13-c02"></div>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <h3>Why this works</h3>
+    <p>The unrolled cells share the same rule. Each combines its current input and the state that arrived from the previous cell. This synthetic recurrence uses fixed arithmetic. A learned RNN typically also uses a nonlinearity.</p>
+    <h3>Text version</h3>
+    <p>Read 1, 2, 3 to get states 1, 4, 11. Reverse the readings and start again at zero to get states 3, 8, 17. The same readings and update rule produce two different final states.</p>
+  </div>
+  <aside class="sources" hidden>
+    <ul>
+      <li>Lecture transcript, lines 56–135.</li>
+      <li>Supplied slides, physical pages 4–6.</li>
+      <li>Friend’s recap §8.1, used as a cross-check.</li>
+    </ul>
+    <p class="cite-codes">T 56–135 · P 4–6 · K §8.1 · S</p>
+  </aside>
+</section>
+
+<section class="slide" id="w13-c03" data-kind="content" data-week="13" aria-labelledby="w13-c03-h">
+  <h2 class="headline" id="w13-c03-h" tabindex="-1">Put each output where it is needed</h2>
+  <p class="premise">Four time steps describe one pump run.</p>
+  <div class="working-area" style="--split: 34%">
+    <div class="working-input">
+      <h3>Two engineering briefs</h3>
+      <p>Label the whole run.</p>
+      <p>Flag each interval.</p>
+    </div>
+    <div class="fig-body" data-widget="w13-c03"></div>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <h3>Why this works</h3>
+    <p>The hidden state passes forward under either brief. Many-to-one exposes a final output for the full run. This aligned many-to-many example produces one output at every time step.</p>
+    <h3>Text version</h3>
+    <p>Four steps are connected by hidden-state arrows. The whole-run brief shows one classification head after step 4. The interval brief shows four output heads, one above each step.</p>
+  </div>
+  <aside class="sources" hidden>
+    <ul>
+      <li>Lecture transcript, lines 136–207.</li>
+      <li>Supplied slides, physical pages 7.</li>
+      <li>Friend’s recap §8.1, used as a cross-check.</li>
+    </ul>
+    <p class="cite-codes">T 136–207 · P 7 · K §8.1 · S</p>
+  </aside>
+</section>
+
+<section class="slide" id="w13-c04" data-kind="content" data-week="13" aria-labelledby="w13-c04-h">
+  <h2 class="headline" id="w13-c04-h" tabindex="-1">Trace the training signal back four steps</h2>
+  <p class="premise">A backward signal of magnitude 1 starts at the final state.</p>
+  <div class="working-area" style="--split: 34%">
+    <div class="working-input">
+      <h3>Repeat a local multiplier</h3>
+      <p>0.5 shrinks the signal.</p>
+      <p>1 holds it steady.</p>
+      <p>1.5 grows the signal.</p>
+    </div>
+    <div class="fig-body" data-widget="w13-c04"></div>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <h3>Why this works</h3>
+    <p>This toy path uses the same gradient multiplier at each step. In an actual network the factors depend on the states and parameters. A weak gradient reaching an early step makes its effect harder to learn along this route.</p>
+    <h3>Text version</h3>
+    <p>Starting at 1, repeated multiplication by 0.5 yields 0.5, 0.25, 0.125, and 0.0625. A factor of 1 leaves all magnitudes at 1. A factor of 1.5 gives 1.5, 2.25, 3.375, and 5.0625.</p>
+  </div>
+  <aside class="sources" hidden>
+    <ul>
+      <li>Lecture transcript, lines 247–336.</li>
+      <li>Supplied slides, physical pages 10–12.</li>
+      <li>Friend’s recap §8.2, used as a cross-check.</li>
+    </ul>
+    <p class="cite-codes">T 247–336 · P 10–12 · K §8.2 · S</p>
+  </aside>
+</section>
+
+<section class="slide" id="w13-c05" data-kind="content" data-week="13" aria-labelledby="w13-c05-h">
+  <h2 class="headline" id="w13-c05-h" tabindex="-1">An LSTM can keep memory and control its use</h2>
+  <p class="premise">Follow a past storm through the cell-state and hidden-state tracks.</p>
+  <div class="working-area" style="--split: 34%">
+    <div class="working-input">
+      <h3>Three gate roles</h3>
+      <p>Forget scales old memory.</p>
+      <p>Input scales the new candidate.</p>
+      <p>Output controls the exposed signal.</p>
+    </div>
+    <div class="fig-body" data-widget="w13-c05"></div>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <h3>Why this works</h3>
+    <p>The cell state c carries stored content. The hidden state h is produced from the current c and the output gate. In the idealized keep preset f=1 and i=0, c passes through. A forget gate near 1 can preserve more gradient along this direct cell route.</p>
+    <h3>Text version</h3>
+    <p>Trace a past storm through the cell path. The keep preset sets f=1 and i=0, preserving c. Close the idealized output gate to set o=0. The exposed h becomes zero while c continues to the next step.</p>
+  </div>
+  <aside class="sources" hidden>
+    <ul>
+      <li>Lecture transcript, lines 450–519, 558–610, 787–816.</li>
+      <li>Supplied slides, physical pages 13–16, 19–24.</li>
+      <li>Friend’s recap §8.3, used as a cross-check.</li>
+    </ul>
+    <p class="cite-codes">T 450–519, 558–610, 787–816 · P 13–16, 19–24 · K §8.3 · S</p>
+  </aside>
+</section>
+
+<section class="slide" id="w13-c06" data-kind="content" data-week="13" aria-labelledby="w13-c06-h">
+  <h2 class="headline" id="w13-c06-h" tabindex="-1">Keep, add, then expose</h2>
+  <p class="premise">Work through one scalar LSTM update.</p>
+  <div class="working-area" style="--split: 34%">
+    <div class="working-input">
+      <h3>Inputs to the cell</h3>
+      <p>Old c = 4 · forget f = 0.5</p>
+      <p>Input i = 0.8 · candidate g = 0.5</p>
+      <p>Output o starts at the idealized value 1.</p>
+    </div>
+    <div class="fig-body" data-widget="w13-c06"></div>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <h3>Why this works</h3>
+    <p>The tanh candidate is bounded between −1 and 1. The cell state can accumulate additions across steps. The output gate multiplies tanh of the updated cell state to yield the hidden signal.</p>
+    <h3>Text version</h3>
+    <p>Keep 0.5 × 4 = 2. The candidate adds 0.8 × 0.5 = 0.4, giving c = 2.4. Expose with o = 1 to get tanh(2.4) ≈ 0.984. Set o to 0 and h becomes 0 while c is still 2.4.</p>
+  </div>
+  <aside class="sources" hidden>
+    <ul>
+      <li>Lecture transcript, lines 669–792.</li>
+      <li>Supplied slides, physical pages 20–23.</li>
+      <li>Friend’s recap §8.3, used as a cross-check.</li>
+    </ul>
+    <p class="cite-codes">T 669–792 · P 20–23 · K §8.3 · S</p>
+  </aside>
+</section>
+
+<section class="slide" id="w13-c07" data-kind="content" data-week="13" aria-labelledby="w13-c07-h">
+  <h2 class="headline" id="w13-c07-h" tabindex="-1">Encode a pump log, then decode its labels</h2>
+  <p class="premise">Read three field events, then generate a short label sequence.</p>
+  <div class="working-area" style="--split: 34%">
+    <div class="working-input">
+      <h3>Input pump log</h3>
+      <p>1. Rain begins</p>
+      <p>2. Level rises</p>
+      <p>3. Pump starts</p>
+    </div>
+    <div class="fig-body" data-widget="w13-c07"></div>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <h3>Why this works</h3>
+    <p>This recurrent encoder passes its final context state to the decoder. The decoder starts from a start token and generates one token at a time. END stops generation and marks the boundary of the label sequence.</p>
+    <h3>Text version</h3>
+    <p>Read the three events in order. The toy decoder produces Rain, then Pumping, then END. The three input events produced two label tokens plus the stop marker.</p>
+  </div>
+  <aside class="sources" hidden>
+    <ul>
+      <li>Lecture transcript, lines 820–890.</li>
+      <li>Supplied slides, physical pages 25–28.</li>
+      <li>Friend’s recap §8.4, used as a cross-check.</li>
+    </ul>
+    <p class="cite-codes">T 820–890 · P 25–28 · K §8.4 · S</p>
+  </aside>
+</section>
+
+<section class="slide" id="w13-c08" data-kind="content" data-week="13" aria-labelledby="w13-c08-h">
+  <h2 class="headline" id="w13-c08-h" tabindex="-1">Teacher forcing changes the next decoder input</h2>
+  <p class="premise">The decoder’s first prediction is Dry. The true first label is Rain.</p>
+  <div class="working-area" style="--split: 34%">
+    <div class="working-input">
+      <h3>Reference and prediction</h3>
+      <p>True first label: Rain</p>
+      <p>First prediction: Dry</p>
+    </div>
+    <div class="fig-body" data-widget="w13-c08"></div>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <h3>Why this works</h3>
+    <p>Under teacher forcing, training’s shifted input uses the previous true label. In ordinary generation the model feeds back its previous prediction. An early error can influence what comes later.</p>
+    <h3>Text version</h3>
+    <p>Both paths start at START and predict Dry first. Advance in training to feed the true previous token Rain into step 2. Advance in generation to feed the generated token Dry into step 2.</p>
+  </div>
+  <aside class="sources" hidden>
+    <ul>
+      <li>Lecture transcript, lines 890–932.</li>
+      <li>Supplied slides, physical pages 29.</li>
+      <li>Friend’s recap §8.4, used as a cross-check.</li>
+    </ul>
+    <p class="cite-codes">T 890–932 · P 29 · K §8.4 · S</p>
+  </aside>
+</section>
+
+<section class="slide" id="w13-c09" data-kind="content" data-week="13" aria-labelledby="w13-c09-h">
+  <h2 class="headline" id="w13-c09-h" tabindex="-1">A Transformer decoder reads two contexts</h2>
+  <p class="premise">Trace the source of each attention input.</p>
+  <div class="working-area" style="--split: 34%">
+    <div class="working-input">
+      <h3>What the letters do</h3>
+      <p>Q searches for relevant information.</p>
+      <p>K is matched against Q.</p>
+      <p>V contributes the information.</p>
+    </div>
+    <div class="fig-body" data-widget="w13-c09"></div>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <h3>Why this works</h3>
+    <p>Decoder self-attention takes its query, key, and value projections from the decoder stream. In encoder–decoder cross-attention the decoder supplies a query and the encoder provides a key and value for each source position.</p>
+    <h3>Text version</h3>
+    <p>Source gauge readings pass through encoder self-attention and feed-forward layers. Shifted target labels feed the decoder’s masked self-attention, cross-attention and feed-forward layers. Trace decoder self-attention to get Q, K, V from the decoder. Trace cross-attention to get Q from the decoder and K, V from the encoder.</p>
+  </div>
+  <aside class="sources" hidden>
+    <ul>
+      <li>Lecture transcript, lines 1038–1155, 1377–1393.</li>
+      <li>Supplied slides, physical pages 31–35, 50–51.</li>
+      <li>Friend’s recap §8.5–8.7, used as a cross-check.</li>
+    </ul>
+    <p class="cite-codes">T 1038–1155, 1377–1393 · P 31–35, 50–51 · K §8.5–8.7 · S</p>
+  </aside>
+</section>
+
+<section class="slide" id="w13-c10" data-kind="content" data-week="13" aria-labelledby="w13-c10-h">
+  <h2 class="headline" id="w13-c10-h" tabindex="-1">Match keys, then mix their values</h2>
+  <p class="premise">One query compares two earlier readings.</p>
+  <div class="working-area" style="--split: 34%">
+    <div class="working-input">
+      <h3>Query [1,0]</h3>
+      <p>Rain key: [2,0]</p>
+      <p>Routine key: [0,2]</p>
+      <p>Key dimension dₖ = 2</p>
+    </div>
+    <div class="fig-body" data-widget="w13-c10"></div>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <h3>Why this works</h3>
+    <p>Scale each dot product by the square root of the key dimension, then apply Softmax across the available keys. The scores determine which weights are used. The values are what gets mixed.</p>
+    <h3>Text version</h3>
+    <p>Dot products are 2 and 0. Scaling by √2 gives about 1.414 and 0. Softmax gives about 0.804 and 0.196. Mixing values 6 and 2 gives about 5.22. Swapping values gives about 2.78 with the same weights.</p>
+  </div>
+  <aside class="sources" hidden>
+    <ul>
+      <li>Lecture transcript, lines 1197–1333.</li>
+      <li>Supplied slides, physical pages 36–43.</li>
+      <li>Friend’s recap §8.6, used as a cross-check.</li>
+    </ul>
+    <p class="cite-codes">T 1197–1333 · P 36–43 · K §8.6 · S</p>
+  </aside>
+</section>
+
+<section class="slide" id="w13-c11" data-kind="content" data-week="13" aria-labelledby="w13-c11-h">
+  <h2 class="headline" id="w13-c11-h" tabindex="-1">Positions tell when. A mask limits access.</h2>
+  <p class="premise">Inspect one decoder query against three shifted target inputs.</p>
+  <div class="working-area" style="--split: 34%">
+    <div class="working-input">
+      <h3>Shifted decoder inputs</h3>
+      <p>START, Rain, Pumping</p>
+      <p>Scores tie among allowed keys.</p>
+    </div>
+    <div class="fig-body" data-widget="w13-c11"></div>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <h3>Why this works</h3>
+    <p>Position information supplies order. A causal mask excludes future key positions before the Softmax of each query row. It works even during training, when all target tokens are available to the computation.</p>
+    <h3>Text version</h3>
+    <p>Select row 2 to inspect the Rain query. The mask blocks column 3 so two equal allowed scores give [0.5,0.5,0]. Row 1 permits only its own position and gives [1,0,0]. Row 3 permits all three positions.</p>
+  </div>
+  <aside class="sources" hidden>
+    <ul>
+      <li>Lecture transcript, lines 1013–1037, 1093–1121.</li>
+      <li>Supplied slides, physical pages 30–34.</li>
+      <li>Friend’s recap §8.5, 8.7, used as a cross-check.</li>
+    </ul>
+    <p class="cite-codes">T 1013–1037, 1093–1121 · P 30–34 · K §8.5, 8.7 · S</p>
+  </aside>
+</section>
+
+<section class="slide" id="w13-c12" data-kind="content" data-week="13" aria-labelledby="w13-c12-h">
+  <h2 class="headline" id="w13-c12-h" tabindex="-1">Different heads can attend to different times</h2>
+  <p class="premise">A single decoder query can use several learned projections.</p>
+  <div class="working-area" style="--split: 34%">
+    <div class="working-input">
+      <h3>Three source slots</h3>
+      <p>Earlier storm</p>
+      <p>Middle reading</p>
+      <p>Latest reading</p>
+    </div>
+    <div class="fig-body" data-widget="w13-c12"></div>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <h3>Why this works</h3>
+    <p>Each head uses its own query, key and value projections. The learned heads can give different weights to the same three positions. Combine concatenates their resulting vectors and projects that concatenation.</p>
+    <h3>Text version</h3>
+    <p>Head A weights the three readings [0.75,0.15,0.10] and favors the storm. Head B weights them [0.10,0.20,0.70] and favors the latest reading. Combining uses the output vectors, with a learned projection after concatenation.</p>
+  </div>
+  <aside class="sources" hidden>
+    <ul>
+      <li>Lecture transcript, lines 1334–1369.</li>
+      <li>Supplied slides, physical pages 44–49.</li>
+      <li>Friend’s recap §8.7, used as a cross-check.</li>
+    </ul>
+    <p class="cite-codes">T 1334–1369 · P 44–49 · K §8.7 · S</p>
+  </aside>
+</section>
+
+<section class="slide slide-summary" id="w13-summary" data-kind="summary" data-week="13" aria-labelledby="w13-summary-h">
+  <h2 class="headline" id="w13-summary-h" tabindex="-1">Follow the information to the next label</h2>
+  <p class="premise">The same monitoring timeline supplies both models.</p>
+  <div class="working-area single">
+    <div class="fig-body" data-widget="w13-summary"></div>
+  </div>
+  <div class="equation-band"><span class="t">Teacher forcing → previous true target</span> <span class="t op">·</span> <span class="t res">Generation → previous prediction</span></div>
+  <div class="controls">
+    <a class="btn primary" href="#w13-q01">Start check</a>
+    <button type="button" class="btn" data-action="outline">Review slides</button>
+    <button type="button" class="btn" data-action="terms">Terms · คำศัพท์</button>
+  </div>
+  <p class="caption">Trace what is stored, which positions a prediction can read, and which token enters the next step.</p>
+  <div class="notes-content" hidden>
+    <h3>Text version</h3>
+    <p>The recurrent path passes a state through three times. An LSTM separates the cell memory c from the exposed signal h. In the Transformer path one decoder query can read several encoder keys and values. Both routes end at the next label. A true previous label feeds the decoder during teacher-forced training. A generated label feeds the ordinary generation loop.</p>
+  </div>
+  <aside class="sources" hidden>
+    <ul><li>Recap of recurrent state, LSTM tracks, decoder feedback, and Transformer cross-attention.</li></ul>
+    <p class="cite-codes">T 56–135, 669–792, 890–932, 1377–1393 · P 4–7, 20–23, 29, 50–51 · K §§8.1, 8.3–8.7 · S</p>
+  </aside>
+</section>
