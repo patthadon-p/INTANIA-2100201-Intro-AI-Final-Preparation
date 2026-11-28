@@ -114,12 +114,18 @@ final/
     │   ├── week-11.md
     │   ├── week-12.md
     │   └── week-13.md
-    └── superpowers/
-        ├── plans/
-        │   ├── 2026-11-28-lecture-knowledge-pools.md
-        │   └── 2026-11-28-week-09-html-pilot.md
-        └── specs/
-            └── 2026-11-28-lecture-knowledge-pools-design.md
+    ├── superpowers/
+    │   ├── plans/
+    │   │   ├── 2026-11-28-lecture-knowledge-pools.md
+    │   │   ├── 2026-11-28-week-09-html-pilot.md
+    │   │   └── 2026-11-28-draft-c-slide-redesign.md
+    │   └── specs/
+    │       └── 2026-11-28-lecture-knowledge-pools-design.md
+    └── ux-ui/
+        ├── selected-design.md   (approved Draft C design)
+        ├── current-design.md    (historical first pilot)
+        ├── drafts/              (design options A–D and previews)
+        └── implemented-c/       (screenshots of the built deck)
 ~~~
 
 The files under `docs/superpowers/` record the [knowledge-pool design](docs/superpowers/specs/2026-11-28-lecture-knowledge-pools-design.md) and [completed authoring plan](docs/superpowers/plans/2026-11-28-lecture-knowledge-pools.md). The [Week 9 pilot plan](docs/superpowers/plans/2026-11-28-week-09-html-pilot.md) records how the deck was built. The slide package under `docs/html-slide-spec/` remains the reference for every chapter.
@@ -135,10 +141,14 @@ npm --prefix deck test        # logic and build tests
 npm --prefix deck run e2e     # rebuilds, then runs the browser tests in Chrome
 ~~~
 
-Open `deck/dist/deck.html` directly in a browser. It is one self-contained file that works offline, so it can be shared as an attachment. Each `week-NN.html` holds a single chapter. The deck uses the TH SarabunPSK font installed on each learner’s device and does not embed it. The font’s license would allow bundling the unmodified files if that is ever needed.
+Open `deck/dist/deck.html` directly in a browser. The layout follows the approved [Draft C design](docs/ux-ui/selected-design.md); screenshots of the built Week 9 are in [docs/ux-ui/implemented-c/](docs/ux-ui/implemented-c/). It is one self-contained file that works offline, so it can be shared as an attachment. Each `week-NN.html` holds a single chapter. The deck uses the TH SarabunPSK font installed on each learner’s device and does not embed it. The font’s license would allow bundling the unmodified files if that is ever needed.
 
 ## Next steps
 
-1. **Try the Week 9 pilot with a friend.** Check that they can open a direct link, use the split diagram, switch a question to English and back, and return from a review link without losing their place.
-2. **Build Week 12 next.** First convert its checks to the four-choice format. Its dense grids test the layout before the remaining chapters.
-3. **Add the mock exams** after the six chapters, using the reserved `#m1-q01` routes.
+1. **Complete all weeks first, desktop only.** Convert each week's checks to the four-choice, Thai-first format, add its term list, and build its twelve lessons, title and recap in the worked-example design at 1600×900. Suggested order: Weeks 11 and 12 first (the lecturer's 20-question portion), then 13, 10 and 8. Phone support is not needed for these weeks yet.
+2. **Later phases, after all weeks are built:**
+   - Two or three mock exam sets, using the reserved `#m1-q01` routes.
+   - Phone and portrait layouts for every week, design polish and fuller layout tests. Week 9 already has these; the other weeks will follow the same rules.
+3. **Try the deck with a friend** when convenient: opening a direct link, using an interactive figure, switching a question to English and back, and returning from a review link without losing their place.
+
+Notes for Week 12: the worked-example layout fits its padded 7×7 grid (lesson 3) at full label size; lessons 6 and 7 (three aligned grids, a layer pipeline) need the single full-width working area.

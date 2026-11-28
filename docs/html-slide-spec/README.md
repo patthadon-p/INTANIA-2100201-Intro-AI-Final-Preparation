@@ -2,7 +2,7 @@
 
 **Course:** 2100201 Introduction to Artificial Intelligence, teaching Weeks 8–13  
 **Audience:** Engineering students, especially peers in Environmental and Sustainability Engineering. Assume basic algebra and no machine-learning background.  
-**Status:** The deliverables in this folder are Markdown specifications. Week 9 is approved for the first HTML build. The other weeks' checks get answer choices when each week is built.
+**Status:** The deliverables in this folder are Markdown specifications. Week 9 is built. The other weeks' checks get answer choices when each week is built. The approved visual design is [Draft C, worked example](../ux-ui/selected-design.md): it supersedes the visual template, composition and type guidance below, which records the original pilot.
 
 The deck should feel like an illustrated engineering field notebook. Use the same visual vocabulary throughout: labelled measurements, small datasets, annotated figures, and a result learners can check. Give the meaning of each technical term at first use. Make each screen useful when opened directly, without an instructor explaining the preceding slide. Design for a static HTML deck with project-local assets and browser-local progress, so learners can use a shared copy independently of the presenter.
 
@@ -22,6 +22,8 @@ Each week contains **12 content slides**, one title, one conclusion, and **seven
 The [source audit](source-audit.md) explains disagreements, inferred teaching choices, and exam evidence. Teaching-week numbering follows the folder names. All worked examples carrying an environmental scenario use synthetic data unless explicitly attributed to a lecture.
 
 ## Visual template
+
+> **Superseded** for layout, color and type by [selected-design.md](../ux-ui/selected-design.md). Navigation, question behaviour and content rules in this document still apply.
 
 | Role | Specification |
 | --- | --- |
@@ -105,7 +107,7 @@ These checks apply to a future implementation.
 - Every weekly route includes all 12 content IDs in order, one title, one conclusion, and seven check IDs. Review links land on content IDs and return to the originating check.
 - Each check opens in Thai in a new session. Switching language before and after checking an answer changes the prompt, choices, feedback, and explanation together. It keeps the selected choice and result and leaves the other cards’ default intact. Selecting and checking a choice works with the keyboard alone, and the end panel’s counts match the cards’ states.
 - Keyboard-only use covers navigation, outline, source panel, all interaction states, and the full check flow. Source panels and dialogs announce focus changes and close with Escape.
-- At wide and narrow widths, the question, figure, controls, and Thai text are readable and not clipped. Verify regular and bold TH SarabunPSK, long Thai answers, keyboard focus, and high-contrast text. Respect reduced-motion settings, use shape/label in addition to color, and provide a text/data view for every visual result.
+- At wide and narrow widths (narrow widths are deferred for weeks after Week 9; see the scope update in [selected-design.md](../ux-ui/selected-design.md)), the question, figure, controls, and Thai text are readable and not clipped. Verify regular and bold TH SarabunPSK, long Thai answers, keyboard focus, and high-contrast text. Respect reduced-motion settings, use shape/label in addition to color, and provide a text/data view for every visual result.
 - Each main visual and quiz revisit agrees with its storyboard. Verify arithmetic against the source audit and identify synthetic or supplemental examples in the source drawer. Weeks 8 and 9 show unavailable slides as such. Exam claims follow the source audit. The 20-question statement for Weeks 11–12 comes from the lecturer. The overall format and the course-wide no-coding expectation are student-reported.
 
 For the first implementation pass, use Week 9 to prove navigation, the language switch, and the reusable diagram pattern. Then test the same shell with Week 12’s denser grid before producing the rest of the deck.

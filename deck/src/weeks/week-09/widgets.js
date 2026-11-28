@@ -1,5 +1,11 @@
-/* Week 9 widgets: decision trees. Storyboard: docs/html-slide-spec/week-09.md.
-   All reports, readings and scores are synthetic teaching data. */
+/* Week 9 widgets: decision trees, laid out as worked examples
+   (docs/ux-ui/selected-design.md). Content: docs/html-slide-spec/week-09.md.
+   All reports, readings and scores are synthetic teaching data.
+
+   Each widget keeps its own state and renders inputs, figure, equation and
+   takeaway from it. Figures are drawn at natural stage size on desktop
+   (1 SVG unit = 1 stage px, labels 32 px) and redrawn for a 320-unit phone
+   column (labels 22 px) when ctx.compact() is true. */
 (function () {
   "use strict";
 
@@ -15,23 +21,9 @@
   ];
   const REPORT_E = { id: "E", flagged: false, morning: true, outcome: null };
   const NAME = { R: "Recheck", U: "Routine" };
+  const yn = (v) => (v ? "yes" : "no");
 
   /* ---------- helpers ---------- */
-
-  /* An SVG canvas; `top` adds headroom so the corner tag never covers content. */
-  function stage(ctx, w, h, label, top = 0) {
-    const root = s("svg", { viewBox: `0 ${-top} ${w} ${h + top}`, role: "img", "aria-label": label, preserveAspectRatio: "xMidYMid meet" });
-    ctx.figure.appendChild(root);
-    return root;
-  }
-
-  function text(x, y, str, cls, anchor) {
-    return s("text", { x, y, class: cls || null, "text-anchor": anchor || "start", text: str });
-  }
-
-  function show(node, visible) {
-    node.style.display = visible ? "" : "none";
-  }
 
   /* A row of mutually exclusive buttons with aria-pressed. */
   function segment(ctx, label, options, initial, onChange) {
@@ -46,141 +38,230 @@
     return { set };
   }
 
-  /* A test or leaf node: box with centred text. kind = "test" | "leaf". */
-  function node(x, y, w, h, label, kind, cls) {
-    const g = s("g", { class: `node ${kind}` });
-    g.appendChild(s("rect", { x, y, width: w, height: h, rx: kind === "leaf" ? h / 2 : 6 }));
-    if (kind === "leaf") {
-      g.appendChild(F.marker(cls, x + 34, y + h / 2, 13));
-      g.appendChild(text(x + 56, y + h / 2 + 9, label, `leaf-word ${cls === "R" ? "c-recheck" : "c-routine"}`));
+  /* SVG text at an explicit size in user units. */
+  function T(x, y, str, fs, cls, anchor) {
+    return s("text", { x, y, class: cls || null, "text-anchor": anchor || "start", style: `font-size:${fs}px`, text: str });
+  }
+
+  /* A test node (rectangle), a leaf (pill with its class mark) or a plain box. */
+  function node(x, y, w, h, label, kind, k, fs) {
+    const g = s("g", { class: `node ${kind}${k ? " c-" + k : ""}` });
+    g.appendChild(s("rect", { x, y, width: w, height: h, rx: kind === "leaf" ? h / 2 : 8 }));
+    const cy = y + h / 2;
+    if (kind === "leaf" && k) {
+      const mr = fs * 0.36;
+      const tw = label ? label.length * fs * 0.37 : 0;
+      const total = mr * 2 + (label ? 10 + tw : 0);
+      const start = x + (w - total) / 2;
+      g.appendChild(F.marker(k, start + mr, cy, mr));
+      if (label) g.appendChild(T(start + mr * 2 + 10, cy + fs * 0.34, label, fs, k === "R" ? "c-recheck bold" : "c-routine bold"));
     } else {
-      g.appendChild(text(x + w / 2, y + h / 2 + 10, label, "node-word", "middle"));
+      g.appendChild(T(x + w / 2, cy + fs * 0.34, label, fs, kind === "test" ? "bold" : null, "middle"));
     }
     g.box = { x, y, w, h, top: [x + w / 2, y], bottom: [x + w / 2, y + h] };
     return g;
   }
 
-  function edge(from, to, label, side) {
+  function edge(from, to, label, side, fs) {
     const g = s("g", { class: "edge" });
     g.appendChild(s("line", { x1: from[0], y1: from[1], x2: to[0], y2: to[1] }));
-    const mx = (from[0] + to[0]) / 2 + (side === "left" ? -18 : 18);
-    const my = (from[1] + to[1]) / 2;
-    g.appendChild(text(mx, my, label, "edge-label", side === "left" ? "end" : "start"));
+    if (label) {
+      const dx = to[0] - from[0];
+      const dy = to[1] - from[1];
+      const len = Math.hypot(dx, dy) || 1;
+      const [nx, ny] = side === "left" ? [-dy / len, dx / len] : [dy / len, -dx / len];
+      const off = fs * 0.55;
+      const mx = (from[0] + to[0]) / 2 + nx * off;
+      const my = (from[1] + to[1]) / 2 + ny * off + fs * 0.3;
+      g.appendChild(T(mx, my, label, fs, "edge-label", side === "left" ? "end" : "start"));
+    }
     return g;
   }
 
-  function place(g, x, y) {
-    g.removeAttribute("transform");
-    g.style.transform = `translate(${x}px, ${y}px)`;
-  }
+  const ask = (text) => `<span class="ask">${text}</span>`;
+  const res = (text) => `<span class="t res">${text}</span>`;
 
   /* ---------- title ---------- */
 
   Deck.widget("w09-title-art", (ctx) => {
-    const svg = stage(ctx, 960, 500, "Reports A to D above two ways to sort them: Sensor flag and Morning shift. Both bins are still folded.");
-    REPORTS.forEach((r, i) => svg.appendChild(F.reportTag(r, 150 + i * 180, 10, { w: 130, h: 110, compact: true })));
-    [["Sensor flag", 60], ["Morning shift", 510]].forEach(([label, x]) => {
-      svg.appendChild(s("path", { class: "fold", d: `M480 150 C 480 180, ${x + 195} 170, ${x + 195} 205` }));
-      svg.appendChild(text(x + 195, 240, label, "rule-name", "middle"));
-      [0, 1].forEach((j) => {
-        const bx = x + 20 + j * 190;
-        svg.appendChild(s("path", { class: "folded-bin", d: `M${bx} 280 h160 v150 h-160 Z M${bx} 280 l80 40 l80 -40` }));
-        svg.appendChild(text(bx + 80, 395, j ? "No" : "Yes", "edge-label", "middle"));
-        svg.appendChild(text(bx + 80, 362, "?", "mark-unknown", "middle"));
+    function draw() {
+      ctx.figure.innerHTML = "";
+      const P = ctx.compact();
+      const W = P ? 320 : 820;
+      const H = P ? 296 : 330;
+      const fs = P ? 22 : 32;
+      const svg = F.canvas(ctx.figure, W, H, "Reports A to D above two folded ways to sort them: by sensor flag and by morning shift.");
+      const tw = P ? 66 : 150;
+      const th = P ? 64 : 100;
+      const gap = P ? 12 : 35;
+      const x0 = (W - (4 * tw + 3 * gap)) / 2;
+      REPORTS.forEach((r, i) => {
+        const x = x0 + i * (tw + gap);
+        const g = s("g", { class: "node box" });
+        g.appendChild(s("rect", { x, y: 0, width: tw, height: th, rx: 8 }));
+        g.appendChild(T(x + tw / 2, P ? 28 : 44, r.id, P ? 26 : 40, "bold", "middle"));
+        if (P) g.appendChild(F.marker(r.outcome, x + tw / 2, 48, 9));
+        else {
+          g.appendChild(F.marker(r.outcome, x + 28, 74, 11));
+          g.appendChild(T(x + 46, 84, NAME[r.outcome], fs, r.outcome === "R" ? "c-recheck" : "c-routine"));
+        }
+        svg.appendChild(g);
       });
-    });
+      let y = th + 8;
+      if (P) {
+        svg.append(F.marker("R", 66, 84, 8), T(80, 92, "Recheck", fs), F.marker("U", 186, 84, 8), T(200, 92, "Routine", fs));
+        y = 100;
+      }
+      const ruleY = P ? 150 : 196;
+      const binTop = P ? 166 : 218;
+      const binH = P ? 120 : 110;
+      const binW = P ? 66 : 140;
+      [["Sensor flag", W * 0.25], ["Morning shift", W * 0.75]].forEach(([label, cx]) => {
+        svg.appendChild(s("path", { class: "edge-path", d: `M${W / 2} ${y} C ${W / 2} ${y + 30}, ${cx} ${y + 10}, ${cx} ${ruleY - fs}`, fill: "none", stroke: "#8f8aa8", "stroke-width": 3 }));
+        svg.appendChild(T(cx, ruleY, label, fs, "bold", "middle"));
+        [0, 1].forEach((j) => {
+          const bx = cx + (j ? 6 : -6 - binW);
+          const g = s("g", { class: "bin" });
+          g.appendChild(s("rect", { x: bx, y: binTop, width: binW, height: binH, rx: 8 }));
+          g.appendChild(T(bx + binW / 2, binTop + binH * 0.48, "?", P ? 26 : 40, "mark-unknown", "middle"));
+          g.appendChild(T(bx + binW / 2, binTop + binH - (P ? 14 : 14), j ? "No" : "Yes", fs, "muted-text", "middle"));
+          svg.appendChild(g);
+        });
+      });
+    }
+    ctx.onLayout(draw);
+    draw();
   });
 
   /* ---------- c01: inputs and label ---------- */
 
   Deck.widget("w09-anatomy", (ctx) => {
-    const svg = stage(ctx, 960, 460, "Five report tags A to E. Each lists flagged, morning shift and outcome; E's outcome is unknown.");
-    const inputs = s("rect", { class: "band band-inputs", "data-band": "inputs", x: 10, y: 160, width: 940, height: 100, rx: 8 });
-    const label = s("rect", { class: "band band-label", "data-band": "label", x: 10, y: 270, width: 940, height: 72, rx: 8 });
-    const inText = text(14, 50, "Inputs, or features: flagged and morning shift", "band-text c-routine");
-    const labText = text(14, 430, "Label: the outcome. E’s label is what the tree must predict.", "band-text c-recheck");
-    [inputs, label, inText, labText].forEach((n) => show(n, false));
-    svg.append(inputs, label);
-    REPORTS.concat([REPORT_E]).forEach((r, i) => svg.appendChild(F.reportTag(r, 24 + i * 186, 90, { w: 168, h: 260 })));
-    svg.append(inText, labText);
-    const start = "Five reports. A to D have known outcomes; E’s outcome is still unknown.";
-    ctx.caption(start);
+    const plain = [
+      F.el("p", { html: "<strong>ID</strong>: names the report" }),
+      F.el("p", { html: "<strong>Flagged, Morning</strong>: what was measured" }),
+      F.el("p", { html: "<strong>Outcome</strong>: what happened" }),
+    ];
+    const split = [
+      F.el("p", { "data-band": "inputs", html: "<strong>Inputs (features)</strong>: Flagged, Morning" }),
+      F.el("p", { "data-band": "label", html: "<strong>Label</strong>: Outcome, Recheck or Routine" }),
+      F.el("p", { class: "muted", text: "The ID only identifies a report." }),
+    ];
+    ctx.input.append(F.el("h3", { text: "What a report holds" }), ...plain, ...split);
+
+    const table = F.el("table", { class: "data-table compact" });
+    const head = ["ID", "Flagged", "Morning", "Outcome"].map((h) => F.el("th", { scope: "col", text: h }));
+    table.appendChild(F.el("thead", {}, [F.el("tr", {}, head)]));
+    const body = F.el("tbody");
+    const cells = [];
+    REPORTS.concat([REPORT_E]).forEach((r) => {
+      const row = [
+        F.el("th", { scope: "row", text: r.id }),
+        F.el("td", { text: yn(r.flagged) }),
+        F.el("td", { text: yn(r.morning) }),
+        F.el("td", { html: r.outcome ? `${F.cm(r.outcome)}<span class="w-${r.outcome}">${NAME[r.outcome]}</span>` : `${F.cm("Q")}unknown` }),
+      ];
+      cells.push(row);
+      body.appendChild(F.el("tr", {}, row));
+    });
+    table.appendChild(body);
+    ctx.figure.appendChild(table);
+
+    let on = false;
+    function render() {
+      plain.forEach((p) => { p.hidden = on; });
+      split.forEach((p) => { p.hidden = !on; });
+      [head, ...cells].forEach((row) => {
+        row[1].classList.toggle("is-input", on);
+        row[2].classList.toggle("is-input", on);
+        row[3].classList.toggle("is-label", on);
+      });
+      if (on) {
+        ctx.equation(F.eq(["Inputs: Flagged, Morning", "→", "Label: Outcome", "·", "Report E: inputs known, label to predict"]));
+        ctx.caption("Inputs: flagged and morning shift. Label: the outcome, Recheck or Routine.");
+      } else {
+        ctx.equation(ask("Which columns can the tree learn from, and which one must it predict?"));
+        ctx.caption("Five reports. A to D have known outcomes; E’s outcome is still unknown.");
+      }
+    }
     const btn = ctx.button("Separate inputs and label", () => {
-      const on = btn.getAttribute("aria-pressed") !== "true";
+      on = !on;
       btn.setAttribute("aria-pressed", String(on));
-      [inputs, label, inText, labText].forEach((n) => show(n, on));
-      ctx.caption(on ? "Inputs: flagged and morning shift. Label: the outcome, Recheck or Routine. E’s label is the one to predict." : start);
+      render();
     }, { primary: true, pressed: false, role: "separate" });
+    render();
   });
 
   /* ---------- c02: follow one report ---------- */
 
   Deck.widget("w09-route", (ctx) => {
-    const svg = stage(ctx, 960, 470, "Tree: root asks Flag present. Yes leads to Recheck. No leads to Reading greater than 5, whose Yes leads to Recheck and No to Routine.");
-    const root = node(330, 20, 300, 76, "Flag present?", "test");
-    const leafA = node(60, 200, 230, 76, "Recheck", "leaf", "R");
-    const inner = node(560, 190, 300, 76, "Reading > 5?", "test");
-    const leafB = node(410, 380, 230, 76, "Recheck", "leaf", "R");
-    const leafC = node(700, 380, 230, 76, "Routine", "leaf", "U");
-    const eYes = edge(root.box.bottom, leafA.box.top, "Yes", "left");
-    const eNo = edge(root.box.bottom, inner.box.top, "No", "right");
-    const eYes2 = edge(inner.box.bottom, leafB.box.top, "Yes", "left");
-    const eNo2 = edge(inner.box.bottom, leafC.box.top, "No", "right");
-    svg.append(eYes, eNo, eYes2, eNo2, root, leafA, inner, leafB, leafC);
-    const chip = s("g", { class: "chip" }, [s("rect", { x: 14, y: 14, width: 250, height: 96, rx: 8 })]);
-    const chipText = [text(30, 52, "", "chip-line"), text(30, 92, "", "chip-line")];
-    chip.append(...chipText);
-    svg.appendChild(chip);
-    const tags = {
-      root: text(330, 124, "root", "role-tag"),
-      inner: text(870, 180, "internal node", "role-tag", "end"),
-      branch: text(0, 0, "branch", "role-tag"),
-      leaf: text(0, 0, "leaf", "role-tag"),
-    };
-    Object.values(tags).forEach((t) => { show(t, false); svg.appendChild(t); });
-
     const st = { flag: false, reading: 5, step: 0 };
+    const pFlag = F.el("p");
+    const pRead = F.el("p");
+    const pTest = F.el("p", { class: "muted" });
+    ctx.input.append(F.el("h3", { text: "Input report" }), pFlag, pRead, pTest);
+
     function path() {
-      if (st.flag) return [{ n: root, e: eYes, a: "Yes" }, { n: leafA, leaf: "Recheck" }];
+      if (st.flag) return [{ k: "root", a: "Yes" }, { k: "leafA", leaf: "Recheck" }];
       const up = st.reading > 5;
-      return [{ n: root, e: eNo, a: "No" }, { n: inner, e: up ? eYes2 : eNo2, a: up ? "Yes" : "No" }, { n: up ? leafB : leafC, leaf: up ? "Recheck" : "Routine" }];
+      return [{ k: "root", a: "No" }, { k: "inner", a: up ? "Yes" : "No" }, { k: up ? "leafB" : "leafC", leaf: up ? "Recheck" : "Routine" }];
     }
-    function startCaption() {
-      return `Report: ${st.flag ? "flagged" : "no flag"}, reading ${st.reading}. Press Step to start at the root.`;
-    }
-    function render() {
+
+    function draw() {
+      ctx.figure.innerHTML = "";
+      const P = ctx.compact();
+      const fs = P ? 22 : 32;
+      const L = P
+        ? { W: 320, H: 232, root: [70, 0, 180, 46], leafA: [0, 92, 132, 46], inner: [150, 92, 166, 46], leafB: [118, 186, 96, 46], leafC: [220, 186, 96, 46] }
+        : { W: 840, H: 300, root: [290, 0, 260, 62], leafA: [40, 120, 220, 62], inner: [470, 120, 280, 62], leafB: [400, 238, 200, 62], leafC: [630, 238, 200, 62] };
+      const svg = F.canvas(ctx.figure, L.W, L.H, "Tree: the root asks Flag present. Yes leads to Recheck. No leads to Reading greater than 5, whose Yes leads to Recheck and No to Routine.");
+      const n = {
+        root: node(...L.root, "Flag present?", "test", null, fs),
+        leafA: node(...L.leafA, "Recheck", "leaf", "R", fs),
+        inner: node(...L.inner, "Reading > 5?", "test", null, fs),
+        leafB: node(...L.leafB, "Recheck", "leaf", "R", fs),
+        leafC: node(...L.leafC, "Routine", "leaf", "U", fs),
+      };
+      const e = {
+        rootYes: edge(n.root.box.bottom, n.leafA.box.top, "Yes", "left", fs),
+        rootNo: edge(n.root.box.bottom, n.inner.box.top, "No", "right", fs),
+        innerYes: edge(n.inner.box.bottom, n.leafB.box.top, "Yes", "left", fs),
+        innerNo: edge(n.inner.box.bottom, n.leafC.box.top, "No", "right", fs),
+      };
+      svg.append(...Object.values(e), ...Object.values(n));
       const p = path();
-      [root, leafA, inner, leafB, leafC].forEach((n) => n.classList.remove("is-visited", "is-current"));
-      [eYes, eNo, eYes2, eNo2].forEach((e) => e.classList.remove("is-taken"));
-      Object.values(tags).forEach((t) => show(t, false));
-      chipText[0].textContent = `Flag: ${st.flag ? "yes" : "no"}`;
-      chipText[1].textContent = `Reading: ${st.reading}`;
-      readingOut.textContent = String(st.reading);
       p.slice(0, st.step).forEach((stepInfo, i) => {
-        stepInfo.n.classList.add("is-visited");
-        if (i === st.step - 1) stepInfo.n.classList.add("is-current");
-        if (stepInfo.e && i < st.step - 1) stepInfo.e.classList.add("is-taken");
+        n[stepInfo.k].classList.add("is-visited");
+        if (i === st.step - 1) n[stepInfo.k].classList.add("is-current");
+        if (stepInfo.a && i < st.step - 1) {
+          const which = stepInfo.k === "root" ? (stepInfo.a === "Yes" ? "rootYes" : "rootNo") : stepInfo.a === "Yes" ? "innerYes" : "innerNo";
+          e[which].classList.add("is-taken");
+        }
       });
-      if (st.step >= 1) show(tags.root, true);
-      if (st.step >= 2 && !st.flag) show(tags.inner, true);
-      if (st.step >= 2) {
-        const taken = p[0].e.querySelector("text");
-        tags.branch.setAttribute("x", Number(taken.getAttribute("x")) + (p[0].a === "Yes" ? -60 : 60));
-        tags.branch.setAttribute("y", Number(taken.getAttribute("y")) + 30);
-        tags.branch.setAttribute("text-anchor", p[0].a === "Yes" ? "end" : "start");
-        show(tags.branch, true);
-      }
-      const last = p[st.step - 1];
-      if (last && last.leaf) {
-        tags.leaf.setAttribute("x", last.n.box.x + last.n.box.w / 2);
-        tags.leaf.setAttribute("y", last.n.box.y + last.n.box.h + 30);
-        tags.leaf.setAttribute("text-anchor", "middle");
-        show(tags.leaf, true);
-      }
+    }
+
+    function render() {
+      pFlag.textContent = `Flag present: ${st.flag ? "Yes" : "No"}`;
+      pRead.textContent = `Reading: ${st.reading}`;
+      pTest.textContent = st.flag ? "The flag decides at the root; the reading is not needed." : `Strict test: ${st.reading} > 5 is ${st.reading > 5 ? "true" : "false"}.`;
+      readingOut.textContent = String(st.reading);
+      draw();
+      const p = path();
       stepBtn.disabled = st.step >= p.length;
-      if (st.step === 0) ctx.caption(startCaption());
-      else if (last.leaf) ctx.caption(`Leaf: ${last.leaf}. Path: ${p.filter((x) => x.a).map((x) => x.a).join(", then ")}.`);
-      else if (last.n === root) ctx.caption(`Root node: “Flag present?” ${last.a}, so the report takes the ${last.a} branch.`);
+      if (st.step === 0) {
+        ctx.equation(ask("Press Step to start at the root."));
+        ctx.caption(`Report: ${st.flag ? "flagged" : "no flag"}, reading ${st.reading}. Press Step to start at the root.`);
+        return;
+      }
+      const parts = [];
+      p.slice(0, st.step).forEach((x) => {
+        if (x.k === "root") parts.push("Root “Flag present?”", `→ ${x.a}`);
+        else if (x.k === "inner") parts.push("→ internal node “Reading > 5?”", `→ ${x.a}`);
+        else parts.push(`→ leaf: ${x.leaf}`);
+      });
+      ctx.equation(F.eq(parts));
+      const last = p[st.step - 1];
+      if (last.leaf) ctx.caption(`Leaf: ${last.leaf}. Path: ${p.filter((x) => x.a).map((x) => x.a).join(", then ")}.`);
+      else if (last.k === "root") ctx.caption(`Root node: “Flag present?” ${last.a}, so the report takes the ${last.a} branch.`);
       else ctx.caption(`Internal node: “Reading > 5?” ${st.reading} ${st.reading > 5 ? "is" : "is not"} greater than 5, so it takes the ${last.a} branch.`);
     }
 
@@ -195,288 +276,344 @@
     ctx.button("+", () => { st.reading = Math.min(9, st.reading + 1); st.step = 0; render(); }, { parent: g, role: "reading-up", label: "Raise the reading" });
     const stepBtn = ctx.button("Step", () => { st.step += 1; render(); }, { primary: true, role: "step" });
     ctx.button("Show path", () => { st.step = path().length; render(); }, { role: "show-path" });
+    ctx.onLayout(draw);
     render();
   });
 
   /* ---------- c03: two trees, same records ---------- */
 
   Deck.widget("w09-two-trees", (ctx) => {
-    const svg = stage(ctx, 960, 520, "Tree 1 tests Flag only. Tree 2 tests Morning shift, then Flag in both branches.");
-    svg.append(text(20, 36, "Tree 1", "tree-name"), text(500, 36, "Tree 2", "tree-name"));
-    svg.appendChild(s("line", { class: "divider", x1: 470, y1: 20, x2: 470, y2: 420 }));
-    // Tree 1
-    const t1 = node(135, 60, 180, 64, "Flag?", "test");
-    const t1R = node(20, 220, 190, 64, "Recheck", "leaf", "R");
-    const t1U = node(240, 220, 200, 64, "Routine", "leaf", "U");
-    const t1y = edge(t1.box.bottom, t1R.box.top, "Yes", "left");
-    const t1n = edge(t1.box.bottom, t1U.box.top, "No", "right");
-    // Tree 2
-    const t2 = node(620, 60, 220, 64, "Morning?", "test");
-    const m1 = node(495, 190, 190, 64, "Flag?", "test");
-    const m2 = node(770, 190, 180, 64, "Flag?", "test");
-    const l = [
-      node(480, 330, 112, 56, "Re", "leaf", "R"), node(604, 330, 112, 56, "Ro", "leaf", "U"),
-      node(724, 330, 112, 56, "Re", "leaf", "R"), node(846, 330, 112, 56, "Ro", "leaf", "U"),
-    ];
-    const e2 = {
-      my: edge(t2.box.bottom, m1.box.top, "Yes", "left"), mn: edge(t2.box.bottom, m2.box.top, "No", "right"),
-      ay: edge(m1.box.bottom, l[0].box.top, "Yes", "left"), an: edge(m1.box.bottom, l[1].box.top, "No", "right"),
-      by: edge(m2.box.bottom, l[2].box.top, "Yes", "left"), bn: edge(m2.box.bottom, l[3].box.top, "No", "right"),
-    };
-    svg.append(t1y, t1n, ...Object.values(e2), t1, t1R, t1U, t2, m1, m2, ...l);
-    svg.appendChild(text(480, 410, "Re = Recheck, Ro = Routine", "edge-label"));
-    const tally1 = text(20, 470, "", "tally");
-    const tally2 = text(500, 470, "", "tally");
-    svg.append(tally1, tally2);
+    const st = { next: 0 };
+    const rows = REPORTS.map((r) => F.el("div", { class: "report-row", html: `${F.cm(r.outcome)}<span class="rid">${r.id}</span><span>flag ${yn(r.flagged)}, morning ${yn(r.morning)}</span>` }));
+    ctx.input.append(F.el("h3", { text: "Reports A to D" }), F.el("div", { class: "report-list" }, rows));
 
-    const all = [t1, t1R, t1U, t2, m1, m2, ...l];
-    const edges = [t1y, t1n, ...Object.values(e2)];
-    const st = { next: 0, tests1: 0, tests2: 0, ok1: 0, ok2: 0 };
-    function tally() {
-      tally1.textContent = `${st.tests1} tests · ${st.ok1} of 4 correct`;
-      tally2.textContent = `${st.tests2} tests · ${st.ok2} of 4 correct`;
+    function draw() {
+      ctx.figure.innerHTML = "";
+      const P = ctx.compact();
+      const fs = P ? 22 : 32;
+      const L = P
+        ? {
+            W: 320, H: 420, t1: [0, 22], t2: [0, 186],
+            r1: [110, 32, 100, 40], l1: [[20, 104, 130, 40], [170, 104, 130, 40]],
+            r2: [100, 198, 120, 40], m: [[20, 272, 110, 40], [190, 272, 110, 40]],
+            l2: [[4, 346, 70, 40], [80, 346, 70, 40], [170, 346, 70, 40], [246, 346, 70, 40]],
+          }
+        : {
+            W: 960, H: 304, t1: [0, 30], t2: [385, 30],
+            r1: [95, 44, 150, 56], l1: [[0, 146, 165, 56], [180, 146, 165, 56]],
+            r2: [580, 44, 190, 56], m: [[449, 146, 150, 56], [754, 146, 150, 56]],
+            l2: [[382, 248, 136, 56], [524, 248, 136, 56], [684, 248, 136, 56], [824, 248, 132, 56]],
+          };
+      const svg = F.canvas(ctx.figure, L.W, L.H, "Tree 1 tests Flag only. Tree 2 tests Morning shift, then Flag in both branches.");
+      svg.append(T(...L.t1, "Tree 1", fs, "muted-text bold"), T(...L.t2, "Tree 2", fs, "muted-text bold"));
+      if (!P) svg.appendChild(s("line", { x1: 362, y1: 10, x2: 362, y2: 300, stroke: "#dcd8e8", "stroke-width": 3 }));
+      const leafLabel = (k) => (P ? "" : NAME[k]);
+      const t1 = node(...L.r1, "Flag?", "test", null, fs);
+      const t1R = node(...L.l1[0], leafLabel("R"), "leaf", "R", fs);
+      const t1U = node(...L.l1[1], leafLabel("U"), "leaf", "U", fs);
+      const t2 = node(...L.r2, "Morning?", "test", null, fs);
+      const m1 = node(...L.m[0], "Flag?", "test", null, fs);
+      const m2 = node(...L.m[1], "Flag?", "test", null, fs);
+      const l = L.l2.map((b, i) => node(...b, leafLabel(i % 2 ? "U" : "R"), "leaf", i % 2 ? "U" : "R", fs));
+      const e = {
+        t1y: edge(t1.box.bottom, t1R.box.top, "Yes", "left", fs), t1n: edge(t1.box.bottom, t1U.box.top, "No", "right", fs),
+        my: edge(t2.box.bottom, m1.box.top, "Yes", "left", fs), mn: edge(t2.box.bottom, m2.box.top, "No", "right", fs),
+        ay: edge(m1.box.bottom, l[0].box.top, P ? "" : "Yes", "left", fs), an: edge(m1.box.bottom, l[1].box.top, P ? "" : "No", "right", fs),
+        by: edge(m2.box.bottom, l[2].box.top, P ? "" : "Yes", "left", fs), bn: edge(m2.box.bottom, l[3].box.top, P ? "" : "No", "right", fs),
+      };
+      svg.append(...Object.values(e), t1, t1R, t1U, t2, m1, m2, ...l);
+      if (P) svg.append(F.marker("R", 70, 408, 8), T(84, 416, "Recheck", fs), F.marker("U", 190, 408, 8), T(204, 416, "Routine", fs));
+      const r = REPORTS[st.next - 1];
+      if (r) {
+        const p1 = r.flagged ? [t1, e.t1y, t1R] : [t1, e.t1n, t1U];
+        const p2 = r.morning
+          ? [t2, e.my, m1, r.flagged ? e.ay : e.an, r.flagged ? l[0] : l[1]]
+          : [t2, e.mn, m2, r.flagged ? e.by : e.bn, r.flagged ? l[2] : l[3]];
+        [...p1, ...p2].forEach((x) => x.classList.add(x.classList.contains("edge") ? "is-taken" : "is-visited"));
+      }
     }
-    function trace(r) {
-      all.forEach((n) => n.classList.remove("is-visited"));
-      edges.forEach((e) => e.classList.remove("is-taken"));
-      const p1 = r.flagged ? [t1, t1y, t1R] : [t1, t1n, t1U];
-      const mid = r.morning ? m1 : m2;
-      const p2 = r.morning
-        ? [t2, e2.my, m1, r.flagged ? e2.ay : e2.an, r.flagged ? l[0] : l[1]]
-        : [t2, e2.mn, m2, r.flagged ? e2.by : e2.bn, r.flagged ? l[2] : l[3]];
-      [...p1, ...p2].forEach((x) => x.classList.add(x.classList.contains("edge") ? "is-taken" : "is-visited"));
-      st.tests1 += 1;
-      st.tests2 += 2;
-      st.ok1 += 1;
-      st.ok2 += 1;
-      return mid;
-    }
-    function runNext() {
-      if (st.next >= REPORTS.length) return;
-      const r = REPORTS[st.next];
-      trace(r);
-      st.next += 1;
-      tally();
+
+    function render() {
+      rows.forEach((row, i) => row.classList.toggle("is-current", i === st.next - 1));
+      draw();
       nextBtn.disabled = allBtn.disabled = st.next >= REPORTS.length;
-      if (st.next >= REPORTS.length) finish();
-      else ctx.caption(`Report ${r.id} (${NAME[r.outcome]}): Tree 1 uses 1 test and Tree 2 uses 2. Both predict ${NAME[r.outcome]}.`);
+      if (st.next === 0) {
+        ctx.equation(ask("Predict which tree needs fewer tests, then run the reports."));
+        ctx.caption("Reports A to D are ready. Predict which tree needs fewer tests, then run them.");
+      } else if (st.next < REPORTS.length) {
+        const r = REPORTS[st.next - 1];
+        ctx.equation(F.eq([`Report ${r.id}:`, "Tree 1 → 1 test", "·", "Tree 2 → 2 tests", `→ both predict ${NAME[r.outcome]}`]));
+        ctx.caption(`Report ${r.id} (${NAME[r.outcome]}): Tree 1 uses 1 test and Tree 2 uses 2. Both predict ${NAME[r.outcome]}.`);
+      } else {
+        ctx.equation(F.eq(["Tests used:", "Tree 1 = 1 + 1 + 1 + 1 = 4", "·", res("Tree 2 = 2 + 2 + 2 + 2 = 8")]));
+        ctx.caption("All four reports done. Both trees predict every label. Tree 1 used 4 tests in total; Tree 2 used 8.");
+      }
     }
-    function finish() {
-      ctx.caption("All four reports done. Both trees predict every label. Tree 1 used 4 tests in total; Tree 2 used 8.");
-    }
-    const nextBtn = ctx.button("Run next report", runNext, { primary: true, role: "run-next" });
-    const allBtn = ctx.button("Run all", () => { while (st.next < REPORTS.length) runNext(); }, { role: "run-all" });
-    tally();
-    ctx.caption("Reports A to D are ready. Predict which tree needs fewer tests, then run them.");
+    const nextBtn = ctx.button("Run next report", () => { if (st.next < REPORTS.length) st.next += 1; render(); }, { primary: true, role: "run-next" });
+    const allBtn = ctx.button("Run all", () => { st.next = REPORTS.length; render(); }, { role: "run-all" });
+    ctx.onLayout(draw);
+    render();
   });
 
   /* ---------- c04: entropy curve ---------- */
 
   Deck.widget("w09-entropy", (ctx) => {
-    const svg = stage(ctx, 960, 500, "Eight report tiles beside the binary entropy curve, from 0 bits at a pure group to 1 bit at an even mix.");
-    svg.appendChild(text(30, 90, "Eight reports", "tree-name"));
-    const tiles = s("g");
-    svg.appendChild(tiles);
-    const X0 = 470, Y0 = 430, W = 450, H = 340;
-    const px = (p) => X0 + p * W;
-    const py = (h) => Y0 - h * H;
-    svg.append(
-      s("line", { class: "axis", x1: X0, y1: Y0, x2: X0 + W, y2: Y0 }),
-      s("line", { class: "axis", x1: X0, y1: Y0, x2: X0, y2: Y0 - H - 10 }),
-      text(X0, Y0 - H - 24, "Entropy (bits)", "axis-title"),
-      text(X0 + W, Y0 + 62, "Share of Recheck", "axis-title", "end")
+    const st = { r: 0 };
+    const pR = F.el("p");
+    const pU = F.el("p");
+    const strip = F.el("div");
+    ctx.input.append(
+      F.el("h3", { text: "Class mix" }),
+      strip,
+      F.el("p", { class: "legend", html: `${F.cm("R")}Recheck ${F.cm("U")}Routine` }),
+      pR,
+      pU,
+      F.el("p", { class: "muted", html: "H = −Σ p log<sub>2</sub> p" })
     );
-    [0, 0.25, 0.5, 0.75, 1].forEach((t) => svg.appendChild(text(px(t), Y0 + 30, String(t), "tick", "middle")));
-    [0, 0.5, 1].forEach((t) => svg.appendChild(text(X0 - 12, py(t) + 8, String(t), "tick", "end")));
-    let d = "";
-    for (let i = 0; i <= 100; i++) {
-      const p = i / 100;
-      d += `${i ? "L" : "M"}${px(p).toFixed(1)} ${py(F.entropy([p, 1 - p])).toFixed(1)} `;
-    }
-    svg.appendChild(s("path", { class: "curve", d }));
-    const guideV = s("line", { class: "guide" });
-    const guideH = s("line", { class: "guide" });
-    const dot = s("circle", { class: "dot", r: 10 });
-    const readout = text(0, 0, "", "readout-svg");
-    svg.append(guideV, guideH, dot, readout);
 
-    function set(r) {
-      tiles.innerHTML = "";
-      for (let i = 0; i < 8; i++) tiles.appendChild(F.tile(i < r ? "R" : "U", 30 + (i % 4) * 86, 120 + Math.floor(i / 4) * 92, 72));
-      const p = r / 8;
-      const h = F.entropy([r, 8 - r]);
-      dot.setAttribute("cx", px(p));
-      dot.setAttribute("cy", py(h));
-      Object.entries({ x1: px(p), x2: px(p), y1: Y0, y2: py(h) }).forEach(([k, v]) => guideV.setAttribute(k, v));
-      Object.entries({ x1: X0, x2: px(p), y1: py(h), y2: py(h) }).forEach(([k, v]) => guideH.setAttribute(k, v));
-      readout.textContent = `H ≈ ${F.fmt(h)}`;
-      // Keep the readout off the curve: left of the dot on the rising side.
-      const left = (p >= 0.15 && p <= 0.5) || p > 0.85;
-      readout.setAttribute("text-anchor", left ? "end" : "start");
-      readout.setAttribute("x", px(p) + (left ? -18 : 18));
-      readout.setAttribute("y", Math.max(py(h) - 18, 60));
-      const msg = {
-        0: "0 of 8 Recheck: every report has the same label, so entropy is 0 bits.",
-        2: "2 of 8 Recheck: entropy ≈ 0.811 bits.",
-        4: "4 of 8 Recheck: an even mix, so entropy is 1 bit, its maximum.",
-        6: "6 of 8 Recheck: entropy ≈ 0.811 bits, the same as 2 of 8.",
-        8: "8 of 8 Recheck: one label again, so entropy is 0 bits.",
-      };
-      ctx.caption(msg[r]);
+    function draw() {
+      ctx.figure.innerHTML = "";
+      const phone = ctx.compact();
+      const G = phone
+        ? { w: 320, h: 236, x0: 44, x1: 300, y0: 186, y1: 46, tickY: 214, titleY: 24, axisY: 236, fs: 22 }
+        : { w: 760, h: 320, x0: 90, x1: 730, y0: 240, y1: 60, tickY: 280, titleY: 34, axisY: 316, fs: 32 };
+      const svg = F.canvas(ctx.figure, G.w, G.h, "Binary entropy curve: 0 bits at a pure group, 1 bit at an even mix.");
+      const px = (p) => G.x0 + p * (G.x1 - G.x0);
+      const py = (h) => G.y0 - h * (G.y0 - G.y1);
+      svg.append(
+        s("line", { class: "axis", x1: G.x0, y1: G.y0, x2: G.x1, y2: G.y0 }),
+        s("line", { class: "axis", x1: G.x0, y1: G.y0, x2: G.x0, y2: G.y1 - 8 }),
+        T(G.x0 + 12, G.titleY, "Entropy (bits)", G.fs, "muted-text"),
+        T(G.x0 - 12, py(1) + G.fs * 0.35, "1", G.fs, "muted-text", "end"),
+        T(G.x0 - 12, py(0) + G.fs * 0.35, "0", G.fs, "muted-text", "end"),
+        T(px(0), G.tickY, "0", G.fs, "muted-text", "middle"),
+        T(px(0.5), G.tickY, "0.5", G.fs, "muted-text", "middle"),
+        T(px(1), G.tickY, "1", G.fs, "muted-text", "middle"),
+        T(px(0.5), G.axisY, "Fraction Recheck", G.fs, "muted-text", "middle")
+      );
+      let d = "";
+      for (let i = 0; i <= 100; i++) d += `${i ? "L" : "M"}${px(i / 100).toFixed(1)} ${py(F.entropy([i, 100 - i])).toFixed(1)} `;
+      svg.appendChild(s("path", { class: "curve", d }));
+      const p = st.r / 8;
+      const h = F.entropy([st.r, 8 - st.r]);
+      svg.append(
+        s("line", { class: "guide", x1: px(p), y1: G.y0, x2: px(p), y2: py(h) }),
+        s("circle", { class: "dot", cx: px(p), cy: py(h), r: phone ? 7 : 10 }),
+        T(G.x1, G.titleY, `H ${h === 0 || h === 1 ? "=" : "≈"} ${F.fmt(h)}`, G.fs, "result-text", "end")
+      );
     }
-    segment(ctx, "Recheck out of 8", [0, 2, 4, 6, 8].map((v) => ({ value: v, text: String(v), role: `r-${v}` })), 0, set);
-    set(0);
+
+    const TERMS = {
+      0: [["H = −(1&nbsp;log<sub>2</sub>&nbsp;1)", "= 0 bits"], "Recheck has p = 0 and contributes 0."],
+      2: [["H = −(0.25&nbsp;log<sub>2</sub>&nbsp;0.25", "+ 0.75&nbsp;log<sub>2</sub>&nbsp;0.75)", "≈ 0.811 bits"], ""],
+      4: [["H = −(0.5&nbsp;log<sub>2</sub>&nbsp;0.5", "+ 0.5&nbsp;log<sub>2</sub>&nbsp;0.5)", "= 1 bit"], ""],
+      6: [["H = −(0.75&nbsp;log<sub>2</sub>&nbsp;0.75", "+ 0.25&nbsp;log<sub>2</sub>&nbsp;0.25)", "≈ 0.811 bits"], ""],
+      8: [["H = −(1&nbsp;log<sub>2</sub>&nbsp;1)", "= 0 bits"], "Routine has p = 0 and contributes 0."],
+    };
+    const MSG = {
+      0: "0 of 8 Recheck: every report has the same label, so entropy is 0 bits.",
+      2: "2 of 8 Recheck: entropy ≈ 0.811 bits.",
+      4: "4 of 8 Recheck: an even mix, so entropy is 1 bit, its maximum.",
+      6: "6 of 8 Recheck: entropy ≈ 0.811 bits, the same as 2 of 8.",
+      8: "8 of 8 Recheck: one label again, so entropy is 0 bits.",
+    };
+    function render() {
+      strip.replaceChildren(F.markStrip(Array.from({ length: 8 }, (_, i) => (i < st.r ? "R" : "U"))));
+      pR.innerHTML = `p(Recheck) = ${st.r}/8 = ${F.fmt(st.r / 8, 2)}`;
+      pU.innerHTML = `p(Routine) = ${8 - st.r}/8 = ${F.fmt((8 - st.r) / 8, 2)}`;
+      draw();
+      const [parts, note] = TERMS[st.r];
+      ctx.equation(F.eq(parts) + (note ? ` <span class="t op">·</span> <span class="t ask">${note}</span>` : ""));
+      ctx.caption(MSG[st.r]);
+    }
+    segment(ctx, "Recheck out of 8", [0, 2, 4, 6, 8].map((v) => ({ value: v, text: String(v), role: `r-${v}` })), 0, (v) => {
+      st.r = v;
+      render();
+    });
+    ctx.onLayout(draw);
+    render();
   });
 
   /* ---------- c05: compare two splits ---------- */
 
   Deck.widget("w09-split-compare", (ctx) => {
-    const svg = stage(ctx, 960, 520, "A parent group of reports A to D above two branch bins, Yes and No.", 30);
-    svg.appendChild(s("rect", { class: "parent-box", x: 180, y: 6, width: 600, height: 168, rx: 8 }));
-    svg.appendChild(text(480, 36, "Parent: 2 Recheck, 2 Routine · entropy 1 bit", "box-title", "middle"));
-    svg.append(
-      s("path", { class: "fold", d: "M480 176 L480 214 L240 214 L240 296" }),
-      s("path", { class: "fold", d: "M480 214 L720 214 L720 296" })
-    );
-    const question = text(480, 252, "Choose a question", "rule-name", "middle");
-    svg.appendChild(question);
-    const bins = [0, 1].map((j) => {
-      const g = s("g", { class: "bin" });
-      const x = 40 + j * 480;
-      g.appendChild(s("rect", { x, y: 300, width: 400, height: 210, rx: 8 }));
-      const head = text(x + 200, 334, j ? "No" : "Yes", "box-title", "middle");
-      const ent = text(x + 200, 496, "", "bin-entropy", "middle");
-      g.append(head, ent);
-      g.head = head;
-      g.ent = ent;
-      g.x = x;
-      svg.appendChild(g);
-      return g;
-    });
     const SPLITS = {
       flag: { name: "Flag", q: "Flag present?", key: "flagged" },
       morning: { name: "Morning shift", q: "Morning shift?", key: "morning" },
     };
-    const tags = REPORTS.map((r, i) => {
-      const g = F.reportTag(r, 0, 0, { w: 128, h: 104, compact: true });
-      g.setAttribute("tabindex", "0");
-      g.setAttribute("role", "button");
-      g.setAttribute("aria-label", `Report ${r.id}: flagged ${r.flagged ? "yes" : "no"}, morning ${r.morning ? "yes" : "no"}, ${NAME[r.outcome]}. Show where it goes.`);
-      g.home = [205 + i * 142, 54];
-      place(g, ...g.home);
-      g.addEventListener("click", () => traceOne(r));
-      g.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          traceOne(r);
-        }
+    const st = { split: null, sorted: false, target: null };
+    const buttons = REPORTS.map((r) => {
+      const b = F.el("button", {
+        type: "button",
+        class: "report-btn",
+        "data-report": r.id,
+        "aria-label": `Report ${r.id}: flagged ${yn(r.flagged)}, morning ${yn(r.morning)}, ${NAME[r.outcome]}. Show where it goes.`,
+        html: `${F.cm(r.outcome)}<span class="rid">${r.id}</span><span>flag ${yn(r.flagged)}, morning ${yn(r.morning)}</span>`,
       });
-      svg.appendChild(g);
-      return g;
+      b.addEventListener("click", () => traceOne(r));
+      return b;
     });
-    const st = { split: null, sorted: false };
+    ctx.input.append(
+      F.el("h3", { text: "Parent: reports A to D" }),
+      F.el("div", { class: "report-list" }, buttons),
+      F.el("p", { class: "muted", text: "2 Recheck, 2 Routine: entropy 1 bit. Select a report to see its branch." })
+    );
+
     function groups() {
       const key = SPLITS[st.split].key;
       return [REPORTS.filter((r) => r[key]), REPORTS.filter((r) => !r[key])];
     }
-    function reset() {
-      st.sorted = false;
-      tags.forEach((g) => place(g, ...g.home));
-      bins.forEach((b) => { b.ent.textContent = ""; b.classList.remove("is-target"); });
+    const hOf = (grp) => F.fmt(F.entropy([grp.filter((r) => r.outcome === "R").length, grp.filter((r) => r.outcome === "U").length]));
+
+    function draw() {
+      ctx.figure.innerHTML = "";
+      const P = ctx.compact();
+      const fs = P ? 22 : 32;
+      const L = P
+        ? { W: 320, H: 246, qY: 22, binY: 40, binH: 200, bins: [0, 165], binW: 155, headY: 72, chipY: 92, chipW: 66, chipH: 52, chipDX: 8, chipStep: 74, hY: 224 }
+        : { W: 780, H: 300, qY: 30, binY: 70, binH: 226, bins: [10, 400], binW: 370, headY: 112, chipY: 140, chipW: 140, chipH: 72, chipDX: 40, chipStep: 170, hY: 272 };
+      const svg = F.canvas(ctx.figure, L.W, L.H, "Two branch bins, Yes and No, for the chosen question.");
+      svg.appendChild(T(L.W / 2, L.qY, st.split ? SPLITS[st.split].q : "Choose a question", fs, "bold", "middle"));
+      const gs = st.split && st.sorted ? groups() : [[], []];
+      L.bins.forEach((bx, j) => {
+        svg.appendChild(s("line", { class: "axis", x1: L.W / 2, y1: L.qY + 10, x2: bx + L.binW / 2, y2: L.binY, "stroke-width": 2 }));
+        const g = s("g", { class: "bin" + (st.target === j ? " is-target" : "") });
+        g.appendChild(s("rect", { x: bx, y: L.binY, width: L.binW, height: L.binH, rx: 8 }));
+        g.appendChild(T(bx + L.binW / 2, L.headY, st.split ? `${SPLITS[st.split].name === "Flag" ? "Flag" : "Morning"}: ${j ? "no" : "yes"}` : j ? "No" : "Yes", fs, "muted-text", "middle"));
+        gs[j].forEach((r, k) => {
+          const cx = bx + L.chipDX + k * L.chipStep;
+          const chip = s("g", { class: "node box" });
+          chip.appendChild(s("rect", { x: cx, y: L.chipY, width: L.chipW, height: L.chipH, rx: 8 }));
+          chip.appendChild(T(cx + L.chipW * 0.36, L.chipY + L.chipH / 2 + fs * 0.34, r.id, fs, "bold", "middle"));
+          chip.appendChild(F.marker(r.outcome, cx + L.chipW * 0.7, L.chipY + L.chipH / 2, fs * 0.36));
+          g.appendChild(chip);
+        });
+        if (gs[j].length) g.appendChild(T(bx + L.binW / 2, L.hY, `H = ${hOf(gs[j])}`, fs, "result-text", "middle"));
+        svg.appendChild(g);
+      });
     }
+
     function traceOne(r) {
-      bins.forEach((b) => b.classList.remove("is-target"));
+      buttons.forEach((b) => b.classList.toggle("is-current", b.getAttribute("data-report") === r.id));
       if (!st.split) {
+        st.target = null;
+        draw();
         ctx.caption("Choose a question first, then trace a report.");
         return;
       }
       const yes = r[SPLITS[st.split].key];
-      bins[yes ? 0 : 1].classList.add("is-target");
+      st.target = yes ? 0 : 1;
+      draw();
       ctx.caption(`Report ${r.id} goes to the ${yes ? "Yes" : "No"} branch under ${SPLITS[st.split].name}.`);
     }
+
     function sort() {
       if (!st.split) return;
-      const gs = groups();
-      gs.forEach((grp, j) => {
-        grp.forEach((r, k) => place(tags[REPORTS.indexOf(r)], bins[j].x + 52 + k * 168, 356));
-        bins[j].ent.textContent = `entropy ${F.fmt(F.entropy([grp.filter((r) => r.outcome === "R").length, grp.filter((r) => r.outcome === "U").length]))}`;
-      });
       st.sorted = true;
+      st.target = null;
+      draw();
+      const gs = groups();
       const set = (grp) => `{${grp.map((r) => r.id).join(", ")}}`;
-      const [a, b] = gs.map((grp) => F.fmt(F.entropy([grp.filter((r) => r.outcome === "R").length, grp.filter((r) => r.outcome === "U").length])));
+      const [a, b] = gs.map(hOf);
+      ctx.equation(F.eq([`${SPLITS[st.split].name}: ${set(gs[0])} → H = ${a}`, "·", `${set(gs[1])} → H = ${b}`]));
       ctx.caption(`Split on ${SPLITS[st.split].name}: ${set(gs[0])} entropy ${a} and ${set(gs[1])} entropy ${b}. ${a === "0" ? "Both groups are pure." : "Both groups stay mixed."}`);
     }
+
     segment(ctx, "Split on", [
       { value: "flag", text: "Flag", role: "split-flag" },
       { value: "morning", text: "Morning shift", role: "split-morning" },
     ], null, (v) => {
       st.split = v;
-      reset();
-      question.textContent = SPLITS[v].q;
-      bins[0].head.textContent = `${SPLITS[v].name}: yes`;
-      bins[1].head.textContent = `${SPLITS[v].name}: no`;
+      st.sorted = false;
+      st.target = null;
       sortBtn.disabled = false;
+      draw();
+      ctx.equation(ask(`${SPLITS[v].name} chosen. Predict how mixed each group will be, then sort.`));
       ctx.caption(`${SPLITS[v].name} chosen. Predict how mixed each group will be, then sort the reports.`);
     });
     const sortBtn = ctx.button("Sort reports", sort, { primary: true, role: "sort" });
     sortBtn.disabled = true;
+    ctx.onLayout(draw);
+    draw();
+    ctx.equation(ask("Choose a question, predict how mixed each group will be, then sort."));
     ctx.caption("Parent group: A and B are Recheck, C and D are Routine, so entropy is 1 bit. Choose a question.");
   });
 
   /* ---------- c06: weight the children ---------- */
 
   Deck.widget("w09-weighting", (ctx) => {
-    const svg = stage(ctx, 960, 480, "Two child groups after a split: 2 Recheck on the left, 2 Recheck and 4 Routine on the right.");
     const H = F.entropy([2, 4]);
-    const kids = [
-      { name: "Left child", n: 2, tiles: ["R", "R"], h: 0 },
-      { name: "Right child", n: 6, tiles: ["R", "R", "U", "U", "U", "U"], h: H },
+    const KIDS = [
+      { name: "Left", n: 2, marks: ["R", "R"], h: 0, share: "2/8" },
+      { name: "Right", n: 6, marks: ["R", "R", "U", "U", "U", "U"], h: H, share: "6/8" },
     ];
-    const cards = kids.map((k) => {
-      const g = s("g", { class: "child-card" });
-      g.rect = s("rect", { y: 40, height: 290, rx: 8 });
-      g.title = text(0, 82, k.name, "box-title");
-      g.count = text(0, 118, `${k.n} reports`, "tick");
-      g.tiles = s("g");
-      g.ent = text(0, 268, `entropy ${F.fmt(k.h)}`, "bin-entropy");
-      g.share = text(0, 308, "", "share");
-      g.append(g.rect, g.title, g.count, g.tiles, g.ent, g.share);
-      svg.appendChild(g);
-      return g;
-    });
-    const eq = text(30, 400, "", "equation");
-    const note = text(30, 448, "", "tick");
-    svg.append(eq, note);
+    const st = { weighted: false };
+    const note = F.el("p");
+    ctx.input.append(
+      F.el("h3", { text: "Account for all eight reports" }),
+      F.el("p", { html: `Left: 2 ${F.cm("R")}Recheck` }),
+      F.el("p", { html: `Right: 2 ${F.cm("R")}Recheck + 4 ${F.cm("U")}Routine` }),
+      note
+    );
 
-    function layout(weighted) {
-      const total = 870;
-      const widths = weighted ? [total * 2 / 8, total * 6 / 8] : [total / 2, total / 2];
-      let x = 30;
-      cards.forEach((g, i) => {
-        g.rect.setAttribute("x", x);
-        g.rect.setAttribute("width", widths[i]);
-        [g.title, g.count, g.ent, g.share].forEach((t) => t.setAttribute("x", x + 20));
-        g.tiles.innerHTML = "";
-        kids[i].tiles.forEach((k, j) => g.tiles.appendChild(F.tile(k, x + 20 + j * 64, 140, 56)));
-        g.share.textContent = weighted ? `share ${kids[i].n}/8` : "counted as ½";
-        g.classList.toggle("is-weighted", weighted);
-        x += widths[i] + 30;
+    function draw() {
+      ctx.figure.innerHTML = "";
+      const P = ctx.compact();
+      const fs = P ? 22 : 32;
+      const svg = F.canvas(ctx.figure, P ? 320 : 790, 300, "Two child groups after a split: 2 Recheck on the left; 2 Recheck and 4 Routine on the right.");
+      if (P) {
+        KIDS.forEach((k, i) => {
+          const y = i * 160;
+          const g = s("g", { class: "child" });
+          g.append(
+            s("rect", { class: "child-box", x: 0, y, width: 320, height: 140 }),
+            s("rect", { class: "child-top", x: 0, y, width: 6, height: 140 }),
+            T(18, y + 30, `${k.name}: ${k.n} reports`, fs, "bold")
+          );
+          k.marks.forEach((m, j) => g.appendChild(F.marker(m, 32 + j * 34, y + 60, 12)));
+          g.appendChild(T(18, y + 100, `H ${k.h ? "≈ 0.9183" : "= 0"} · ${st.weighted ? "weight " + k.share : "counted as ½"}`, fs));
+          const share = st.weighted ? k.n / 8 : 0.5;
+          g.append(s("rect", { x: 18, y: y + 114, width: 284, height: 12, fill: "#dcd8e8" }), s("rect", { class: "bar-val", x: 18, y: y + 114, width: 284 * share, height: 12 }));
+          svg.appendChild(g);
+        });
+        return;
+      }
+      const widths = st.weighted ? [760 * 2 / 8, 760 * 6 / 8] : [380, 380];
+      let x = 0;
+      KIDS.forEach((k, i) => {
+        const w = widths[i];
+        const g = s("g", { class: "child" });
+        g.append(
+          s("rect", { class: "child-box", x, y: 8, width: w, height: 292 }),
+          s("rect", { class: "child-top", x, y: 0, width: w, height: 8 }),
+          T(x + 18, 60, `${k.name}: ${k.n} reports`, fs, "bold")
+        );
+        k.marks.forEach((m, j) => g.appendChild(F.marker(m, x + 38 + j * 48, 112, 17)));
+        g.appendChild(T(x + 18, 190, k.h ? "H ≈ 0.9183" : "H = 0", fs));
+        g.appendChild(T(x + 18, 262, st.weighted ? `Weight = ${k.share}` : "Counted as ½", fs, st.weighted ? "result-text" : "bad-text"));
+        svg.appendChild(g);
+        x += w + 30;
       });
-      if (weighted) {
-        eq.textContent = "Weighted: (2/8) × 0 + (6/8) × 0.918 ≈ 0.689 bits";
-        note.textContent = "The 6-report child carries three times the weight of the 2-report child.";
-        ctx.caption("Weighted by reports: ¼ × 0 + ¾ × 0.918 ≈ 0.689 bits remain after the split.");
+    }
+
+    function render() {
+      draw();
+      if (st.weighted) {
+        note.innerHTML = '<span class="w-R">Equal average 0.459 bits is incorrect: it ignores group size.</span>';
+        ctx.equation(F.eq(["(2/8 × 0)", "+ (6/8 × 0.9183)", res("≈ 0.689 bits")]));
+        ctx.caption("Weighted remainder ≈ 0.689 bits. The larger child counts more.");
       } else {
-        eq.textContent = "Equal average: (0 + 0.918) ÷ 2 ≈ 0.459 bits";
-        note.textContent = "Equal widths let 2 reports count as much as 6.";
-        ctx.caption("Equal average of the two children: (0 + 0.918) ÷ 2 ≈ 0.459 bits. This treats 2 reports like 6.");
+        note.innerHTML = '<span class="muted">An equal average treats 2 reports like 6.</span>';
+        ctx.equation(F.eq(["Equal average: (0 + 0.9183) ÷ 2", "≈ 0.459 bits"]) + ' <span class="t bad">incorrect: it ignores group size</span>');
+        ctx.caption("Equal average ≈ 0.459 bits. This is incorrect: it treats 2 reports like 6.");
       }
     }
     segment(ctx, "Combine the children by", [
       { value: false, text: "Equal average", role: "equal" },
       { value: true, text: "Weight by reports", role: "weighted" },
-    ], false, layout);
-    layout(false);
+    ], false, (v) => { st.weighted = v; render(); });
+    ctx.onLayout(draw);
+    render();
   });
 
   /* ---------- c07: gain ledger ---------- */
@@ -484,19 +621,19 @@
   Deck.widget("w09-ledger", (ctx) => {
     const H8 = F.entropy([2, 4]) * 6 / 8;
     const rows = [
-      { group: "Reports A–D" },
+      { group: "Reports A to D (lesson 5): parent entropy 1 bit" },
       { key: "flag", name: "Flag", parent: 1, left: 0 },
       { key: "morning", name: "Morning shift", parent: 1, left: 1 },
-      { group: "Eight reports (slide 6)" },
-      { key: "eight", name: "Split from slide 6", parent: 1, left: H8 },
+      { group: "Eight reports (lesson 6): a separate parent, entropy 1 bit" },
+      { key: "eight", name: "Split from lesson 6", parent: 1, left: H8 },
     ];
-    const table = F.el("table", { class: "ledger" });
+    const table = F.el("table", { class: "data-table" });
     table.appendChild(F.el("thead", {}, [F.el("tr", {}, ["Candidate", "Parent", "Weighted children", "Gain"].map((h) => F.el("th", { scope: "col", text: h })))]));
     const body = F.el("tbody");
     const gains = {};
     rows.forEach((r) => {
       if (r.group) {
-        body.appendChild(F.el("tr", { class: "ledger-group" }, [F.el("th", { colspan: "4", scope: "colgroup", text: r.group })]));
+        body.appendChild(F.el("tr", { class: "group-row" }, [F.el("th", { colspan: "4", scope: "colgroup", text: r.group })]));
         return;
       }
       const gain = F.el("td", { class: "gain", "data-gain": r.key, text: "?" });
@@ -510,7 +647,7 @@
     });
     table.appendChild(body);
     ctx.figure.appendChild(table);
-    ctx.figure.appendChild(F.el("p", { class: "ledger-note", text: "Gain = parent − weighted children. Compare rows that share a parent." }));
+    ctx.equation(ask("Gain = parent − weighted children. Press Subtract to fill in the gains."));
     ctx.caption("Gains are hidden. Predict which candidate removes more uncertainty, then subtract.");
     const btn = ctx.button("Subtract", () => {
       Object.values(gains).forEach((g) => { g.cell.textContent = F.fmt(g.value); });
@@ -518,255 +655,331 @@
       chosen.classList.add("is-chosen");
       chosen.querySelector("th").appendChild(F.el("span", { class: "chosen-badge", text: " · chosen" }));
       btn.disabled = true;
-      ctx.caption("Flag gains 1 bit and Morning shift gains 0, so choose Flag. The eight-report split gains about 0.311 bits; compare it only with other splits of those eight reports.");
+      ctx.equation(F.eq(["Flag: 1 − 0 = 1 bit", "·", "Morning shift: 1 − 1 = 0", "·", "Eight reports: 1 − 0.689 ≈ 0.311 bits"]));
+      ctx.caption("Flag gains 1 bit and Morning shift gains 0, so choose Flag. Compare 0.311 only with splits of the eight reports.");
     }, { primary: true, role: "subtract" });
   });
 
   /* ---------- c08: grow only where needed ---------- */
 
   Deck.widget("w09-grow", (ctx) => {
-    const svg = stage(ctx, 960, 500, "A depth-1 tree: Flag present at the root, a pure Recheck leaf on the left and a mixed child of 2 Recheck and 4 Routine on the right.");
-    const root = node(360, 20, 260, 70, "Flag present?", "test");
-    const left = node(60, 180, 260, 70, "Recheck (2)", "leaf", "R");
-    svg.append(edge(root.box.bottom, left.box.top, "Yes", "left"));
-    const rightEdge = edge(root.box.bottom, [700, 170], "No", "right");
-    svg.append(rightEdge, root, left);
-    svg.appendChild(text(190, 280, "pure", "role-tag", "middle"));
-    const right = s("g");
-    svg.appendChild(right);
+    const st = { mode: null };
+    ctx.input.append(
+      F.el("h3", { text: "Right child" }),
+      F.markStrip(["R", "R", "U", "U", "U", "U"]),
+      F.el("p", { text: "2 Recheck, 4 Routine: entropy 0.918" }),
+      F.el("p", { class: "muted", text: "Its 2 Recheck have high readings; its 4 Routine have low ones." })
+    );
 
-    function mixed() {
-      right.innerHTML = "";
-      right.appendChild(s("rect", { class: "parent-box", x: 520, y: 170, width: 360, height: 130, rx: 8 }));
-      right.appendChild(text(700, 202, "2 Recheck, 4 Routine", "box-title", "middle"));
-      ["R", "R", "U", "U", "U", "U"].forEach((k, i) => right.appendChild(F.tile(k, 538 + i * 56, 220, 48)));
-      right.appendChild(text(700, 330, "still mixed: entropy 0.918", "role-tag", "middle"));
+    function draw() {
+      ctx.figure.innerHTML = "";
+      const P = ctx.compact();
+      const fs = P ? 22 : 32;
+      const L = P
+        ? { W: 320, H: 246, root: [80, 0, 160, 44], left: [0, 90, 140, 44], right: [150, 90, 166, 44], pureY: 162, test: [158, 90, 158, 44], la: [60, 190, 125, 44], lb: [193, 190, 123, 44], noteX: 235, noteY: 176 }
+        : { W: 880, H: 300, root: [330, 0, 240, 62], left: [40, 120, 240, 62], right: [520, 120, 320, 62], pureY: 222, test: [540, 120, 280, 62], la: [430, 238, 220, 62], lb: [668, 238, 208, 62], noteX: 680, noteY: 236 };
+      const svg = F.canvas(ctx.figure, L.W, L.H, "A depth-1 tree: Flag present at the root, a pure Recheck leaf on the left and a mixed right child.");
+      const root = node(...L.root, "Flag present?", "test", null, fs);
+      const left = node(...L.left, "Recheck (2)", "leaf", "R", fs);
+      svg.append(edge(root.box.bottom, left.box.top, "Yes", "left", fs));
+      const rightTop = [L.right[0] + L.right[2] / 2, L.right[1]];
+      svg.append(edge(root.box.bottom, rightTop, "No", "right", fs), root, left, T(L.left[0] + L.left[2] / 2, L.pureY, "pure", fs, "muted-text", "middle"));
+      if (st.mode === "expand") {
+        const t = node(...L.test, "Reading high?", "test", null, fs);
+        const a = node(...L.la, "Recheck (2)", "leaf", "R", fs);
+        const b = node(...L.lb, "Routine (4)", "leaf", "U", fs);
+        svg.append(edge(t.box.bottom, a.box.top, "Yes", "left", fs), edge(t.box.bottom, b.box.top, "No", "right", fs), t, a, b);
+      } else if (st.mode === "stop") {
+        svg.append(node(...L.right, "Routine (4 of 6)", "leaf", "U", fs), T(L.noteX, L.noteY, "2 Recheck misclassified", fs, "bad-text", "middle"));
+      } else {
+        svg.append(node(...L.right, "2 Recheck, 4 Routine", "box", null, fs), T(L.noteX, L.noteY, "still mixed", fs, "muted-text", "middle"));
+      }
     }
-    function expand() {
-      right.innerHTML = "";
-      const t = node(560, 170, 280, 70, "Reading high?", "test");
-      const a = node(470, 360, 220, 70, "Recheck (2)", "leaf", "R");
-      const b = node(720, 360, 220, 70, "Routine (4)", "leaf", "U");
-      right.append(edge(t.box.bottom, a.box.top, "Yes", "left"), edge(t.box.bottom, b.box.top, "No", "right"), t, a, b);
-      right.appendChild(text(700, 470, "both leaves pure", "role-tag", "middle"));
-      ctx.caption("Expanded: within the right child only, a high reading separates the 2 Recheck from the 4 Routine, giving two pure leaves.");
-    }
-    function stop() {
-      right.innerHTML = "";
-      const leaf = node(560, 170, 280, 70, "Routine (4 of 6)", "leaf", "U");
-      right.appendChild(leaf);
-      ["R", "R", "U", "U", "U", "U"].forEach((k, i) => right.appendChild(F.tile(k, 556 + i * 50, 270, 44)));
-      right.appendChild(text(700, 360, "2 Recheck reports misclassified", "role-tag", "middle"));
-      ctx.caption("Stopped at depth 1: the right child becomes a Routine leaf by majority, 4 of 6, and misclassifies its 2 Recheck training reports.");
+
+    function render() {
+      draw();
+      if (st.mode === "expand") {
+        ctx.equation(F.eq(["Reading high? Yes → 2 Recheck (pure)", "·", "No → 4 Routine (pure)"]));
+        ctx.caption("Expanded: within the right child only, a high reading gives two pure leaves.");
+      } else if (st.mode === "stop") {
+        ctx.equation(F.eq(["Stop: majority leaf Routine", "→ correct for 4 of 6", "·", "2 Recheck misclassified"]));
+        ctx.caption("Stopped at depth 1: a Routine leaf by majority, 4 of 6; its 2 Recheck reports are misclassified.");
+      } else {
+        ctx.equation(ask("Expand the right child, or stop at depth 1?"));
+        ctx.caption("The left child is pure. The right child holds 2 Recheck and 4 Routine. Expand it, or stop here?");
+      }
     }
     segment(ctx, "Right child", [
       { value: "expand", text: "Expand right child", role: "expand" },
       { value: "stop", text: "Stop at depth 1", role: "stop" },
-    ], null, (v) => (v === "expand" ? expand() : stop()));
-    mixed();
-    ctx.caption("The left child is pure. The right child holds 2 Recheck and 4 Routine. Expand it, or stop here?");
+    ], null, (v) => { st.mode = v; render(); });
+    ctx.onLayout(draw);
+    render();
   });
 
   /* ---------- c09: gain ratio ---------- */
 
   Deck.widget("w09-gain-ratio", (ctx) => {
-    const svg = stage(ctx, 960, 520, "Two splits of reports A to D: Flag makes two branches of two; sample ID makes four branches of one.");
-    svg.appendChild(s("line", { class: "divider", x1: 400, y1: 10, x2: 400, y2: 500 }));
-    function split(x0, title, branches, bw) {
-      svg.appendChild(text(x0, 34, title, "tree-name"));
-      const cx = x0 + (branches.length * (bw + 16) - 16) / 2;
-      svg.appendChild(s("rect", { class: "parent-box", x: cx - 100, y: 56, width: 200, height: 56, rx: 8 }));
-      svg.appendChild(text(cx, 94, "A, B, C, D", "box-title", "middle"));
-      branches.forEach((br, i) => {
-        const bx = x0 + i * (bw + 16);
-        svg.appendChild(s("line", { class: "fold", x1: cx, y1: 112, x2: bx + bw / 2, y2: 190 }));
-        svg.appendChild(s("rect", { class: "branch-box", x: bx, y: 190, width: bw, height: 96, rx: 8 }));
-        svg.appendChild(text(bx + bw / 2, 222, br.label, "edge-label", "middle"));
-        br.ids.forEach((id, j) => {
-          const r = REPORTS.find((q) => q.id === id);
-          const mx = bx + bw / 2 + (j - (br.ids.length - 1) / 2) * 56;
-          svg.appendChild(F.marker(r.outcome, mx - 14, 258, 11));
-          svg.appendChild(text(mx + 4, 268, id, "box-title"));
+    const st = { info: false, routed: false };
+    const cell = (t) => F.el("td", { text: t });
+    const infoCells = [cell("?"), cell("?")];
+    const ratioCells = [cell("?"), cell("?")];
+    const table = F.el("table", { class: "data-table" }, [
+      F.el("thead", {}, [F.el("tr", {}, [F.el("th", { scope: "col", html: '<span class="sr-only">Measure</span>' }), F.el("th", { scope: "col", text: "Flag" }), F.el("th", { scope: "col", text: "ID" })])]),
+      F.el("tbody", {}, [
+        F.el("tr", {}, [F.el("th", { scope: "row", text: "Information gain" }), cell("1 bit"), cell("1 bit")]),
+        F.el("tr", {}, [F.el("th", { scope: "row", text: "Split information" }), ...infoCells]),
+        F.el("tr", {}, [F.el("th", { scope: "row", text: "Gain ratio" }), ...ratioCells]),
+      ]),
+    ]);
+    ctx.input.append(F.el("h3", { text: "Score both splits" }), table);
+
+    function draw() {
+      ctx.figure.innerHTML = "";
+      const P = ctx.compact();
+      const fs = P ? 22 : 32;
+      const L = P
+        ? { W: 320, H: 380, flag: { tx: 0, ty: 20, parent: [90, 32, 140, 40], br: [[10, 110, 140, 80], [170, 110, 140, 80]] }, id: { tx: 0, ty: 226, parent: [90, 238, 140, 40], br: [[0, 316, 74, 64], [82, 316, 74, 64], [164, 316, 74, 64], [244, 316, 72, 64]] } }
+        : { W: 790, H: 300, flag: { tx: 0, ty: 30, parent: [60, 50, 210, 56], br: [[0, 180, 155, 112], [175, 180, 155, 112]] }, id: { tx: 370, ty: 30, parent: [475, 50, 210, 56], br: [[370, 180, 95, 112], [475, 180, 95, 112], [580, 180, 95, 112], [685, 180, 95, 112]] } };
+      const svg = F.canvas(ctx.figure, L.W, L.H, "Two splits of reports A to D: Flag makes two branches of two; sample ID makes four branches of one.");
+      if (!P) svg.appendChild(s("line", { x1: 350, y1: 10, x2: 350, y2: 296, stroke: "#dcd8e8", "stroke-width": 3 }));
+      function split(spec, title, branches) {
+        svg.appendChild(T(spec.tx, spec.ty, title, fs, "muted-text bold"));
+        const parent = node(...spec.parent, "A, B, C, D", "box", null, fs);
+        spec.br.forEach((b, i) => {
+          const br = branches[i];
+          svg.appendChild(s("line", { class: "axis", x1: parent.box.bottom[0], y1: parent.box.bottom[1], x2: b[0] + b[2] / 2, y2: b[1], "stroke-width": 2 }));
+          const g = s("g", { class: "bin" + (st.routed && br.label === "No" ? " is-target" : "") });
+          g.appendChild(s("rect", { x: b[0], y: b[1], width: b[2], height: b[3], rx: 8 }));
+          g.appendChild(T(b[0] + b[2] / 2, b[1] + fs * 1.2, br.label, fs, "muted-text", "middle"));
+          br.ids.forEach((id, j) => {
+            const r = REPORTS.find((q) => q.id === id);
+            const mx = b[0] + b[2] / 2 + (j - (br.ids.length - 1) / 2) * fs * 2.1;
+            if (br.ids.length > 1 || br.label !== id) g.appendChild(T(mx - fs * 0.25, b[1] + b[3] - fs * 0.5, id, fs, "bold", "end"));
+            g.appendChild(F.marker(r.outcome, mx + fs * 0.3, b[1] + b[3] - fs * 0.85, fs * 0.33));
+          });
+          svg.appendChild(g);
         });
-      });
+        svg.appendChild(parent);
+      }
+      split(L.flag, "Split on Flag", [{ label: "Yes", ids: ["A", "B"] }, { label: "No", ids: ["C", "D"] }]);
+      split(L.id, "Split on ID", ["A", "B", "C", "D"].map((id) => ({ label: id, ids: [id] })));
     }
-    split(20, "Split on Flag", [{ label: "Yes", ids: ["A", "B"] }, { label: "No", ids: ["C", "D"] }], 170);
-    split(430, "Split on ID", ["A", "B", "C", "D"].map((id) => ({ label: id, ids: [id] })), 118);
-    function metrics(x, rows) {
-      return rows.map((r, i) => {
-        const t = text(x, 340 + i * 42, r, i ? "tick" : "box-title");
-        svg.appendChild(t);
-        return t;
-      });
+
+    function render() {
+      infoCells[0].textContent = st.info ? "1 bit" : "?";
+      infoCells[1].textContent = st.info ? "2 bits" : "?";
+      ratioCells[0].textContent = st.info ? "1 ÷ 1 = 1" : "?";
+      ratioCells[1].textContent = st.info ? "1 ÷ 2 = ½" : "?";
+      draw();
     }
-    const left = metrics(20, ["Information gain: 1 bit", "Split information: 1 bit", "Gain ratio: 1 ÷ 1 = 1"]);
-    const right = metrics(430, ["Information gain: 1 bit", "Split information: 2 bits", "Gain ratio: 1 ÷ 2 = ½"]);
-    [left[1], left[2], right[1], right[2]].forEach((t) => show(t, false));
-    const eLeft = text(20, 480, "New report E (no flag): No branch", "band-text c-routine");
-    const eRight = text(430, 480, "New report E: no branch for ID E", "band-text c-recheck");
-    [eLeft, eRight].forEach((t) => { show(t, false); svg.appendChild(t); });
-    ctx.caption("Both splits leave pure branches, so both gain 1 bit. Which should a tree prefer?");
     const info = ctx.button("Reveal branch-size entropy", () => {
-      [left[1], left[2], right[1], right[2]].forEach((t) => show(t, true));
-      left[2].setAttribute("class", "result-word");
-      right[2].setAttribute("class", "box-title");
+      st.info = true;
       info.disabled = true;
+      render();
+      ctx.equation(F.eq(["Gain ratio = gain ÷ split information:", "Flag: 1 ÷ 1 = 1", "·", res("ID: 1 ÷ 2 = ½")]));
       ctx.caption("Split information: Flag 1 bit, ID 2 bits. Gain ratio: Flag 1 ÷ 1 = 1, ID 1 ÷ 2 = ½. Gain ratio prefers Flag.");
     }, { primary: true, role: "split-info" });
-    const routeBtn = ctx.button("Route new report E", () => {
-      show(eLeft, true);
-      show(eRight, true);
-      routeBtn.disabled = true;
+    const route = ctx.button("Route new report E", () => {
+      st.routed = true;
+      route.disabled = true;
+      render();
+      ctx.equation(F.eq(["New report E (no flag):", "Flag → No branch", "·", "ID → no branch for E"]));
       ctx.caption("New report E has no flag, so the Flag split sends it down the No branch. The ID split has no branch for E, so it cannot predict.");
     }, { role: "route-e" });
+    ctx.onLayout(draw);
+    render();
+    ctx.equation(ask("Both splits gain 1 bit. Gain ratio = gain ÷ split information."));
+    ctx.caption("Both splits leave pure branches, so both gain 1 bit. Which should a tree prefer?");
   });
 
   /* ---------- c10: Gini beside entropy ---------- */
 
   Deck.widget("w09-gini", (ctx) => {
-    const svg = stage(ctx, 960, 500, "Two stacked plots over the share of Recheck: entropy from 0 to 1 bit on top, Gini impurity from 0 to 0.5 below.");
-    const X0 = 150, W = 740;
-    const px = (p) => X0 + p * W;
-    const plots = [
-      { name: "Entropy (bits)", top: 30, h: 170, max: 1, f: (p) => F.entropy([p, 1 - p]), ticks: [0, 0.5, 1] },
-      { name: "Gini impurity", top: 270, h: 170, max: 0.5, f: (p) => F.gini([p, 1 - p]), ticks: [0, 0.25, 0.5] },
-    ];
-    plots.forEach((pl) => {
-      const y0 = pl.top + pl.h;
-      const py = (v) => y0 - (v / pl.max) * pl.h;
+    const st = { pct: 0 };
+    const pShare = F.el("p");
+    const pH = F.el("p");
+    const pG = F.el("p");
+    ctx.input.append(
+      F.el("h3", { text: "At this mix" }),
+      pShare,
+      pH,
+      pG,
+      F.el("p", { class: "muted", text: "Score every candidate split with the same criterion." })
+    );
+
+    function draw() {
+      ctx.figure.innerHTML = "";
+      const P = ctx.compact();
+      const fs = P ? 22 : 32;
+      const L = P
+        ? { W: 320, H: 290, x0: 44, x1: 306, plots: [{ ty: 20, y1: 34, y0: 110 }, { ty: 146, y1: 160, y0: 236 }], tickY: 272 }
+        : { W: 880, H: 320, x0: 110, x1: 860, plots: [{ ty: 30, y1: 46, y0: 126 }, { ty: 176, y1: 192, y0: 272 }], tickY: 314 };
+      const svg = F.canvas(ctx.figure, L.W, L.H, "Two stacked plots over the share of Recheck: entropy from 0 to 1 bit on top, Gini impurity from 0 to 0.5 below.");
+      const px = (p) => L.x0 + p * (L.x1 - L.x0);
+      const p = st.pct / 100;
+      const specs = [
+        { name: "Entropy (bits)", max: 1, top: "1", f: (q) => F.entropy([q, 1 - q]) },
+        { name: "Gini impurity", max: 0.5, top: "0.5", f: (q) => F.gini([q, 1 - q]) },
+      ];
+      svg.appendChild(s("line", { class: "guide", x1: px(p), x2: px(p), y1: L.plots[0].y1 - 6, y2: L.plots[1].y0 }));
+      specs.forEach((sp, i) => {
+        const pl = L.plots[i];
+        const py = (v) => pl.y0 - (v / sp.max) * (pl.y0 - pl.y1);
+        svg.append(
+          s("line", { class: "axis", x1: L.x0, y1: pl.y0, x2: L.x1, y2: pl.y0 }),
+          s("line", { class: "axis", x1: L.x0, y1: pl.y0, x2: L.x0, y2: pl.y1 - 6 }),
+          T(L.x0 + 12, pl.ty, sp.name, fs, "muted-text"),
+          T(L.x0 - 10, pl.y1 + fs * 0.35, sp.top, fs, "muted-text", "end"),
+          T(L.x0 - 10, pl.y0 + fs * 0.35, "0", fs, "muted-text", "end")
+        );
+        let d = "";
+        for (let k = 0; k <= 100; k++) d += `${k ? "L" : "M"}${px(k / 100).toFixed(1)} ${py(sp.f(k / 100)).toFixed(1)} `;
+        svg.append(s("path", { class: "curve", d }), s("circle", { class: "dot", cx: px(p), cy: py(sp.f(p)), r: P ? 6 : 9 }));
+      });
       svg.append(
-        s("line", { class: "axis", x1: X0, y1: y0, x2: X0 + W, y2: y0 }),
-        s("line", { class: "axis", x1: X0, y1: y0, x2: X0, y2: pl.top - 6 }),
-        text(X0 + 12, pl.top + 4, pl.name, "axis-title")
+        T(px(0), L.tickY, "0%", fs, "muted-text", "middle"),
+        T(px(0.5), L.tickY, "50%", fs, "muted-text", "middle"),
+        T(px(1), L.tickY, "100%", fs, "muted-text", "end")
       );
-      pl.ticks.forEach((t) => svg.appendChild(text(X0 - 12, py(t) + 8, String(t), "tick", "end")));
-      let d = "";
-      for (let i = 0; i <= 100; i++) d += `${i ? "L" : "M"}${px(i / 100).toFixed(1)} ${py(pl.f(i / 100)).toFixed(1)} `;
-      svg.appendChild(s("path", { class: "curve", d }));
-      pl.dot = s("circle", { class: "dot", r: 9 });
-      pl.read = text(0, 0, "", "readout-svg");
-      pl.py = py;
-      svg.append(pl.dot, pl.read);
-    });
-    [0, 0.25, 0.5, 0.75, 1].forEach((t) => svg.appendChild(text(px(t), 476, `${t * 100}%`, "tick", "middle")));
-    svg.appendChild(text(X0 + W, 500, "Share of Recheck", "axis-title", "end"));
-    const cursor = s("line", { class: "guide", y1: 24, y2: 446 });
-    svg.insertBefore(cursor, svg.firstChild);
-    const msg = {
+    }
+
+    const BAND = {
+      0: ["Gini = 1 − (0² + 1²) = 0", "·", "Entropy = 0"],
+      25: ["Gini = 1 − (0.25² + 0.75²) = 0.375", "·", "Entropy ≈ 0.811 bits"],
+      50: ["Gini = 1 − (0.5² + 0.5²) = 0.5", "·", "Entropy = 1 bit"],
+      75: ["Gini = 1 − (0.75² + 0.25²) = 0.375", "·", "Entropy ≈ 0.811 bits"],
+      100: ["Gini = 1 − (1² + 0²) = 0", "·", "Entropy = 0"],
+    };
+    const MSG = {
       0: "0% Recheck: a pure node. Entropy 0 and Gini 0.",
       25: "25% Recheck: entropy ≈ 0.811 bits, Gini 0.375.",
       50: "50% Recheck: both at their maximum, entropy 1 bit and Gini 0.5.",
       75: "75% Recheck: entropy ≈ 0.811 bits, Gini 0.375.",
       100: "100% Recheck: pure again, so both are 0.",
     };
-    function set(pct) {
-      const p = pct / 100;
-      cursor.setAttribute("x1", px(p));
-      cursor.setAttribute("x2", px(p));
-      plots.forEach((pl) => {
-        const v = pl.f(p);
-        pl.dot.setAttribute("cx", px(p));
-        pl.dot.setAttribute("cy", pl.py(v));
-        pl.read.textContent = F.fmt(v);
-        pl.read.setAttribute("x", Math.min(px(p) + 16, X0 + W - 90));
-        pl.read.setAttribute("y", Math.max(pl.py(v) - 14, pl.top + 30));
-      });
-      ctx.caption(msg[pct]);
+    function render() {
+      const p = st.pct / 100;
+      const h = F.entropy([p, 1 - p]);
+      pShare.textContent = `p(Recheck) = ${st.pct}%`;
+      pH.innerHTML = `Entropy ${h === 0 || h === 1 ? "=" : "≈"} ${F.fmt(h)} <span class="muted">(scale 0 to 1)</span>`;
+      pG.innerHTML = `Gini = ${F.fmt(F.gini([p, 1 - p]))} <span class="muted">(scale 0 to 0.5)</span>`;
+      draw();
+      ctx.equation(F.eq(BAND[st.pct]));
+      ctx.caption(MSG[st.pct]);
     }
-    segment(ctx, "Share of Recheck", [0, 25, 50, 75, 100].map((v) => ({ value: v, text: `${v}%`, role: `p-${v}` })), 0, set);
-    set(0);
+    segment(ctx, "Share of Recheck", [0, 25, 50, 75, 100].map((v) => ({ value: v, text: `${v}%`, role: `p-${v}` })), 0, (v) => { st.pct = v; render(); });
+    ctx.onLayout(draw);
+    render();
   });
 
   /* ---------- c11: depth and pruning ---------- */
 
   Deck.widget("w09-depth", (ctx) => {
-    const svg = stage(ctx, 960, 500, "Bar chart of training and validation accuracy for trees of depth 1, 2 and 4, beside a small tree diagram for pruning.");
     const DATA = [{ d: 1, train: 75, val: 70 }, { d: 2, train: 90, val: 85 }, { d: 4, train: 100, val: 65 }];
-    const Y0 = 420, H = 330, X0 = 70;
-    const py = (v) => Y0 - (v / 100) * H;
-    svg.append(s("line", { class: "axis", x1: X0, y1: Y0, x2: 560, y2: Y0 }), text(X0, 40, "Accuracy (%)", "axis-title"));
-    [0, 50, 100].forEach((t) => svg.appendChild(text(X0 - 10, py(t) + 8, String(t), "tick", "end")));
-    const vals = [];
-    DATA.forEach((r, i) => {
-      const x = X0 + 30 + i * 160;
-      svg.appendChild(s("rect", { class: "bar-train", x, y: py(r.train), width: 56, height: (r.train / 100) * H }));
-      svg.appendChild(text(x + 28, py(r.train) - 10, `${r.train}%`, "tick", "middle"));
-      const cover = s("rect", { class: "bar-cover", x: x + 62, y: py(100), width: 56, height: H });
-      const bar = s("rect", { class: "bar-val", x: x + 62, y: py(r.val), width: 56, height: (r.val / 100) * H });
-      const lab = text(x + 90, py(r.val) - 10, `${r.val}%`, "tick", "middle");
-      const q = text(x + 90, py(50), "?", "mark-unknown", "middle");
-      show(bar, false);
-      show(lab, false);
-      svg.append(cover, bar, lab, q);
-      vals.push({ cover, bar, lab, q, r });
-      svg.appendChild(text(x + 59, Y0 + 34, `depth ${r.d}`, "tick", "middle"));
-    });
-    svg.append(
-      s("rect", { class: "bar-train", x: 300, y: 20, width: 24, height: 24 }), text(332, 40, "training", "tick"),
-      s("rect", { class: "bar-val", x: 430, y: 20, width: 24, height: 24 }), text(462, 40, "validation", "tick")
-    );
-    const keep = text(X0 + 30 + 160 + 59, Y0 + 70, "", "result-word", "middle");
-    svg.appendChild(keep);
+    const st = { revealed: false, prune: null };
+    const chartHost = F.el("div", { class: "chart-host" });
+    ctx.input.append(chartHost);
 
-    // Pruning schematic: a depth-4 tree drawn as levels of nodes.
-    svg.appendChild(s("line", { class: "divider", x1: 600, y1: 20, x2: 600, y2: 490 }));
-    const tree = s("g");
-    svg.appendChild(tree);
-    // A lopsided depth-4 tree: [level, x, parent index].
-    const LEVEL_Y = [70, 150, 230, 310, 390];
+    function drawChart() {
+      chartHost.innerHTML = "";
+      const P = ctx.compact();
+      const fs = P ? 22 : 32;
+      const L = P
+        ? { W: 320, H: 256, legend: [[0, 0], [130, 0]], sw: 20, x0: 40, y0: 210, top: 50, gx: (i) => 54 + i * 92, bw: 38, depthY: 244 }
+        : { W: 660, H: 300, legend: [[60, 0], [260, 0]], sw: 28, x0: 70, y0: 250, top: 60, gx: (i) => 110 + i * 190, bw: 70, depthY: 292 };
+      const svg = F.canvas(chartHost, L.W, L.H, "Training and validation accuracy for trees of depth 1, 2 and 4.");
+      const py = (v) => L.y0 - (v / 100) * (L.y0 - L.top);
+      svg.append(
+        s("rect", { class: "bar-train", x: L.legend[0][0], y: L.legend[0][1], width: L.sw, height: L.sw }),
+        T(L.legend[0][0] + L.sw + 8, L.legend[0][1] + L.sw * 0.85, "training", fs),
+        s("rect", { class: "bar-val", x: L.legend[1][0], y: L.legend[1][1], width: L.sw, height: L.sw }),
+        T(L.legend[1][0] + L.sw + 8, L.legend[1][1] + L.sw * 0.85, "validation", fs),
+        s("line", { class: "axis", x1: L.x0, y1: L.y0, x2: L.W - 4, y2: L.y0 }),
+        T(L.x0 - 8, py(100) + fs * 0.35, "100", fs, "muted-text", "end"),
+        T(L.x0 - 8, py(0) + fs * 0.35, "0", fs, "muted-text", "end")
+      );
+      DATA.forEach((r, i) => {
+        const x = L.gx(i);
+        svg.append(
+          s("rect", { class: "bar-train", x, y: py(r.train), width: L.bw, height: L.y0 - py(r.train) }),
+          T(x + L.bw / 2, py(r.train) - 8, `${r.train}%`, fs, null, "middle")
+        );
+        const vx = x + L.bw + 6;
+        if (st.revealed) {
+          svg.append(s("rect", { class: "bar-val", x: vx, y: py(r.val), width: L.bw, height: L.y0 - py(r.val) }), T(vx + L.bw / 2, py(r.val) - 8, `${r.val}%`, fs, "result-text", "middle"));
+        } else {
+          svg.append(s("rect", { class: "bar-cover", x: vx, y: py(60), width: L.bw, height: L.y0 - py(60) }), T(vx + L.bw / 2, py(30), "?", fs, "mark-unknown", "middle"));
+        }
+        const keep = st.revealed && r.d === 2;
+        svg.appendChild(T(x + L.bw + 3, L.depthY, keep ? `depth ${r.d} · keep` : `depth ${r.d}`, fs, keep ? "accent-text" : "muted-text", "middle"));
+      });
+    }
+
+    // A lopsided depth-4 tree: [level, x on a 620–940 grid, parent index].
     const NODES = [
       [0, 780, -1], [1, 700, 0], [1, 860, 0],
       [2, 650, 1], [2, 750, 1], [2, 810, 2], [2, 910, 2],
       [3, 620, 3], [3, 680, 3], [3, 880, 6], [3, 940, 6],
       [4, 650, 8], [4, 710, 8], [4, 860, 9], [4, 910, 9],
     ];
-    function drawTree(mode) {
-      tree.innerHTML = "";
-      const title = mode === "pre" ? "Pre-pruning" : mode === "post" ? "Post-pruning" : "Full tree, depth 4";
-      tree.appendChild(text(780, 34, title, "tree-name", "middle"));
+    function drawTree() {
+      ctx.figure.innerHTML = "";
+      const P = ctx.compact();
+      const fs = P ? 22 : 32;
+      const L = P
+        ? { W: 320, H: 250, titleY: 22, ys: [56, 100, 144, 188, 232], mapX: (x) => 92 + (x - 620) * 0.68, r: 9, labelX: 0 }
+        : { W: 660, H: 300, titleY: 32, ys: [70, 124, 178, 232, 286], mapX: (x) => 190 + (x - 620) * 1.4, r: 12, labelX: 0 };
+      const svg = F.canvas(ctx.figure, L.W, L.H, "A depth-4 tree used to compare pre-pruning and post-pruning.");
+      const title = st.prune === "pre" ? "Pre-pruning: stop at depth 2" : st.prune === "post" ? "Post-pruning: grow, then cut" : "Full tree, depth 4";
+      svg.appendChild(T(L.W / 2 + (P ? 20 : 40), L.titleY, title, fs, "bold", "middle"));
+      L.ys.forEach((y, lvl) => svg.appendChild(T(L.labelX, y + fs * 0.35, `depth ${lvl}`, fs, lvl === 2 && st.prune ? "accent-text" : "muted-text")));
       NODES.forEach(([lvl, x, parent]) => {
         const cut = lvl > 2;
-        if (mode === "pre" && cut) return;
-        const cls = mode === "post" && cut ? "prune-cut" : "prune-node";
+        if (st.prune === "pre" && cut) return;
+        const removed = st.prune === "post" && cut;
         if (parent >= 0) {
-          const [plvl, px2] = NODES[parent];
-          tree.appendChild(s("line", { class: cls === "prune-cut" ? "prune-cut-line" : "prune-line", x1: px2, y1: LEVEL_Y[plvl], x2: x, y2: LEVEL_Y[lvl] }));
+          const [plvl, ppx] = NODES[parent];
+          svg.appendChild(s("line", { class: removed ? "prune-cut-line" : "prune-line", x1: L.mapX(ppx), y1: L.ys[plvl], x2: L.mapX(x), y2: L.ys[lvl] }));
         }
-        tree.appendChild(s("circle", { class: cls, cx: x, cy: LEVEL_Y[lvl], r: 11 }));
+        svg.appendChild(s("circle", { class: removed ? "prune-cut" : "prune-node", cx: L.mapX(x), cy: L.ys[lvl], r: L.r }));
       });
-      if (mode === "pre") {
-        tree.appendChild(s("line", { class: "guide", x1: 610, x2: 950, y1: 270, y2: 270 }));
-        tree.appendChild(text(780, 310, "growth stops at depth 2", "role-tag", "middle"));
+      if (st.prune === "pre") {
+        const y = (L.ys[2] + L.ys[3]) / 2;
+        svg.appendChild(s("line", { class: "cap-line", x1: P ? 70 : 140, x2: L.W, y1: y, y2: y }));
       }
-      if (mode === "post") tree.appendChild(text(780, 450, "branches below depth 2 removed", "role-tag", "middle"));
     }
-    drawTree(null);
-    ctx.caption("Training accuracy rises with depth: 75%, 90%, 100%. Validation scores are covered. Which depth will hold up on new reports?");
+
+    function render() {
+      drawChart();
+      drawTree();
+      if (st.revealed) ctx.equation(F.eq(["Validation: 70% → 85% → 65%", res("→ keep depth 2")]));
+      else ctx.equation(F.eq(["Training: 75% → 90% → 100%", "·", "Validation: covered"]));
+    }
     const reveal = ctx.button("Reveal validation", () => {
-      vals.forEach((v) => { show(v.cover, false); show(v.q, false); show(v.bar, true); show(v.lab, true); });
-      keep.textContent = "keep depth 2";
+      st.revealed = true;
       reveal.disabled = true;
+      render();
       ctx.caption("Validation: depth 1 scores 70%, depth 2 scores 85%, depth 4 scores 65%. Keep depth 2.");
     }, { primary: true, role: "reveal" });
     segment(ctx, "Pruning", [
       { value: "pre", text: "Pre-pruning", role: "pre" },
       { value: "post", text: "Post-pruning", role: "post" },
     ], null, (v) => {
-      drawTree(v);
+      st.prune = v;
+      render();
       ctx.caption(v === "pre"
         ? "Pre-pruning: growth stops at depth 2 while the tree is being built."
         : "Post-pruning: the full tree grows first, then branches below depth 2 that do not help on validation data are removed.");
     });
+    ctx.onLayout(() => { drawChart(); drawTree(); });
+    render();
+    ctx.caption("Training accuracy rises with depth: 75%, 90%, 100%. Which depth holds up on new reports?");
   });
 
   /* ---------- c12: a fitted tree as a small program ---------- */
 
   Deck.widget("w09-program", (ctx) => {
-    const flow = F.el("ol", { class: "workflow", "aria-label": "Lecture demo workflow" }, [
-      F.el("li", { text: "4 Iris measurements + species" }),
-      F.el("li", { text: "fit a tree" }),
-      F.el("li", { text: "inspect thresholds and class counts" }),
-    ]);
     const code = F.el("pre", { class: "code-block", "aria-label": "Python rule" });
     const lines = [
       "def classify(flagged, reading):",
@@ -778,18 +991,20 @@
       code.appendChild(span);
       return span;
     });
+    ctx.input.append(F.el("h3", { text: "A tree written as a rule (Python)" }), code);
+
     const INPUTS = [[true, 2], [false, 5], [false, 6]];
-    const table = F.el("table", { class: "ledger trace" });
+    const table = F.el("table", { class: "data-table" });
     table.appendChild(F.el("thead", {}, [F.el("tr", {}, ["Input", "flagged", "reading > 5", "Output"].map((h) => F.el("th", { scope: "col", text: h })))]));
     const tbody = F.el("tbody");
-    const cells = INPUTS.map(([f, r]) => {
+    const rows = INPUTS.map(([f, r]) => {
       const row = F.el("tr", {}, [F.el("th", { scope: "row", text: `(${f ? "True" : "False"}, ${r})` }), F.el("td", { text: "?" }), F.el("td", { text: "?" }), F.el("td", { text: "?" })]);
       tbody.appendChild(row);
       return row;
     });
     table.appendChild(tbody);
-    const grid = F.el("div", { class: "program-grid" }, [code, table]);
-    ctx.figure.append(F.el("p", { class: "workflow-label", text: "Lecture demo (Python, Iris flowers)" }), flow, F.el("p", { class: "workflow-label", text: "A tree written as a rule" }), grid);
+    ctx.figure.appendChild(table);
+
     const outs = [];
     let i = 0;
     function step() {
@@ -797,21 +1012,23 @@
       const [f, r] = INPUTS[i];
       const big = r > 5;
       const out = f || big ? "Recheck" : "Routine";
-      const tds = cells[i].querySelectorAll("td");
+      const tds = rows[i].querySelectorAll("td");
       tds[0].textContent = f ? "True" : "False";
       tds[1].textContent = f ? "not needed" : big ? "True" : "False";
       tds[2].textContent = out;
-      tds[2].className = out === "Recheck" ? "c-recheck-text" : "c-routine-text";
+      tds[2].className = out === "Recheck" ? "out-R" : "out-U";
       lines.forEach((l) => l.classList.remove("is-active"));
       lines[1].classList.add("is-active");
       lines[out === "Recheck" ? 2 : 3].classList.add("is-active");
-      cells.forEach((c, k) => c.classList.toggle("is-current", k === i));
+      rows.forEach((c, k) => c.classList.toggle("is-current", k === i));
       outs.push(out);
       i += 1;
+      const fl = f ? "True" : "False";
+      ctx.equation(F.eq([`(${fl}, ${r}):`, `flagged = ${fl}`, "·", f ? "reading not needed" : `${r} > 5 = ${big ? "True" : "False"}`, res(`→ ${out}`)]));
       const why = f
         ? "flagged is True, so the condition is true without checking the reading"
         : big ? `flagged is False but ${r} > 5 is True` : `flagged is False and ${r} > 5 is False`;
-      let msg = `(${f ? "True" : "False"}, ${r}): ${why}, so the output is ${out}.`;
+      let msg = `(${fl}, ${r}): ${why}, so the output is ${out}.`;
       if (i === INPUTS.length) {
         msg += ` Outputs: ${outs.join(", ")}.`;
         nextBtn.disabled = allBtn.disabled = true;
@@ -820,43 +1037,7 @@
     }
     const nextBtn = ctx.button("Next input", step, { primary: true, role: "next-input" });
     const allBtn = ctx.button("Show all", () => { while (i < INPUTS.length) step(); }, { role: "show-all" });
+    ctx.equation(ask("Predict each output, then step through the three inputs."));
     ctx.caption("Predict the outputs for (True, 2), (False, 5) and (False, 6), then step through.");
-  });
-
-  /* ---------- summary ---------- */
-
-  Deck.widget("w09-summary-art", (ctx) => {
-    const svg = stage(ctx, 960, 500, "Recap. Training: Flag gains 1 bit, so choose Flag. Prediction: report B is flagged, so Recheck. Validation: depth 2 scores 85 percent, depth 4 scores 65 percent.");
-    function box(x, y, w, label, cls) {
-      const g = s("g", { class: `strip-box ${cls || ""}` });
-      g.append(s("rect", { x, y, width: w, height: 70, rx: 8 }), text(x + w / 2, y + 45, label, "box-title", "middle"));
-      svg.appendChild(g);
-      return [x, y, w];
-    }
-    function arrow(x1, x2, y) {
-      svg.appendChild(s("path", { class: "arrow", d: `M${x1} ${y} H${x2 - 14} M${x2 - 24} ${y - 10} L${x2 - 8} ${y} L${x2 - 24} ${y + 10}` }));
-    }
-    svg.appendChild(text(20, 70, "Training", "strip-name"));
-    box(180, 30, 430, "Flag gains 1 bit, Morning 0 bits");
-    arrow(615, 680, 65);
-    box(680, 30, 260, "choose Flag", "is-result");
-    svg.appendChild(s("path", { class: "fold", d: "M810 104 V150 H350 V180" }));
-    svg.appendChild(text(580, 140, "becomes the root question", "edge-label", "middle"));
-    svg.appendChild(text(20, 225, "Prediction", "strip-name"));
-    box(180, 185, 240, "Report B: flagged");
-    arrow(425, 480, 220);
-    box(480, 185, 240, "Flag present? Yes");
-    arrow(725, 780, 220);
-    const leaf = s("g", { class: "node leaf is-visited" });
-    leaf.append(s("rect", { x: 780, y: 185, width: 160, height: 70, rx: 35 }), F.marker("R", 812, 220, 13), text(834, 230, "Recheck", "leaf-word c-recheck"));
-    svg.appendChild(leaf);
-    svg.appendChild(text(20, 345, "Validation", "strip-name"));
-    [["Depth 2", 0.85, "85%", "bar-keep"], ["Depth 4", 0.65, "65%", "bar-drop"]].forEach(([label, v, pct, cls], i) => {
-      const y = 305 + i * 70;
-      svg.appendChild(text(180, y + 36, label, "tick"));
-      svg.appendChild(s("rect", { class: cls, x: 300, y: y + 8, width: v * 520, height: 40, rx: 4 }));
-      svg.appendChild(text(310 + v * 520, y + 38, pct, "box-title"));
-    });
-    svg.appendChild(text(940, 470, "keep depth 2", "result-word", "end"));
   });
 })();

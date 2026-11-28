@@ -171,6 +171,13 @@ async function answer(page, qid, letter) {
   await page.locator(`section#${qid} [data-role="check"]`).click();
 }
 const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem("deck-2100201-v1")));
+// Open a checked card's explanation overlay and return its locator.
+async function explanation(page, qid) {
+  await page.locator(`section#${qid} [data-role="explanation"]`).click();
+  const dlg = page.locator("#dlg-feedback");
+  await dlg.waitFor({ state: "visible" });
+  return dlg;
+}
 
 describe("checks", () => {
   test("a check opens in Thai with an English toggle and Check disabled until a choice", async () => {
@@ -197,7 +204,9 @@ describe("checks", () => {
     assert.equal(await page.evaluate(() => document.activeElement.className), "tool lang-toggle");
     assert.ok(await region.locator('input[value="C"]').isChecked());
     assert.match(await region.locator(".check-result").innerText(), /Correct/);
-    assert.match(await region.locator(".check-why").innerText(), /5 is not greater than 5/);
+    const dlg = await explanation(page, "w09-q01");
+    assert.match(await dlg.locator(".check-why").innerText(), /5 is not greater than 5/);
+    await page.keyboard.press("Escape");
     assert.deepEqual(errors, []);
     await context.close();
   });
@@ -207,10 +216,14 @@ describe("checks", () => {
     await answer(page, "w09-q04", "A");
     const region = card(page, "w09-q04");
     assert.match(await region.locator(".check-result").innerText(), /คำตอบที่ถูกคือ D/);
-    assert.match(await region.locator(".check-chosen").innerText(), /เฉลี่ยโหนดลูกสองโหนดเท่ากัน/);
+    let dlg = await explanation(page, "w09-q04");
+    assert.match(await dlg.locator(".check-chosen").innerText(), /เฉลี่ยโหนดลูกสองโหนดเท่ากัน/);
+    await page.keyboard.press("Escape");
     await region.locator('input[value="D"]').check();
     await region.locator('[data-role="check"]').click();
-    assert.match(await region.locator(".check-first").innerText(), /A/);
+    dlg = await explanation(page, "w09-q04");
+    assert.match(await dlg.locator(".check-first").innerText(), /A/);
+    await page.keyboard.press("Escape");
     assert.deepEqual((await saved(page)).checks["w09-q04"], { first: "A", correct: false, latest: "D", marked: false });
     await context.close();
   });
@@ -458,7 +471,521 @@ describe("visual review regressions", () => {
     await answer(page, "w09-q04", "A");
     await page.goto(URL_BASE + "#w09-q07");
     await page.click("#nav-next");
-    assert.match(await page.locator("section#w09-q07 .end-list").innerText(), /Check 4: Incorrect first try/);
+    const row = page.locator("section#w09-q07 .end-list li").nth(3);
+    assert.equal(await row.locator("a").innerText(), "Check 4");
+    assert.equal(await row.locator(".end-status").innerText(), "Incorrect first try");
     await context.close();
+  });
+});
+
+/* ---------- Draft C worked-example layout ---------- */
+
+const ORDER = [".headline", ".premise", ".working-area", ".equation-band", "[data-controls]", ".caption"];
+async function layoutBoxes(page, id) {
+  const out = [];
+  for (const sel of ORDER) out.push(await page.locator(`section#${id} ${sel}`).first().boundingBox());
+  return out;
+}
+// Smallest displayed SVG label in a section, in CSS px (font size × screen scale).
+const minSvgText = (page, id) =>
+  page.evaluate((sid) => {
+    let min = Infinity;
+    document.querySelectorAll(`section#${sid} svg text`).forEach((t) => {
+      if (!t.textContent.trim() || !t.getClientRects().length) return;
+      const m = t.getScreenCTM();
+      min = Math.min(min, parseFloat(getComputedStyle(t).fontSize) * Math.hypot(m.a, m.b));
+    });
+    return min;
+  }, id);
+async function assertStacked(page, id) {
+  const b = await layoutBoxes(page, id);
+  b.forEach((x, i) => assert.ok(x, `${id}: ${ORDER[i]} missing`));
+  for (let i = 1; i < b.length; i++) {
+    assert.ok(b[i].y >= b[i - 1].y + b[i - 1].height - 1, `${id}: ${ORDER[i]} starts above the end of ${ORDER[i - 1]}`);
+  }
+  const foot = await page.locator(".navbar").boundingBox();
+  const last = b.at(-1);
+  assert.ok(last.y + last.height <= foot.y + 1, `${id}: takeaway ends at ${last.y + last.height}, footer starts at ${foot.y}`);
+}
+
+describe("worked-example layout", () => {
+  test("c04 stacks heading, premise, working area, equation, controls and takeaway above the footer", async () => {
+    const { page, context } = await open("#w09-c04");
+    await assertStacked(page, "w09-c04");
+    assert.equal(await page.locator("section#w09-c04 .panel").count(), 0);
+    assert.equal(await page.locator("section#w09-c04 .fig-body").evaluate((n) => getComputedStyle(n).backgroundImage), "none");
+    const input = await page.locator("section#w09-c04 .working-input").boundingBox();
+    const fig = await page.locator("section#w09-c04 .fig-body").boundingBox();
+    assert.ok(input.x + input.width <= fig.x + 1, "inputs sit left of the figure");
+    await context.close();
+  });
+
+  test("c04 equation substitutes the mix and never writes log of zero", async () => {
+    const { page, context } = await open("#w09-c04");
+    const band = page.locator("section#w09-c04 .equation-band");
+    assert.doesNotMatch(await band.innerText(), /\b0 log/);
+    await role(page, "w09-c04", "r-2").click();
+    assert.match(await band.innerText(), /0\.25\slog\s*2\s*0\.25.*0\.75\slog\s*2\s*0\.75.*0\.811/s);
+    await role(page, "w09-c04", "r-8").click();
+    assert.doesNotMatch(await band.innerText(), /\b0 log/);
+    await context.close();
+  });
+
+  test("c04 diagram labels display at 32 stage px or more", async () => {
+    const { page, context } = await open("#w09-c04");
+    await role(page, "w09-c04", "r-2").click();
+    assert.ok((await minSvgText(page, "w09-c04")) >= 31.5, `smallest label ${await minSvgText(page, "w09-c04")}`);
+    await context.close();
+  });
+
+  test("a two-line heading does not push the takeaway under the footer", async () => {
+    const { page, context } = await open("#w09-c04");
+    await page.locator("#w09-c04-h").evaluate((h) => { h.textContent = "Entropy measures the mix of labels in a group of reports, from pure to evenly mixed"; });
+    await assertStacked(page, "w09-c04");
+    await context.close();
+  });
+});
+
+const PHONE = { width: 390, height: 844 };
+
+describe("footer tools, notes and equation lifecycle", () => {
+  test("Notes shows the lesson's full explanation and Text version, and Escape returns focus", async () => {
+    const { page, context } = await open("#w09-c04");
+    await page.click("#btn-notes");
+    const notes = page.locator("#dlg-notes");
+    assert.ok(await notes.isVisible());
+    const text = await notes.innerText();
+    assert.match(text, /Why this works/);
+    assert.match(text, /H = −Σ p log\s*2\s*p/);
+    assert.match(text, /2 Recheck: H ≈ 0\.811/);
+    await page.keyboard.press("Escape");
+    assert.ok(!(await notes.isVisible()));
+    assert.equal(await page.evaluate(() => document.activeElement.id), "btn-notes");
+    await context.close();
+  });
+
+  test("Notes follows the current lesson and is disabled on the outline", async () => {
+    const { page, context } = await open("#w09-c04");
+    await page.click("#btn-notes");
+    await page.keyboard.press("Escape");
+    await page.goto(URL_BASE + "#w09-c06");
+    await settled(page, "w09-c06");
+    await page.click("#btn-notes");
+    const text = await page.locator("#dlg-notes").innerText();
+    assert.match(text, /0\.689/);
+    assert.doesNotMatch(text, /Class mix|log\s*2\s*0\.25/);
+    await page.keyboard.press("Escape");
+    await page.goto(URL_BASE + "#outline");
+    await settled(page, "outline");
+    assert.ok(await page.locator("#btn-notes").isDisabled());
+    await context.close();
+  });
+
+  test("Reset and re-entry restore the starting equation without touching saved answers", async () => {
+    const { page, context } = await open();
+    await answer(page, "w09-q01", "C");
+    const before = (await saved(page)).checks;
+    await page.goto(URL_BASE + "#w09-c04");
+    await role(page, "w09-c04", "r-2").click();
+    const band = page.locator("section#w09-c04 .equation-band");
+    assert.match(await band.innerText(), /0\.811/);
+    await page.locator("section#w09-c04 [data-reset]").click();
+    assert.doesNotMatch(await band.innerText(), /0\.811/);
+    await role(page, "w09-c04", "r-2").click();
+    await page.click("#nav-next");
+    await settled(page, "w09-c05");
+    await page.click("#nav-prev");
+    await settled(page, "w09-c04");
+    assert.doesNotMatch(await band.innerText(), /0\.811/);
+    assert.deepEqual((await saved(page)).checks, before);
+    await context.close();
+  });
+
+  test("the outline groups each week and numbers each lesson once", async () => {
+    const { page, context } = await open();
+    const week = page.locator('#outline .outline-week[data-week="9"]');
+    assert.equal(await week.locator('a[href="#w09-c01"]').innerText(), "A labeled report has inputs and an outcome");
+    assert.doesNotMatch(await week.innerText(), /\b(\d+)\.\s*\1\./);
+    for (const g of ["Lessons", "Checks"]) assert.match(await week.innerText(), new RegExp(g));
+    await context.close();
+  });
+
+  test("Terms lists every entry as readable rows with all fields", async () => {
+    const { page, context } = await open("#w09-c03");
+    await page.click("#btn-terms");
+    const terms = page.locator("#dlg-terms .term");
+    assert.equal(await terms.count(), 17);
+    const first = await terms.first().innerText();
+    for (const s of ["decision tree", "ต้นไม้ตัดสินใจ", "โมเดลที่ถามคำถามทีละข้อ"]) assert.ok(first.includes(s), s);
+    assert.equal(await terms.first().locator("a").getAttribute("href"), "#w09-c02");
+    await context.close();
+  });
+
+  test("on a phone, More opens Terms and Sources, and focus returns to More", async () => {
+    const { page, context } = await open("#w09-c03", { viewport: PHONE });
+    assert.ok(!(await page.locator("#btn-terms").isVisible()));
+    await page.click("#btn-more");
+    assert.ok(await page.locator("#dlg-tools").isVisible());
+    await page.click('#dlg-tools [data-tool="terms"]');
+    assert.ok(await shown(page.locator("#dlg-terms")));
+    assert.ok(!(await page.locator("#dlg-tools").isVisible()));
+    await page.keyboard.press("Escape");
+    assert.equal(await page.evaluate(() => document.activeElement.id), "btn-more");
+    await context.close();
+  });
+
+  test("the phone footer fits: a short location and Next stay on screen", async () => {
+    const { page, context } = await open("#w09-c04", { viewport: PHONE });
+    assert.equal(await page.locator("#where").innerText(), "4 / 12");
+    const next = await page.locator("#nav-next").boundingBox();
+    assert.ok(next.x + next.width <= PHONE.width, `Next ends at ${next.x + next.width}`);
+    await context.close();
+  });
+});
+
+/* Each lesson's main action, used to reach its revealed state. */
+const REVEAL = {
+  "w09-c01": ["separate"], "w09-c02": ["show-path"], "w09-c03": ["run-all"], "w09-c04": ["r-4"],
+  "w09-c05": ["split-flag", "sort"], "w09-c06": ["weighted"], "w09-c07": ["subtract"], "w09-c08": ["expand"],
+  "w09-c09": ["split-info", "route-e"], "w09-c10": ["p-25"], "w09-c11": ["reveal", "post"], "w09-c12": ["show-all"],
+};
+const band = (page, id) => page.locator(`section#${id} .equation-band`).innerText();
+
+describe("week 9 worked-example lessons", () => {
+  test("every lesson fits the stage with readable labels, before and after its reveal", async () => {
+    const { page, context, errors } = await open();
+    for (const [id, actions] of Object.entries(REVEAL)) {
+      await page.goto(URL_BASE + "#" + id);
+      await settled(page, id);
+      assert.equal(await page.locator(`section#${id} .panel`).count(), 0, `${id} still has a side panel`);
+      await assertStacked(page, id);
+      for (const r of actions) await role(page, id, r).click();
+      await assertStacked(page, id);
+      const min = await minSvgText(page, id);
+      assert.ok(min === Infinity || min >= 31.5, `${id}: smallest diagram label ${min.toFixed(1)} px`);
+      await page.click("#btn-notes");
+      assert.match(await page.locator("#dlg-notes").innerText(), /Text version/, `${id} notes keep the Text version`);
+      await page.keyboard.press("Escape");
+    }
+    assert.deepEqual(errors, []);
+    await context.close();
+  });
+
+  test("c01 band names the inputs and the label", async () => {
+    const { page, context } = await open("#w09-c01");
+    await role(page, "w09-c01", "separate").click();
+    assert.match(await band(page, "w09-c01"), /Inputs.*Flagged.*Morning.*Label.*Outcome/s);
+    await context.close();
+  });
+
+  test("c02 traces No, No to Routine at 5 and No, Yes to Recheck at 6", async () => {
+    const { page, context } = await open("#w09-c02");
+    await role(page, "w09-c02", "show-path").click();
+    assert.match(await band(page, "w09-c02"), /No.*No.*Routine/s);
+    await role(page, "w09-c02", "reading-up").click();
+    await role(page, "w09-c02", "show-path").click();
+    assert.match(await band(page, "w09-c02"), /No.*Yes.*Recheck/s);
+    await context.close();
+  });
+
+  test("c03 sums 4 tests for Tree 1 and 8 for Tree 2", async () => {
+    const { page, context } = await open("#w09-c03");
+    await role(page, "w09-c03", "run-all").click();
+    assert.match(await band(page, "w09-c03"), /1 \+ 1 \+ 1 \+ 1 = 4.*2 \+ 2 \+ 2 \+ 2 = 8/s);
+    await context.close();
+  });
+
+  test("c04 gives 0, 0.811, 1, 0.811 and 0 bits for 0 to 8 Recheck", async () => {
+    const { page, context } = await open("#w09-c04");
+    const want = { 0: /= 0 bits/, 2: /≈ 0\.811 bits/, 4: /= 1 bit/, 6: /≈ 0\.811 bits/, 8: /= 0 bits/ };
+    for (const [r, re] of Object.entries(want)) {
+      await role(page, "w09-c04", `r-${r}`).click();
+      assert.match(await band(page, "w09-c04"), re, `r=${r}`);
+    }
+    await context.close();
+  });
+
+  test("c05 band shows the children's entropies for each split", async () => {
+    const { page, context } = await open("#w09-c05");
+    await role(page, "w09-c05", "split-flag").click();
+    await role(page, "w09-c05", "sort").click();
+    assert.match(await band(page, "w09-c05"), /\{A, B\}.*H = 0.*\{C, D\}.*H = 0/s);
+    await role(page, "w09-c05", "split-morning").click();
+    await role(page, "w09-c05", "sort").click();
+    assert.match(await band(page, "w09-c05"), /\{A, C\}.*H = 1.*\{B, D\}.*H = 1/s);
+    await context.close();
+  });
+
+  test("c06 labels the equal average incorrect and weights to 0.689", async () => {
+    const { page, context } = await open("#w09-c06");
+    const b0 = await band(page, "w09-c06");
+    assert.match(b0, /0\.459/);
+    assert.match(b0, /incorrect/i);
+    await role(page, "w09-c06", "weighted").click();
+    assert.match(await band(page, "w09-c06"), /2\/8.*0.*6\/8.*0\.9183.*0\.689/s);
+    await context.close();
+  });
+
+  test("c07 subtracts on each parent: 1, 0 and 0.311", async () => {
+    const { page, context } = await open("#w09-c07");
+    await role(page, "w09-c07", "subtract").click();
+    assert.match(await band(page, "w09-c07"), /1 − 0 = 1.*1 − 1 = 0.*1 − 0\.689 ≈ 0\.311/s);
+    await context.close();
+  });
+
+  test("c08 band explains the majority leaf, 4 of 6", async () => {
+    const { page, context } = await open("#w09-c08");
+    await role(page, "w09-c08", "stop").click();
+    assert.match(await band(page, "w09-c08"), /Routine.*4 of 6/s);
+    await context.close();
+  });
+
+  test("c09 band divides gain by split information", async () => {
+    const { page, context } = await open("#w09-c09");
+    await role(page, "w09-c09", "split-info").click();
+    assert.match(await band(page, "w09-c09"), /1 ÷ 1 = 1.*1 ÷ 2 = ½/s);
+    await context.close();
+  });
+
+  test("c10 band works both scores at 25%", async () => {
+    const { page, context } = await open("#w09-c10");
+    await role(page, "w09-c10", "p-25").click();
+    const b = await band(page, "w09-c10");
+    assert.match(b, /0\.375/);
+    assert.match(b, /0\.811/);
+    await context.close();
+  });
+
+  test("c11 band compares 70%, 85% and 65% after the reveal", async () => {
+    const { page, context } = await open("#w09-c11");
+    await role(page, "w09-c11", "reveal").click();
+    assert.match(await band(page, "w09-c11"), /70%.*85%.*65%/s);
+    await context.close();
+  });
+
+  test("c12 band traces the latest input", async () => {
+    const { page, context } = await open("#w09-c12");
+    await role(page, "w09-c12", "next-input").click();
+    await role(page, "w09-c12", "next-input").click();
+    assert.match(await band(page, "w09-c12"), /\(False, 5\).*Routine/s);
+    await context.close();
+  });
+
+  test("the title and recap keep their actions and end above the footer", async () => {
+    const { page, context } = await open("#w09-title");
+    const foot = await page.locator(".navbar").boundingBox();
+    for (const id of ["w09-title", "w09-summary"]) {
+      await page.goto(URL_BASE + "#" + id);
+      await settled(page, id);
+      const ctl = await page.locator(`section#${id} .controls`).boundingBox();
+      assert.ok(ctl.y + ctl.height <= foot.y + 1, `${id} controls overlap the footer`);
+    }
+    assert.equal(await page.locator('section#w09-summary a.btn.primary').getAttribute("href"), "#w09-q01");
+    await context.close();
+  });
+});
+
+describe("full-width questions and results", () => {
+  async function assertCardFits(page, qid) {
+    const foot = await page.locator(".navbar").boundingBox();
+    const prompt = await page.locator(`section#${qid} .prompt`).boundingBox();
+    const choices = await page.locator(`section#${qid} .choices`).boundingBox();
+    const actions = await page.locator(`section#${qid} .check-actions`).boundingBox();
+    assert.ok(prompt.width >= 1300, `${qid}: prompt is ${prompt.width}px wide, not full width`);
+    assert.ok(choices.y >= prompt.y + prompt.height - 1 && actions.y >= choices.y + choices.height - 1, `${qid}: prompt, choices, actions are not stacked`);
+    const last = page.locator(`section#${qid} .check-brief, section#${qid} .check-hint`).last();
+    const lb = await last.boundingBox();
+    assert.ok(lb.y + lb.height <= foot.y + 1, `${qid}: card ends at ${lb.y + lb.height}, footer at ${foot.y}`);
+  }
+
+  test("the longest Thai question stacks full width and fits, before and after checking", async () => {
+    const { page, context } = await open("#w09-q04");
+    assert.equal(await page.locator("section#w09-q04 .check-side").count(), 0);
+    await assertCardFits(page, "w09-q04");
+    await page.locator('section#w09-q04 input[value="A"]').check();
+    await page.locator('section#w09-q04 [data-role="check"]').click();
+    await assertCardFits(page, "w09-q04");
+    await context.close();
+  });
+
+  test("a checked card shows a brief result and a localized explanation overlay", async () => {
+    const { page, context } = await open();
+    await answer(page, "w09-q04", "A");
+    const btn = page.locator('section#w09-q04 [data-role="explanation"]');
+    assert.equal(await btn.innerText(), "ดูคำอธิบาย");
+    const dlg = await explanation(page, "w09-q04");
+    assert.equal(await dlg.locator(".feedback-body").getAttribute("lang"), "th");
+    for (const sel of [".check-result", ".check-chosen", ".check-why"]) assert.ok(await dlg.locator(sel).isVisible(), sel);
+    await page.keyboard.press("Escape");
+    assert.equal(await page.evaluate(() => document.activeElement.getAttribute("data-role")), "explanation");
+    await page.locator("section#w09-q04 .lang-toggle").click();
+    assert.equal(await btn.innerText(), "See explanation");
+    const en = await explanation(page, "w09-q04");
+    assert.match(await en.locator(".check-chosen").innerText(), /averages the two children equally/);
+    await context.close();
+  });
+
+  test("with nothing answered, the results explain there is nothing to review", async () => {
+    const { page, context } = await open("#w09-q07");
+    await page.click("#nav-next");
+    const panel = page.locator("section#w09-q07 .end-panel");
+    assert.ok(await shown(panel));
+    const count = (k) => panel.locator(`[data-count="${k}"]`).innerText();
+    assert.deepEqual([await count("correct"), await count("answered"), await count("unanswered"), await count("marked")], ["0", "0", "7", "0"]);
+    const incorrect = panel.locator('[data-role="review-incorrect"]');
+    assert.equal(await incorrect.innerText(), "No incorrect answers");
+    assert.equal(await incorrect.getAttribute("aria-disabled"), "true");
+    assert.equal(await panel.locator(".end-list li").count(), 7);
+    await context.close();
+  });
+
+  test("a reload restores the saved answer and result", async () => {
+    const { page, context } = await open();
+    await answer(page, "w09-q01", "C");
+    await page.reload();
+    const region = card(page, "w09-q01");
+    assert.ok(await shown(region));
+    assert.ok(await region.locator('input[value="C"]').isChecked());
+    assert.match(await region.locator(".check-result").innerText(), /ถูกต้อง/);
+    assert.equal(await region.getAttribute("lang"), "th");
+    await context.close();
+  });
+});
+
+describe("phone reading and accessibility", () => {
+  const SCREENS = ["outline", "w09-title", ...Object.keys(REVEAL), "w09-summary", "w09-q01", "w09-q04", "w09-q07"];
+
+  async function phoneChecks(page, id, vw) {
+    const [sw, cw] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+    assert.ok(sw <= cw, `${id} @${vw}: scrollWidth ${sw} > ${cw}`);
+    const small = await page.evaluate(() => {
+      const out = [];
+      document.querySelectorAll("#slides > section:not([hidden]) :is(.btn, .tool, .report-btn, .choice), .navbar :is(.tool, .navbtn)").forEach((n) => {
+        const r = n.getBoundingClientRect();
+        if (r.width && r.height && getComputedStyle(n).visibility !== "hidden" && (r.width < 43.5 || r.height < 43.5)) out.push(`${n.className} ${Math.round(r.width)}x${Math.round(r.height)}`);
+      });
+      return out;
+    });
+    assert.deepEqual(small, [], `${id} @${vw}: small touch targets`);
+    const min = await minSvgText(page, id);
+    assert.ok(min === Infinity || min >= 21.5, `${id} @${vw}: smallest diagram label ${min.toFixed(1)}px`);
+    const clear = await page.evaluate(() => {
+      window.scrollTo(0, document.documentElement.scrollHeight);
+      const sec = document.querySelector("#slides > section:not([hidden])");
+      const kids = [...sec.querySelectorAll(":scope > *, :scope .end-panel > *")].filter((n) => n.getClientRects().length);
+      const last = kids.at(-1).getBoundingClientRect();
+      return [last.bottom, document.querySelector(".navbar").getBoundingClientRect().top];
+    });
+    assert.ok(clear[0] <= clear[1] + 1, `${id} @${vw}: last content ends at ${clear[0]}, nav starts at ${clear[1]}`);
+  }
+
+  for (const vp of [{ width: 390, height: 844 }, { width: 360, height: 800 }]) {
+    test(`every screen reflows for a ${vp.width} px phone, before and after its reveal`, async () => {
+      const { page, context, errors } = await open("", { viewport: vp });
+      for (const id of SCREENS) {
+        await page.goto(URL_BASE + "#" + id);
+        await settled(page, id);
+        await phoneChecks(page, id, vp.width);
+        if (REVEAL[id]) {
+          for (const r of REVEAL[id]) await role(page, id, r).click();
+          await phoneChecks(page, id, vp.width);
+        }
+        if (id === "w09-q07") {
+          await page.click("#nav-next");
+          await shown(page.locator("section#w09-q07 .end-panel"));
+          await phoneChecks(page, "w09-q07 results", vp.width);
+        }
+      }
+      assert.deepEqual(errors, []);
+      await context.close();
+    });
+  }
+
+  test("a resize keeps each widget's state and redraws its figure", async () => {
+    const { page, context } = await open("#w09-c04");
+    await role(page, "w09-c04", "r-2").click();
+    for (const vp of [PHONE, WIDE]) {
+      await page.setViewportSize(vp);
+      await page.waitForTimeout(150);
+      assert.match(await band(page, "w09-c04"), /0\.811/);
+      assert.match(await caption(page, "w09-c04"), /0\.811/);
+    }
+    await page.goto(URL_BASE + "#w09-c02");
+    await role(page, "w09-c02", "reading-up").click();
+    await role(page, "w09-c02", "show-path").click();
+    await page.setViewportSize(PHONE);
+    await page.waitForTimeout(150);
+    assert.match(await band(page, "w09-c02"), /No.*Yes.*Recheck/s);
+    assert.equal(await page.locator("section#w09-c02 .node.is-current").count(), 1);
+    await page.goto(URL_BASE + "#w09-c11");
+    await role(page, "w09-c11", "reveal").click();
+    await page.setViewportSize(WIDE);
+    await page.waitForTimeout(150);
+    assert.match(await band(page, "w09-c11"), /85%/);
+    assert.ok(await role(page, "w09-c11", "reveal").isDisabled());
+    await context.close();
+  });
+
+  test("portrait screens reflow and laptop screens keep the stage", async () => {
+    for (const [vp, fixed] of [[{ width: 900, height: 1200 }, true], [{ width: 1366, height: 768 }, false]]) {
+      const { page, context } = await open("#w09-c04", { viewport: vp });
+      const pos = await page.locator(".navbar").evaluate((n) => getComputedStyle(n).position);
+      assert.equal(pos === "fixed", fixed, `${vp.width}x${vp.height}: navbar position ${pos}`);
+      const [sw, cw] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+      assert.ok(sw <= cw);
+      await context.close();
+    }
+  });
+
+  test("disabled and pressed buttons keep readable colors", async () => {
+    const { page, context } = await open("#w09-c07");
+    const subtract = role(page, "w09-c07", "subtract");
+    await subtract.click();
+    await subtract.hover({ force: true });
+    const [fg, bg] = await subtract.evaluate((n) => [getComputedStyle(n).color, getComputedStyle(n).backgroundColor]);
+    assert.equal(fg, "rgb(255, 255, 255)");
+    assert.equal(bg, "rgb(185, 176, 218)");
+    await page.goto(URL_BASE + "#w09-c01");
+    await role(page, "w09-c01", "separate").click();
+    assert.equal(await role(page, "w09-c01", "separate").evaluate((n) => getComputedStyle(n).color), "rgb(41, 40, 72)");
+    await context.close();
+  });
+
+  test("Notes and the explanation read to the bottom on a phone", async () => {
+    const { page, context } = await open("#w09-c06", { viewport: PHONE });
+    await page.click("#btn-notes");
+    const notes = page.locator("#dlg-notes");
+    await notes.locator("p").last().scrollIntoViewIfNeeded();
+    assert.ok(await notes.locator("p").last().isVisible());
+    const nb = await notes.boundingBox();
+    assert.ok(nb.y >= 0 && nb.y + nb.height <= PHONE.height + 1, "notes sheet fits the screen");
+    await page.keyboard.press("Escape");
+    await answer(page, "w09-q04", "A");
+    const dlg = await explanation(page, "w09-q04");
+    await dlg.locator(".check-why").scrollIntoViewIfNeeded();
+    assert.ok(await dlg.locator(".check-why").isVisible());
+    await context.close();
+  });
+});
+
+describe("built files", () => {
+  test("week-09.html and deck.html open offline with every route and question", async () => {
+    for (const name of ["week-09.html", "deck.html"]) {
+      const context = await browser.newContext({ viewport: WIDE });
+      const page = await context.newPage();
+      const external = [];
+      page.on("request", (r) => { if (!/^(file|data|about):/.test(r.url())) external.push(r.url()); });
+      const errors = [];
+      page.on("pageerror", (e) => errors.push(e.message));
+      await page.goto(new URL(`../dist/${name}`, import.meta.url).href + "#outline");
+      const ids = await page.evaluate(() => [...document.querySelectorAll("#slides > section")].map((s) => s.id));
+      const want = ["outline", "w09-title", ...Array.from({ length: 12 }, (_, i) => `w09-c${String(i + 1).padStart(2, "0")}`), "w09-summary", ...Array.from({ length: 7 }, (_, i) => `w09-q0${i + 1}`)];
+      assert.deepEqual(ids, want, name);
+      await page.goto(new URL(`../dist/${name}`, import.meta.url).href + "#w09-q07");
+      assert.equal(await page.locator("section#w09-q07 input[type=radio]").count(), 4);
+      assert.deepEqual(external, [], `${name} requested ${external.join(", ")}`);
+      assert.deepEqual(errors, []);
+      await context.close();
+    }
   });
 });
