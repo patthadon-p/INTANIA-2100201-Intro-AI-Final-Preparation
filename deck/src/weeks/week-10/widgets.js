@@ -62,10 +62,10 @@
     });
   }
 
-  function table(label, headings, rows) {
+  function table(label, headings, rows, highlighted) {
     return el("table", { class: "data-table", "aria-label": label }, [
       el("thead", {}, [el("tr", {}, headings.map((name) => el("th", { scope: "col", text: name })))]),
-      el("tbody", {}, rows.map((row) => el("tr", { class: row[0] === "B" ? "is-chosen" : null },
+      el("tbody", {}, rows.map((row) => el("tr", { class: row[0] === highlighted ? "is-chosen" : null },
         row.map((value, i) => el(i === 0 ? "th" : "td", { text: value, scope: i === 0 ? "row" : null }))))),
     ]);
   }
@@ -103,7 +103,7 @@
     let mode = "";
     let swapped = false;
     ctx.input.replaceChildren(el("h3", { text: "Conductivity and dissolved oxygen" }),
-      table("Unlabelled site readings", ["Site", "µS/cm", "O₂ mg/L"], readingRows()));
+      table("Unlabelled site readings", ["Site", "µS/cm", "O₂ mg/L"], readingRows(), "B"));
     options(ctx, "Output", [["Group", "group", "group"], ["Project", "project", "project"]], mode, (value) => {
       mode = value;
       render();
@@ -118,7 +118,7 @@
       if (mode === "group") {
         const ids = swapped ? [2, 1] : [1, 2];
         ctx.figure.replaceChildren(table("Sites and cluster IDs", ["Site", "Cluster ID"],
-          sites.map(({ id }, i) => [id, ids[i < 2 ? 0 : 1]])));
+          sites.map(({ id }, i) => [id, ids[i < 2 ? 0 : 1]]), "B"));
         band(ctx, ["A/B → group " + ids[0], "·", "C/D → group " + ids[1]], "A/B share group " + ids[0] + ", and C/D share group " + ids[1] + ". Renaming leaves membership intact.");
       } else if (mode === "project") {
         const root = plot(ctx, "Schematic projection with one point per original site; B is highlighted.");
@@ -281,7 +281,7 @@
       const nearest = totals[0] < totals[1] ? "A" : "B";
       ctx.figure.replaceChildren(table("Squared distance contributions and totals",
         ["Candidate", "Conductivity", "Temperature", "Total"], contributions.map((row, i) =>
-          ["AB"[i], ...row, totals[i]])));
+          ["AB"[i], ...row, totals[i]]), nearest));
       const terms = standardized ? ["A: (20/40)² + 0² = 0.25", "·", "B: 0² + (2/1)² = 4"] :
         ["A: 20² + 0² = 400", "·", "B: 0² + 2² = 4"];
       band(ctx, [...terms, "→ nearer: " + nearest],

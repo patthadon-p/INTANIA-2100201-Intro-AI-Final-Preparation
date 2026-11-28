@@ -1148,6 +1148,9 @@ describe("week 10 worked examples", () => {
           await control.focus();
           await control.press("Enter");
           assert.ok((await band.innerText()).includes(result), id + " · " + role + " · " + await band.innerText());
+          if (role === "standardize") {
+            assert.equal(await slide.locator(".data-table .is-chosen th").innerText(), result === "0.25" ? "A" : "B");
+          }
         }
         if (id === "w10-c09") {
           assert.match(await slide.locator("[data-pca-direction]").innerText(), /\(−1\/√2, −1\/√2\)/);
