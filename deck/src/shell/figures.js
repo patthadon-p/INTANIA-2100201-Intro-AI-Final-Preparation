@@ -58,5 +58,54 @@
     return s === "-0" ? "0" : s;
   }
 
-  window.DeckFig = { el: el, svg: svg, entropy: entropy, gini: gini, fmt: fmt };
+  /* Two-class vocabulary: color is always paired with a shape and a word. */
+  var CLASSES = {
+    R: { name: "Recheck", cls: "c-recheck" },
+    U: { name: "Routine", cls: "c-routine" },
+  };
+
+  /* A class marker centred on (cx, cy): a triangle for Recheck, a dot for Routine. */
+  function marker(k, cx, cy, r) {
+    if (k === "R") {
+      return svg("path", { class: "mark c-recheck", d: "M" + cx + " " + (cy - r) + " L" + (cx + r * 0.95) + " " + (cy + r * 0.75) + " L" + (cx - r * 0.95) + " " + (cy + r * 0.75) + " Z" });
+    }
+    if (k === "U") return svg("circle", { class: "mark c-routine", cx: cx, cy: cy, r: r * 0.85 });
+    return svg("text", { class: "mark-unknown", x: cx, y: cy + r * 0.45, "text-anchor": "middle", text: "?" });
+  }
+
+  /* A labelled class tile (square with marker and word) at (x, y). */
+  function tile(k, x, y, size) {
+    var s = size || 64;
+    return svg("g", { class: "tile " + (CLASSES[k] ? CLASSES[k].cls : "c-unknown"), transform: "translate(" + x + " " + y + ")" }, [
+      svg("rect", { x: 0, y: 0, width: s, height: s, rx: 6 }),
+      marker(k, s / 2, s * 0.42, s * 0.24),
+      svg("text", { x: s / 2, y: s * 0.88, "text-anchor": "middle", class: "tile-word", text: k === "R" ? "R" : k === "U" ? "U" : "?" }),
+    ]);
+  }
+
+  /* A sample-report tag. r = {id, flagged, morning, outcome:'R'|'U'|null}. */
+  function reportTag(r, x, y, opts) {
+    var o = opts || {};
+    var w = o.w || 160;
+    var h = o.h || 250;
+    var g = svg("g", { class: "tag", transform: "translate(" + x + " " + y + ")", "data-report": r.id });
+    var notch = 22;
+    g.appendChild(svg("path", { class: "tag-shape", d: "M" + notch + " 0 H" + w + " V" + h + " H0 V" + notch + " Z" }));
+    g.appendChild(svg("circle", { class: "tag-hole", cx: notch + 4, cy: notch + 4, r: 6 }));
+    g.appendChild(svg("text", { class: "tag-id", x: w / 2 + 10, y: 50, "text-anchor": "middle", text: r.id }));
+    if (!o.compact) {
+      var yes = function (v) { return v ? "yes" : "no"; };
+      g.appendChild(svg("text", { class: "tag-row", x: 16, y: 104, text: "Flagged: " + yes(r.flagged) }));
+      g.appendChild(svg("text", { class: "tag-row", x: 16, y: 148, text: "Morning: " + yes(r.morning) }));
+      g.appendChild(svg("line", { class: "tag-rule", x1: 12, x2: w - 12, y1: 176, y2: 176 }));
+    }
+    var oy = o.compact ? h - 22 : 216;
+    var name = r.outcome ? CLASSES[r.outcome].name : "?";
+    var mx = o.compact ? 22 : 30;
+    g.appendChild(marker(r.outcome, mx, oy - 9, o.compact ? 11 : 14));
+    g.appendChild(svg("text", { class: "tag-outcome " + (r.outcome ? CLASSES[r.outcome].cls : "c-unknown") + (o.compact ? " is-compact" : ""), x: mx + 18, y: oy, text: name }));
+    return g;
+  }
+
+  window.DeckFig = { el: el, svg: svg, entropy: entropy, gini: gini, fmt: fmt, CLASSES: CLASSES, marker: marker, tile: tile, reportTag: reportTag };
 })();

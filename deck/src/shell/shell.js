@@ -289,7 +289,13 @@
       caption: function (text) { if (caption) caption.textContent = text; },
       button: function (label, onClick, opts) {
         opts = opts || {};
-        var b = el("button", { type: "button", class: "btn" + (opts.primary ? " primary" : ""), "aria-pressed": opts.pressed === undefined ? null : String(!!opts.pressed) });
+        var b = el("button", {
+          type: "button",
+          class: "btn" + (opts.primary ? " primary" : ""),
+          "data-role": opts.role || null,
+          "aria-label": opts.label || null,
+          "aria-pressed": opts.pressed === undefined ? null : String(!!opts.pressed),
+        });
         b.innerHTML = label;
         b.addEventListener("click", function () { onClick(b); });
         (opts.parent || controls).appendChild(b);

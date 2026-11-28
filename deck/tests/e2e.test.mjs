@@ -286,3 +286,96 @@ describe("checks", () => {
     await context.close();
   });
 });
+
+// Content slides whose widgets exist so far (raise to 12 with c07–c12).
+const BUILT_CONTENT = 6;
+const caption = (page, id) => page.locator(`section#${id} .caption`).innerText();
+const role = (page, id, r) => page.locator(`section#${id} [data-role="${r}"]`);
+
+describe("week 9 slides 1-6", () => {
+  test("every week 9 screen renders without script errors and content slides start with a caption", async () => {
+    const { page, context, errors } = await open("#w09-title");
+    for (const id of ["w09-title", ...Array.from({ length: BUILT_CONTENT }, (_, i) => `w09-c${String(i + 1).padStart(2, "0")}`), "w09-summary"]) {
+      await page.goto(URL_BASE + "#" + id);
+      await settled(page, id);
+      if (id.includes("-c")) assert.notEqual((await caption(page, id)).trim(), "", `${id} has no starting caption`);
+      assert.ok(await page.locator(`section#${id} .fig-body`).isVisible(), `${id} figure`);
+    }
+    assert.deepEqual(errors, []);
+    await context.close();
+  });
+
+  test("title links to the first lesson and the summary recaps the three decisions", async () => {
+    const { page, context } = await open("#w09-title");
+    assert.equal(await page.locator('section#w09-title a.btn.primary').getAttribute("href"), "#w09-c01");
+    assert.ok(await page.locator("section#w09-title .fig-body svg").isVisible());
+    await page.goto(URL_BASE + "#w09-summary");
+    const art = await page.locator("section#w09-summary .fig-body").innerText();
+    for (const s of ["choose Flag", "Recheck", "85%", "65%"]) assert.ok(art.includes(s), s);
+    await context.close();
+  });
+
+  test("c01 separates the inputs from the label", async () => {
+    const { page, context } = await open("#w09-c01");
+    await role(page, "w09-c01", "separate").click();
+    assert.match(await caption(page, "w09-c01"), /Inputs.*Label/s);
+    assert.ok(await page.locator('section#w09-c01 [data-band="inputs"]').isVisible());
+    await context.close();
+  });
+
+  test("c02 routes an unflagged report at 5 to Routine and at 6 to Recheck", async () => {
+    const { page, context } = await open("#w09-c02");
+    for (let i = 0; i < 3; i++) await role(page, "w09-c02", "step").click();
+    assert.match(await caption(page, "w09-c02"), /Leaf: Routine/);
+    await role(page, "w09-c02", "reading-up").click();
+    await role(page, "w09-c02", "show-path").click();
+    assert.match(await caption(page, "w09-c02"), /Leaf: Recheck. Path: No, then Yes/);
+    await context.close();
+  });
+
+  test("c03 counts 4 tests for Tree 1 and 8 for Tree 2", async () => {
+    const { page, context } = await open("#w09-c03");
+    await role(page, "w09-c03", "run-all").click();
+    assert.match(await caption(page, "w09-c03"), /Tree 1 used 4 tests.*Tree 2 used 8/s);
+    await context.close();
+  });
+
+  test("c04 shows 0.811 bits for 2 Recheck of 8, and Reset restores 0", async () => {
+    const { page, context } = await open("#w09-c04");
+    await role(page, "w09-c04", "r-2").click();
+    assert.match(await caption(page, "w09-c04"), /0\.811/);
+    await page.locator("section#w09-c04 [data-reset]").click();
+    assert.equal(await role(page, "w09-c04", "r-0").getAttribute("aria-pressed"), "true");
+    assert.equal(await page.evaluate(() => document.activeElement.hasAttribute("data-reset")), true);
+    await context.close();
+  });
+
+  test("c05 sorts by Flag into two pure groups and by Morning into two mixed groups", async () => {
+    const { page, context } = await open("#w09-c05");
+    assert.ok(await role(page, "w09-c05", "sort").isDisabled());
+    await role(page, "w09-c05", "split-flag").click();
+    await role(page, "w09-c05", "sort").click();
+    assert.match(await caption(page, "w09-c05"), /\{A, B\} entropy 0 and \{C, D\} entropy 0/);
+    await role(page, "w09-c05", "split-morning").click();
+    await role(page, "w09-c05", "sort").click();
+    assert.match(await caption(page, "w09-c05"), /\{A, C\} entropy 1 and \{B, D\} entropy 1/);
+    await context.close();
+  });
+
+  test("c05 report cards are keyboard operable and show their destination", async () => {
+    const { page, context } = await open("#w09-c05");
+    await role(page, "w09-c05", "split-flag").click();
+    await page.locator('section#w09-c05 [data-report="C"]').focus();
+    await page.keyboard.press("Enter");
+    assert.match(await caption(page, "w09-c05"), /Report C .*No/);
+    await context.close();
+  });
+
+  test("c06 weights the children to 0.689 bits", async () => {
+    const { page, context } = await open("#w09-c06");
+    assert.match(await caption(page, "w09-c06"), /0\.459/);
+    await role(page, "w09-c06", "weighted").click();
+    assert.match(await caption(page, "w09-c06"), /0\.689/);
+    await context.close();
+  });
+});
