@@ -2,13 +2,13 @@
 
 This workspace turns six lectures from Chulalongkorn University’s introductory AI course into a study resource and a specification for an interactive HTML deck. It helps students prepare for the final exam and teach the same ideas to engineering friends, especially students in Environmental and Sustainability Engineering. The materials assume basic algebra and introduce machine-learning terms as they come up.
 
-**Current status:** The six weekly knowledge pools, the six slide storyboards, the shared deck design, and the source audit are complete. The slide package is ready for review. The HTML deck is at the specification stage.
+**Current status:** The six weekly knowledge pools, the six slide storyboards, the shared deck design, and the source audit are complete. The Week 9 storyboard has been reviewed and is ready for the first HTML build. The HTML deck is at the specification stage.
 
 ## What the project aims to teach
 
 - Explain each method in everyday language and connect it to an engineering task.
 - Work through a small example by hand, trace the input to the result, and explain what the result means.
-- Practice concise Python where it helps. Use hand calculations and conceptual questions for the lecturer’s dense-network and CNN exam portion.
+- Practice with conceptual questions and hand calculations, which match the exam format. Treat Python as optional reading practice at the level of basic syntax.
 - Make key mechanisms visible through diagrams and controls, such as sorting water samples with a decision tree, moving clustering centers, and following a filter across a canal image.
 - Support independent study with short explanations, bilingual knowledge checks, and direct links from each question to the relevant lesson.
 
@@ -29,9 +29,11 @@ The [course syllabus](Course%20Syllabus.pdf) lists this as a three-credit underg
 | Evidence | What to use for preparation |
 | --- | --- |
 | **Scheduled final** | The syllabus specifies calendar Week 15. The [combined recap](2100201_Final_Exam_Knowledge_Base.md) records **3 December 2026** as a student-reported date. The syllabus does not list a calendar date or time. |
-| **Lecturer-confirmed portion** | The [Week 12 exam slide, PDF page 75](week-12-cnn/lecture-slide.pdf#page=75) and [transcript, lines 624–630](week-12-cnn/video_transcript.txt) specify concepts and calculations with no coding questions for that lecturer’s dense-network and CNN portion. Review architectures, loss, training, regularization, input and output sizes, parameter counts, and receptive fields. |
-| **Project study scope** | The six post-midterm topics below are the working review scope. Short Python exercises are useful practice in Weeks 8, 9, 10, and 13. The available sources do not confirm coding questions in those weeks. |
-| **Open exam details** | The overall question count, duration, allowed aids, format, and topic weights are unconfirmed in this workspace. Check current course announcements for these details. |
+| **Format** | Student-reported: **50 four-choice questions in 2 hours**, written primarily in **Thai**. That is about 2.4 minutes per question. |
+| **Weeks 11–12 portion** | The lecturer of Weeks 11 and 12 says their part has **20 questions** on basic neural networks and their computations. The lecturer adds that they do not know the other lecturers’ parts ([transcript, lines 624–626](week-12-cnn/video_transcript.txt)). The [Week 12 exam slide, PDF page 75](week-12-cnn/lecture-slide.pdf#page=75) and transcript lines 627–630 specify theory and calculations only. Review architectures, loss, training, regularization, input and output sizes, parameter counts, and receptive fields. |
+| **Coding** | Student-reported: the whole final has **no coding questions**. At most, a question may assume basic Python reading, such as if-else, loops, arithmetic, and simple function definitions, and even that is unlikely. The Python exercises in the knowledge pools are optional practice. |
+| **Project study scope** | The six post-midterm topics below are the working review scope. The other **30 questions** come from the other lecturers’ parts (Weeks 8, 9, 10, and 13). How they divide among those weeks is unknown. |
+| **Open exam details** | Allowed aids, the exact start time, and the topic split of the 30 questions outside Weeks 11–12 are unconfirmed in this workspace. Check current course announcements for these details. |
 
 ## Weekly materials
 
@@ -55,6 +57,8 @@ The [course syllabus](Course%20Syllabus.pdf) lists this as a three-credit underg
 - **Bilingual checks.** Every question opens in English. A visible language switch toggles the prompt and explanation between English and Thai. Switching preserves the question, answer reveal, and review state.
 - **Flexible navigation.** Provide an outline, Previous and Next controls, direct links, keyboard navigation, source access, and a resume option. Each chapter ends with a recap and routes into its checks or back to its lessons.
 - **Interaction and access.** Use small, reproducible examples with labelled states, a reset control, and a text or data equivalent. Ensure keyboard use and narrow-screen layouts are part of the implementation checks.
+- **One-file delivery.** Build each week as its own HTML file, then combine all six into one self-contained HTML file. The per-week files stay in the directory.
+- **Mock exams (later).** After the six chapters are built, add two or three mock exam sets at the end of the deck.
 
 ## Sources and evidence
 
@@ -112,6 +116,6 @@ The files under `docs/superpowers/` record the [knowledge-pool design](docs/supe
 
 ## Before building
 
-1. **Review the Week 9 storyboard with a friend.** Ask them to follow the split-sorting example and explain why one split removes more uncertainty. Use any points of confusion to refine the copy and diagram.
-2. **Choose how to share the pilot.** Decide whether learners need a browser link, an offline copy, or both. Confirm how to include and test the TH SarabunPSK font for the chosen delivery method.
-3. **Use Week 9 as the first HTML pilot once implementation is approved.** Verify that a friend can open a direct link, use the split diagram, switch a question to Thai, and return from a review link without losing their place. Test the same layout with Week 12’s denser diagrams before rolling it out to every chapter.
+1. **Week 9 storyboard review: done.** It is ready for the first HTML build.
+2. **Choose how to share the deck.** The combined deck is one self-contained HTML file, so it works offline. Decide whether learners also need a browser link. Confirm the redistribution terms for embedding the TH SarabunPSK font in that file.
+3. **Use Week 9 as the first HTML pilot.** Verify that a friend can open a direct link, use the split diagram, switch a question to Thai, and return from a review link without losing their place. Test the same layout with Week 12’s denser diagrams before rolling it out to every chapter.
