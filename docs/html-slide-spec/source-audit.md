@@ -39,6 +39,8 @@ Two clarifications keep the storyboards aligned with the original lectures. In W
 
 ## Exam wording and scope
 
-The [Week 12 final exam slide, physical page 75](../../week-12-cnn/lecture-slide.pdf#page=75) and [Week 12 transcript](../../week-12-cnn/video_transcript.txt) lines 624–630 corroborate K §§1.2 and 11.1. The lecturer identifies concepts and dense/CNN dimensions, parameter counts, and receptive fields, with no coding questions in that portion. Do not extend that statement to the whole final or infer the format for Week 13. Any Python analogy in the other weeks and all practice questions are study material. Exact past questions, weights by topic, and overall exam format remain unverified.
+The [Week 12 final exam slide, physical page 75](../../week-12-cnn/lecture-slide.pdf#page=75) and [Week 12 transcript](../../week-12-cnn/video_transcript.txt) lines 624–630 corroborate K §§1.2 and 11.1. The Weeks 11–12 lecturer says that portion has 20 questions (T 625). The questions cover concepts and dense and CNN dimensions, parameter counts, and receptive fields, with no coding questions. The lecturer adds that they do not know the other lecturers’ parts (T 626).
+
+The rest of the format is student-reported and not found in the local sources: 50 four-choice questions in 2 hours, written primarily in Thai, with no coding questions in any week. At most, a question may assume basic Python reading, and even that is unlikely. Treat the Python analogies in the pools as optional study material. The topic split of the other 30 questions and the exact past questions remain unverified.
 
 With 12 content slides per week, the default track focuses on core lecture mechanisms and examples. Extra theorem proofs, alternative variants, extended labs, complete architecture histories, and toolkit details belong in supporting pool links. Leave the existing recap and sources intact and use these audit notes to explain the differences.
