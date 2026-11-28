@@ -1,0 +1,114 @@
+"""Tests for deck/build.py: storyboard parsing and the single-file output."""
+
+import json
+import re
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+DECK = Path(__file__).resolve().parents[1]
+REPO = DECK.parent
+sys.path.insert(0, str(DECK))
+
+import build  # noqa: E402
+
+WEEK9_MD = (REPO / "docs" / "html-slide-spec" / "week-09.md").read_text(encoding="utf-8")
+
+
+class ParseChecksTest(unittest.TestCase):
+    def test_week9_has_seven_checks_with_spread_answers(self):
+        checks = build.parse_checks(WEEK9_MD)
+        self.assertEqual([c["id"] for c in checks], [f"w09-q0{i}" for i in range(1, 8)])
+        self.assertEqual("".join(c["answer"] for c in checks), "CABDCAB")
+        self.assertEqual(checks[0]["revisit"], "w09-c02")
+
+    def test_q04_choices_and_feedback_in_both_languages(self):
+        q04 = build.parse_checks(WEEK9_MD)[3]
+        self.assertEqual(q04["en"]["choices"]["D"], "About 0.311 bits")
+        self.assertEqual(q04["th"]["choices"]["D"], "ประมาณ 0.311 บิต")
+        self.assertEqual(sorted(q04["th"]["feedback"]), ["A", "B", "C"])
+        self.assertIn("0.689", q04["en"]["why"])
+
+    def test_inline_markdown_is_escaped_then_formatted(self):
+        md = WEEK9_MD.replace("About 0.311 bits |", "About **0.311** <b> `bits` |", 1)
+        q04 = build.parse_checks(md)[3]
+        self.assertEqual(
+            q04["en"]["choices"]["D"], "About <strong>0.311</strong> &lt;b&gt; <code>bits</code>"
+        )
+
+    def test_block_missing_a_feedback_row_is_rejected(self):
+        broken = WEEK9_MD.replace(
+            "| If B | การสร้างต้นไม้แบบ greedy", "| Note | การสร้างต้นไม้แบบ greedy", 1
+        )
+        with self.assertRaisesRegex(ValueError, "w09-q02"):
+            build.parse_checks(broken)
+
+
+class WeekPayloadTest(unittest.TestCase):
+    def test_week9_payload_has_seven_checks_and_terms(self):
+        payload = build.week_payload(9, "Decision trees", WEEK9_MD)
+        self.assertEqual(len(payload["checks"]), 7)
+        self.assertEqual(len(payload["terms"]), 17)
+
+    def test_unconverted_storyboard_is_rejected(self):
+        week10 = (REPO / "docs" / "html-slide-spec" / "week-10.md").read_text(encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, r"week 10: expected 7 four-choice checks, found 0"):
+            build.week_payload(10, "Clustering", week10)
+
+    def test_revisit_outside_the_week_is_rejected(self):
+        md = WEEK9_MD.replace("Revisit w09-c02", "Revisit w10-c02", 1)
+        with self.assertRaisesRegex(ValueError, r"w09-q01: revisit w10-c02"):
+            build.week_payload(9, "Decision trees", md)
+
+
+class ParseTermsTest(unittest.TestCase):
+    def test_week9_terms(self):
+        terms = build.parse_terms(WEEK9_MD)
+        self.assertEqual(len(terms), 17)
+        self.assertEqual(terms[0]["en"], "decision tree")
+        self.assertEqual(terms[0]["slide"], "w09-c02")
+        self.assertEqual(terms[-1]["en"], "pre-pruning, post-pruning")
+
+
+class BuildOutputTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.paths = build.build(None, Path(cls.tmp.name))
+        cls.html = (Path(cls.tmp.name) / "week-09.html").read_text(encoding="utf-8")
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_writes_week_file_and_combined_deck(self):
+        names = sorted(p.name for p in self.paths)
+        self.assertEqual(names, ["deck.html", "week-09.html"])
+
+    def test_output_has_no_external_references(self):
+        self.assertNotRegex(self.html, r"""(?:src|href)\s*=\s*["']?https?://""")
+        self.assertNotRegex(self.html, r"<link\b[^>]*stylesheet")
+        self.assertNotRegex(self.html, r"<script\b[^>]*\bsrc=")
+
+    def test_embedded_data_is_valid_json(self):
+        m = re.search(
+            r'<script type="application/json" id="deck-data">(.*?)</script>', self.html, re.S
+        )
+        self.assertIsNotNone(m)
+        data = json.loads(m.group(1))
+        self.assertEqual([w["week"] for w in data["course"]], [8, 9, 10, 11, 12, 13])
+        self.assertEqual([w["built"] for w in data["course"]], [False, True] + [False] * 4)
+        self.assertEqual(len(data["weeks"]["9"]["checks"]), 7)
+
+    def test_script_close_inside_data_is_escaped(self):
+        out = build.embed_json({"x": "</script><b>"})
+        self.assertNotIn("</script>", out)
+        self.assertEqual(json.loads(out), {"x": "</script><b>"})
+
+    def test_no_template_slots_left(self):
+        self.assertNotIn("{{", self.html)
+
+
+if __name__ == "__main__":
+    unittest.main()

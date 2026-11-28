@@ -2,7 +2,7 @@
 
 This workspace turns six lectures from Chulalongkorn University’s introductory AI course into a study resource and a specification for an interactive HTML deck. It helps students prepare for the final exam and teach the same ideas to engineering friends, especially students in Environmental and Sustainability Engineering. The materials assume basic algebra and introduce machine-learning terms as they come up.
 
-**Current status:** The six weekly knowledge pools, the six slide storyboards, the shared deck design, and the source audit are complete. The Week 9 storyboard has been reviewed and is ready for the first HTML build. The HTML deck is at the specification stage.
+**Current status:** The six weekly knowledge pools, the six slide storyboards, the shared deck design, and the source audit are complete. Week 9 is built as the first interactive HTML chapter in `deck/`. The other five weeks are still at the storyboard stage.
 
 ## What the project aims to teach
 
@@ -95,6 +95,15 @@ final/
 │   ├── video_transcript.txt
 │   ├── lecture-slide.pdf
 │   └── knowledge-pool.md
+├── deck/
+│   ├── build.py
+│   ├── src/
+│   │   ├── template.html
+│   │   ├── course.json
+│   │   ├── shell/
+│   │   └── weeks/week-09/
+│   ├── tests/
+│   └── dist/            (build output, not committed)
 └── docs/
     ├── html-slide-spec/
     │   ├── README.md
@@ -107,15 +116,29 @@ final/
     │   └── week-13.md
     └── superpowers/
         ├── plans/
-        │   └── 2026-11-28-lecture-knowledge-pools.md
+        │   ├── 2026-11-28-lecture-knowledge-pools.md
+        │   └── 2026-11-28-week-09-html-pilot.md
         └── specs/
             └── 2026-11-28-lecture-knowledge-pools-design.md
 ~~~
 
-The files under `docs/superpowers/` record the [knowledge-pool design](docs/superpowers/specs/2026-11-28-lecture-knowledge-pools-design.md) and [completed authoring plan](docs/superpowers/plans/2026-11-28-lecture-knowledge-pools.md). The slide package under `docs/html-slide-spec/` is the reference for a future HTML build.
+The files under `docs/superpowers/` record the [knowledge-pool design](docs/superpowers/specs/2026-11-28-lecture-knowledge-pools-design.md) and [completed authoring plan](docs/superpowers/plans/2026-11-28-lecture-knowledge-pools.md). The [Week 9 pilot plan](docs/superpowers/plans/2026-11-28-week-09-html-pilot.md) records how the deck was built. The slide package under `docs/html-slide-spec/` remains the reference for every chapter.
 
-## Before building
+## Build and test the deck
 
-1. **Week 9 storyboard review: done.** It is ready for the first HTML build.
-2. **Choose how to share the deck.** The combined deck is one self-contained HTML file, so it works offline. Decide whether learners also need a browser link. The deck uses the TH SarabunPSK font installed on each learner’s device and does not embed it. The font’s license would allow bundling the unmodified files if that is ever needed.
-3. **Use Week 9 as the first HTML pilot.** Verify that a friend can open a direct link, use the split diagram, switch a question to English and back, and return from a review link without losing their place. Test the same layout with Week 12’s denser diagrams before rolling it out to every chapter.
+The build needs Python 3 only. The browser tests also need Node.js and Google Chrome.
+
+~~~bash
+python deck/build.py          # writes deck/dist/week-09.html and deck/dist/deck.html
+npm --prefix deck install     # once, for the browser tests (playwright-core)
+npm --prefix deck test        # logic and build tests
+npm --prefix deck run e2e     # rebuilds, then runs the browser tests in Chrome
+~~~
+
+Open `deck/dist/deck.html` directly in a browser. It is one self-contained file that works offline, so it can be shared as an attachment. Each `week-NN.html` holds a single chapter. The deck uses the TH SarabunPSK font installed on each learner’s device and does not embed it. The font’s license would allow bundling the unmodified files if that is ever needed.
+
+## Next steps
+
+1. **Try the Week 9 pilot with a friend.** Check that they can open a direct link, use the split diagram, switch a question to English and back, and return from a review link without losing their place.
+2. **Build Week 12 next.** First convert its checks to the four-choice format. Its dense grids test the layout before the remaining chapters.
+3. **Add the mock exams** after the six chapters, using the reserved `#m1-q01` routes.
