@@ -45,6 +45,23 @@ class ParseChecksTest(unittest.TestCase):
             build.parse_checks(broken)
 
 
+class WeekPayloadTest(unittest.TestCase):
+    def test_week9_payload_has_seven_checks_and_terms(self):
+        payload = build.week_payload(9, "Decision trees", WEEK9_MD)
+        self.assertEqual(len(payload["checks"]), 7)
+        self.assertEqual(len(payload["terms"]), 17)
+
+    def test_unconverted_storyboard_is_rejected(self):
+        week10 = (REPO / "docs" / "html-slide-spec" / "week-10.md").read_text(encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, r"week 10: expected 7 four-choice checks, found 0"):
+            build.week_payload(10, "Clustering", week10)
+
+    def test_revisit_outside_the_week_is_rejected(self):
+        md = WEEK9_MD.replace("Revisit w09-c02", "Revisit w10-c02", 1)
+        with self.assertRaisesRegex(ValueError, r"w09-q01: revisit w10-c02"):
+            build.week_payload(9, "Decision trees", md)
+
+
 class ParseTermsTest(unittest.TestCase):
     def test_week9_terms(self):
         terms = build.parse_terms(WEEK9_MD)

@@ -96,6 +96,21 @@ def parse_terms(md: str) -> list[dict]:
     return [dict(zip(keys, (inline_md(c) for c in row))) for row in rows if len(row) == 5]
 
 
+def week_payload(week: int, title: str, md: str) -> dict:
+    """A built week's data, refusing storyboards that are not ready to ship."""
+    checks = parse_checks(md)
+    if len(checks) != CHECKS_PER_WEEK:
+        raise ValueError(
+            f"week {week}: expected {CHECKS_PER_WEEK} four-choice checks, found {len(checks)}. "
+            "Convert the storyboard's checks to the question format first."
+        )
+    content = re.compile(rf"^w{week:02d}-c(0[1-9]|1[0-2])$")
+    for c in checks:
+        if not content.match(c["revisit"]):
+            raise ValueError(f"{c['id']}: revisit {c['revisit']} is not a week {week} content slide")
+    return {"title": title, "checks": checks, "terms": parse_terms(md)}
+
+
 def embed_json(obj) -> str:
     """JSON that is safe inside a <script> element."""
     return json.dumps(obj, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
@@ -130,11 +145,7 @@ def render(weeks: list[int], course: list[dict]) -> str:
     data = {
         "course": [{**c, "built": c["week"] in weeks} for c in course],
         "weeks": {
-            str(w): {
-                "title": next(c["title"] for c in course if c["week"] == w),
-                "checks": parse_checks(md[w]),
-                "terms": parse_terms(md[w]),
-            }
+            str(w): week_payload(w, next(c["title"] for c in course if c["week"] == w), md[w])
             for w in weeks
         },
     }
