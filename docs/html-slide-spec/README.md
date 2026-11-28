@@ -80,7 +80,7 @@ Write the Thai the way a Thai exam would: Thai sentences that keep standard Engl
 
 ## Question format
 
-Each storyboard lists its seven checks as blocks headed `wNN-qNN · Answer X · Revisit wNN-cNN`. Each block is a table with Thai and English columns and these rows:
+Each storyboard lists its seven checks as blocks headed `wNN-qNN · Answer X · Revisit wNN-cNN`. An optional second target follows a comma and a space. That lesson appears as a link in the explanation. Each block is a table with Thai and English columns and these rows:
 
 - **Prompt**
 - **A** to **D**: the four choices
@@ -94,7 +94,7 @@ Write the choices to these rules:
 - Spread the correct answers across A–D within each week. Keep the choice order fixed, so that IDs, saved state, and both languages stay aligned.
 - Use only numbers that the content slides or the [source audit](source-audit.md) verify.
 
-The [Week 9 storyboard](week-09.md) uses this format. Weeks 8 and 10–13 still list a prompt and a reveal for each check. Convert them to this format before building each of those weeks.
+The [Week 9 storyboard](week-09.md) shows the question format. Convert any draft prompt-and-reveal tables before building their chapter.
 
 ## Later: mock exams
 

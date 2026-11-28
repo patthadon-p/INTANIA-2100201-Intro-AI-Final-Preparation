@@ -145,7 +145,7 @@ Open `deck/dist/deck.html` directly in a browser. The layout follows the approve
 
 ## Next steps
 
-1. **Complete all weeks first, desktop only.** Convert each week's checks to the four-choice, Thai-first format, add its term list, and build its twelve lessons, title and recap in the worked-example design at 1600×900. Suggested order for the remaining chapters: Weeks 11 and 12 first (the 20-question portion), then 13 and 10. Phone support is not needed for these weeks yet.
+1. **Complete all weeks first, desktop only.** Convert each week's checks to the four-choice, Thai-first format, add its term list, and build its twelve lessons, title and recap in the worked-example design at 1600×900. Suggested order for the remaining chapters: Weeks 11 and 12 first (the 20-question portion), then 13. Phone support is not needed for these weeks yet.
 2. **Later phases, after all weeks are built:**
    - Two or three mock exam sets, using the reserved `#m1-q01` routes.
    - Phone and portrait layouts for every week, design polish and fuller layout tests. Week 9 already has these; the other weeks will follow the same rules.
