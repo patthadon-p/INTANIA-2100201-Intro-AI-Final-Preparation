@@ -1,0 +1,160 @@
+// Browser tests for the built deck (deck/dist/week-09.html), using the
+// installed Chrome through playwright-core. Run `python deck/build.py` first.
+import { test, before, after, describe } from "node:test";
+import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright-core";
+
+const FILE = new URL("../dist/week-09.html", import.meta.url);
+const URL_BASE = FILE.href;
+const WIDE = { width: 1600, height: 900 };
+
+let browser;
+before(async () => {
+  assert.ok(existsSync(fileURLToPath(FILE)), "build the deck first: python deck/build.py");
+  browser = await chromium.launch({ channel: "chrome" });
+});
+after(async () => {
+  await browser?.close();
+});
+
+async function open(hash = "", { viewport = WIDE, blockStorage = false } = {}) {
+  const context = await browser.newContext({ viewport });
+  context.setDefaultTimeout(3000);
+  if (blockStorage) {
+    await context.addInitScript(() => {
+      Object.defineProperty(window, "localStorage", {
+        get() {
+          throw new DOMException("blocked", "SecurityError");
+        },
+      });
+    });
+  }
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto(URL_BASE + hash);
+  return { page, context, errors };
+}
+
+const hashOf = (page) => page.evaluate(() => location.hash);
+// Wait for a locator to become visible after an async hash change.
+const shown = (locator) => locator.waitFor({ state: "visible" }).then(() => true);
+
+describe("shell", () => {
+  test("lands on the outline with all six weeks and Week 9 linked", async () => {
+    const { page, context, errors } = await open();
+    assert.ok(await page.locator("section#outline").isVisible());
+    assert.equal(await page.locator("#outline .outline-week").count(), 6);
+    assert.ok(await page.locator('#outline a[href="#w09-title"]').isVisible());
+    assert.match(await page.locator('#outline .outline-week[data-week="10"]').innerText(), /Not built yet/);
+    assert.equal(await page.locator("#where").innerText(), "Course outline");
+    assert.deepEqual(errors, []);
+    await context.close();
+  });
+
+  test("Next and Previous follow the sequence and update the location", async () => {
+    const { page, context, errors } = await open("#w09-title");
+    await page.click("#nav-next");
+    assert.equal(await hashOf(page), "#w09-c01");
+    assert.equal(await page.locator("#where").innerText(), "Week 9 · Content 1 of 12");
+    assert.ok(await shown(page.locator("section#w09-c01")));
+    assert.ok(!(await page.locator("section#w09-title").isVisible()));
+    await page.click("#nav-prev");
+    assert.equal(await hashOf(page), "#w09-title");
+    assert.equal(await page.locator("#nav-prev").innerText(), "Outline");
+    await page.click("#nav-prev");
+    assert.ok(await shown(page.locator("section#outline")));
+    assert.deepEqual(errors, []);
+    await context.close();
+  });
+
+  test("navigation moves focus to the destination heading", async () => {
+    const { page, context } = await open("#w09-c01");
+    await page.click("#nav-next");
+    assert.equal(await page.evaluate(() => document.activeElement.id), "w09-c02-h");
+    await context.close();
+  });
+
+  test("an unknown fragment returns to the outline with a message", async () => {
+    const { page, context, errors } = await open("#w09-c13");
+    assert.ok(await page.locator("section#outline").isVisible());
+    assert.match(await page.locator("#outline-message").innerText(), /doesn.t match a slide/);
+    assert.deepEqual(errors, []);
+    await context.close();
+  });
+
+  test("browser Back restores the previous route", async () => {
+    const { page, context } = await open("#w09-c01");
+    await page.click("#nav-next");
+    await page.goBack();
+    assert.equal(await hashOf(page), "#w09-c01");
+    assert.ok(await page.locator("section#w09-c01").isVisible());
+    await context.close();
+  });
+
+  test("arrow keys navigate when focus is on the shell", async () => {
+    const { page, context } = await open("#w09-c01");
+    await page.keyboard.press("ArrowRight");
+    assert.equal(await hashOf(page), "#w09-c02");
+    await page.keyboard.press("ArrowLeft");
+    assert.equal(await hashOf(page), "#w09-c01");
+    await context.close();
+  });
+
+  test("Escape closes the Sources drawer and returns focus to its trigger", async () => {
+    const { page, context } = await open("#w09-c01");
+    await page.click("#btn-sources");
+    assert.ok(await page.locator("#dlg-sources").isVisible());
+    assert.match(await page.locator("#dlg-sources").innerText(), /T 10–46/);
+    await page.keyboard.press("Escape");
+    assert.ok(!(await page.locator("#dlg-sources").isVisible()));
+    assert.equal(await page.evaluate(() => document.activeElement.id), "btn-sources");
+    await context.close();
+  });
+
+  test("the Outline dialog lists the active week's screens as links", async () => {
+    const { page, context } = await open("#w09-c05");
+    await page.click("#btn-outline");
+    const dlg = page.locator("#dlg-outline");
+    assert.ok(await dlg.isVisible());
+    assert.equal(await dlg.locator('.outline-week[data-week="9"] a').count(), 21);
+    await dlg.locator('a[href="#w09-c07"]').click();
+    assert.equal(await hashOf(page), "#w09-c07");
+    assert.ok(!(await dlg.isVisible()));
+    await context.close();
+  });
+
+  test("the outline offers Resume last slide after a visit, and Reset clears it", async () => {
+    const { page, context } = await open("#w09-c03");
+    await page.goto(URL_BASE);
+    const resume = page.locator("#resume-link");
+    assert.ok(await resume.isVisible());
+    assert.equal(await resume.getAttribute("href"), "#w09-c03");
+    await page.click("#reset-progress");
+    await page.click("#reset-confirm");
+    assert.ok(!(await resume.isVisible()));
+    await context.close();
+  });
+
+  test("blocked storage still allows navigation", async () => {
+    const { page, context, errors } = await open("#w09-title", { blockStorage: true });
+    await page.click("#nav-next");
+    assert.equal(await hashOf(page), "#w09-c01");
+    assert.deepEqual(errors, []);
+    await context.close();
+  });
+
+  test("a 360 px screen has no horizontal page scroll", async () => {
+    for (const hash of ["", "#w09-title", "#w09-c01"]) {
+      const { page, context } = await open(hash, { viewport: { width: 360, height: 740 } });
+      const [sw, cw] = await page.evaluate(() => [
+        document.documentElement.scrollWidth,
+        document.documentElement.clientWidth,
+      ]);
+      assert.ok(sw <= cw, `${hash || "outline"}: scrollWidth ${sw} > clientWidth ${cw}`);
+      await context.close();
+    }
+  });
+});

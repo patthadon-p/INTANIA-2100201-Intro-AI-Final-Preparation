@@ -128,10 +128,7 @@ def _check_sections(week: int) -> str:
 def render(weeks: list[int], course: list[dict]) -> str:
     md = {w: (SPEC / f"week-{w:02d}.md").read_text(encoding="utf-8") for w in weeks}
     data = {
-        "course": [
-            {"week": c["week"], "slug": c["slug"], "title": c["title"], "built": c["week"] in weeks}
-            for c in course
-        ],
+        "course": [{**c, "built": c["week"] in weeks} for c in course],
         "weeks": {
             str(w): {
                 "title": next(c["title"] for c in course if c["week"] == w),
