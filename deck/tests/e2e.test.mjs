@@ -287,8 +287,7 @@ describe("checks", () => {
   });
 });
 
-// Content slides whose widgets exist so far (raise to 12 with c07–c12).
-const BUILT_CONTENT = 6;
+const BUILT_CONTENT = 12;
 const caption = (page, id) => page.locator(`section#${id} .caption`).innerText();
 const role = (page, id, r) => page.locator(`section#${id} [data-role="${r}"]`);
 
@@ -376,6 +375,65 @@ describe("week 9 slides 1-6", () => {
     assert.match(await caption(page, "w09-c06"), /0\.459/);
     await role(page, "w09-c06", "weighted").click();
     assert.match(await caption(page, "w09-c06"), /0\.689/);
+    await context.close();
+  });
+});
+
+describe("week 9 slides 7-12", () => {
+  test("c07 subtracts to gains of 1, 0 and 0.311 bits and chooses Flag", async () => {
+    const { page, context } = await open("#w09-c07");
+    assert.match(await caption(page, "w09-c07"), /hidden/i);
+    await role(page, "w09-c07", "subtract").click();
+    assert.match(await caption(page, "w09-c07"), /Flag gains 1 bit and Morning shift gains 0, so choose Flag.*0\.311/s);
+    assert.equal(await page.locator('section#w09-c07 [data-gain="flag"]').innerText(), "1");
+    await context.close();
+  });
+
+  test("c08 stops at a 4-of-6 Routine leaf or expands into two pure leaves", async () => {
+    const { page, context } = await open("#w09-c08");
+    await role(page, "w09-c08", "stop").click();
+    assert.match(await caption(page, "w09-c08"), /Routine leaf by majority, 4 of 6/);
+    await role(page, "w09-c08", "expand").click();
+    assert.match(await caption(page, "w09-c08"), /two pure leaves/);
+    await context.close();
+  });
+
+  test("c09 reveals gain ratios of 1 and ½ and shows ID has no branch for E", async () => {
+    const { page, context } = await open("#w09-c09");
+    await role(page, "w09-c09", "split-info").click();
+    assert.match(await caption(page, "w09-c09"), /Gain ratio: Flag 1 ÷ 1 = 1, ID 1 ÷ 2 = ½/);
+    await role(page, "w09-c09", "route-e").click();
+    assert.match(await caption(page, "w09-c09"), /no branch for E/);
+    await context.close();
+  });
+
+  test("c10 reads entropy 0.811 and Gini 0.375 at 25%", async () => {
+    const { page, context } = await open("#w09-c10");
+    await role(page, "w09-c10", "p-25").click();
+    const c = await caption(page, "w09-c10");
+    assert.match(c, /0\.811/);
+    assert.match(c, /0\.375/);
+    await role(page, "w09-c10", "p-50").click();
+    assert.match(await caption(page, "w09-c10"), /Gini 0\.5/);
+    await context.close();
+  });
+
+  test("c11 reveals validation scores, keeps depth 2, and contrasts the pruning styles", async () => {
+    const { page, context } = await open("#w09-c11");
+    await role(page, "w09-c11", "reveal").click();
+    assert.match(await caption(page, "w09-c11"), /depth 2 scores 85%.*Keep depth 2/s);
+    await role(page, "w09-c11", "pre").click();
+    assert.match(await caption(page, "w09-c11"), /Pre-pruning/);
+    await role(page, "w09-c11", "post").click();
+    assert.match(await caption(page, "w09-c11"), /Post-pruning/);
+    await context.close();
+  });
+
+  test("c12 steps three inputs to Recheck, Routine, Recheck", async () => {
+    const { page, context } = await open("#w09-c12");
+    for (let i = 0; i < 3; i++) await role(page, "w09-c12", "next-input").click();
+    assert.match(await caption(page, "w09-c12"), /Outputs: Recheck, Routine, Recheck/);
+    assert.ok(await role(page, "w09-c12", "next-input").isDisabled());
     await context.close();
   });
 });
