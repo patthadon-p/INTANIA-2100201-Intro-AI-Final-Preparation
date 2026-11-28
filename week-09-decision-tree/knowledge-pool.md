@@ -3,7 +3,7 @@
 ## Source and exam notes
 
 - **Primary:** [Video transcript](./video_transcript.txt). No local lecture slide PDF was provided. This pool follows the seven clips, from the tree introduction through the Python demo.
-- **Study priority:** Trace decisions, calculate impurity and information gain, and explain why a tree that fits its training rows might fail on fresh rows. The Python demo supports short code practice. The source does not establish the format of this week’s exam questions.
+- **Study priority:** Trace decisions, calculate impurity and information gain, and explain why a tree that fits its training rows might fail on fresh rows. The final is four-choice, mostly in Thai, with no coding questions (student-reported). The Python demo and the tracing task are optional practice in reading basic Python. How many questions come from this week is unknown.
 - **Supplemental:** The water-sample records, thresholds, exercises, and slide activities are invented for learning. Use the thresholds only to follow the toy tree.
 
 ## Start here

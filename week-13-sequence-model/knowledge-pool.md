@@ -3,7 +3,7 @@
 ## Source and exam notes
 
 - **Primary:** [Video transcript](./video_transcript.txt). **Supporting:** [Lecture slides](./lecture-slide.pdf). The lecture progresses from recurrent state through LSTM gates and encoder–decoder models to Transformer attention.
-- **Study priority:** Trace a short recurrence, explain LSTM gates and teacher forcing, and read a small attention calculation. The Python task builds fluency. The material here does not establish the exam format for this lecture.
+- **Study priority:** Trace a short recurrence, explain LSTM gates and teacher forcing, and read a small attention calculation. The final is four-choice, mostly in Thai, with no coding questions (student-reported). The Python task is optional practice in reading basic Python. How many questions come from this week is unknown.
 - **Supplemental:** Rainfall, river-level, and pump-log examples are invented. The arithmetic illustrates what a model can do with sequence data.
 
 ## Start here
