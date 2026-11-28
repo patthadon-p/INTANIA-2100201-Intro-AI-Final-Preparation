@@ -118,4 +118,4 @@ The files under `docs/superpowers/` record the [knowledge-pool design](docs/supe
 
 1. **Week 9 storyboard review: done.** It is ready for the first HTML build.
 2. **Choose how to share the deck.** The combined deck is one self-contained HTML file, so it works offline. Decide whether learners also need a browser link. The deck uses the TH SarabunPSK font installed on each learner’s device and does not embed it. The font’s license would allow bundling the unmodified files if that is ever needed.
-3. **Use Week 9 as the first HTML pilot.** Verify that a friend can open a direct link, use the split diagram, switch a question to Thai, and return from a review link without losing their place. Test the same layout with Week 12’s denser diagrams before rolling it out to every chapter.
+3. **Use Week 9 as the first HTML pilot.** Verify that a friend can open a direct link, use the split diagram, switch a question to English and back, and return from a review link without losing their place. Test the same layout with Week 12’s denser diagrams before rolling it out to every chapter.

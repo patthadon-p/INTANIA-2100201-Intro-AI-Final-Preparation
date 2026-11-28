@@ -43,7 +43,7 @@ Evidence uses T for transcript lines, P for one-based physical PDF pages, K for 
 
 ## Source decisions
 
-- The supplied 160-page PDF carries the 2110574 course label. The file position matters: physical P 19 shows footer 20, P 78 shows 81, and P 124 shows 127. Use **Principal Component Analysis**, as on P 79. Week 10 exam format is unconfirmed.
+- The supplied 160-page PDF carries the 2110574 course label. The file position matters: physical P 19 shows footer 20, P 78 shows 81, and P 124 shows 127. Use **Principal Component Analysis**, as on P 79. How many final questions cover Week 10 is unconfirmed.
 - P 14 describes Euclidean distance. P 15 sums squared coordinate differences and repeats some labels. For the displayed point A, squared distances to centers 1/2/3 are 81/11/51. Euclidean distances are 9/√11/√51. Both rankings choose center 2. Inertia specifically sums squared distances.
 - P 94 loosely equates the largest projected sum of squares with the eigenvalue. For centered data with sample covariance, PC variance equals the covariance eigenvalue, projected SS/(n−1), as P 97 calculates. A shared normalization cancels in variance ratios.
 - P 129 associates larger perplexity with broader neighborhoods. T 2045–2102 limits interpretation of axes, island size and separation. Settings can change nearby points too. Inspect whether neighbors repeat, then verify original features.
