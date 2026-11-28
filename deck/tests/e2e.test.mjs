@@ -171,6 +171,13 @@ async function answer(page, qid, letter) {
   await page.locator(`section#${qid} [data-role="check"]`).click();
 }
 const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem("deck-2100201-v1")));
+// Open a checked card's explanation overlay and return its locator.
+async function explanation(page, qid) {
+  await page.locator(`section#${qid} [data-role="explanation"]`).click();
+  const dlg = page.locator("#dlg-feedback");
+  await dlg.waitFor({ state: "visible" });
+  return dlg;
+}
 
 describe("checks", () => {
   test("a check opens in Thai with an English toggle and Check disabled until a choice", async () => {
@@ -197,7 +204,9 @@ describe("checks", () => {
     assert.equal(await page.evaluate(() => document.activeElement.className), "tool lang-toggle");
     assert.ok(await region.locator('input[value="C"]').isChecked());
     assert.match(await region.locator(".check-result").innerText(), /Correct/);
-    assert.match(await region.locator(".check-why").innerText(), /5 is not greater than 5/);
+    const dlg = await explanation(page, "w09-q01");
+    assert.match(await dlg.locator(".check-why").innerText(), /5 is not greater than 5/);
+    await page.keyboard.press("Escape");
     assert.deepEqual(errors, []);
     await context.close();
   });
@@ -207,10 +216,14 @@ describe("checks", () => {
     await answer(page, "w09-q04", "A");
     const region = card(page, "w09-q04");
     assert.match(await region.locator(".check-result").innerText(), /คำตอบที่ถูกคือ D/);
-    assert.match(await region.locator(".check-chosen").innerText(), /เฉลี่ยโหนดลูกสองโหนดเท่ากัน/);
+    let dlg = await explanation(page, "w09-q04");
+    assert.match(await dlg.locator(".check-chosen").innerText(), /เฉลี่ยโหนดลูกสองโหนดเท่ากัน/);
+    await page.keyboard.press("Escape");
     await region.locator('input[value="D"]').check();
     await region.locator('[data-role="check"]').click();
-    assert.match(await region.locator(".check-first").innerText(), /A/);
+    dlg = await explanation(page, "w09-q04");
+    assert.match(await dlg.locator(".check-first").innerText(), /A/);
+    await page.keyboard.press("Escape");
     assert.deepEqual((await saved(page)).checks["w09-q04"], { first: "A", correct: false, latest: "D", marked: false });
     await context.close();
   });
@@ -458,7 +471,9 @@ describe("visual review regressions", () => {
     await answer(page, "w09-q04", "A");
     await page.goto(URL_BASE + "#w09-q07");
     await page.click("#nav-next");
-    assert.match(await page.locator("section#w09-q07 .end-list").innerText(), /Check 4: Incorrect first try/);
+    const row = page.locator("section#w09-q07 .end-list li").nth(3);
+    assert.equal(await row.locator("a").innerText(), "Check 4");
+    assert.equal(await row.locator(".end-status").innerText(), "Incorrect first try");
     await context.close();
   });
 });
@@ -766,6 +781,73 @@ describe("week 9 worked-example lessons", () => {
       assert.ok(ctl.y + ctl.height <= foot.y + 1, `${id} controls overlap the footer`);
     }
     assert.equal(await page.locator('section#w09-summary a.btn.primary').getAttribute("href"), "#w09-q01");
+    await context.close();
+  });
+});
+
+describe("full-width questions and results", () => {
+  async function assertCardFits(page, qid) {
+    const foot = await page.locator(".navbar").boundingBox();
+    const prompt = await page.locator(`section#${qid} .prompt`).boundingBox();
+    const choices = await page.locator(`section#${qid} .choices`).boundingBox();
+    const actions = await page.locator(`section#${qid} .check-actions`).boundingBox();
+    assert.ok(prompt.width >= 1300, `${qid}: prompt is ${prompt.width}px wide, not full width`);
+    assert.ok(choices.y >= prompt.y + prompt.height - 1 && actions.y >= choices.y + choices.height - 1, `${qid}: prompt, choices, actions are not stacked`);
+    const last = page.locator(`section#${qid} .check-brief, section#${qid} .check-hint`).last();
+    const lb = await last.boundingBox();
+    assert.ok(lb.y + lb.height <= foot.y + 1, `${qid}: card ends at ${lb.y + lb.height}, footer at ${foot.y}`);
+  }
+
+  test("the longest Thai question stacks full width and fits, before and after checking", async () => {
+    const { page, context } = await open("#w09-q04");
+    assert.equal(await page.locator("section#w09-q04 .check-side").count(), 0);
+    await assertCardFits(page, "w09-q04");
+    await page.locator('section#w09-q04 input[value="A"]').check();
+    await page.locator('section#w09-q04 [data-role="check"]').click();
+    await assertCardFits(page, "w09-q04");
+    await context.close();
+  });
+
+  test("a checked card shows a brief result and a localized explanation overlay", async () => {
+    const { page, context } = await open();
+    await answer(page, "w09-q04", "A");
+    const btn = page.locator('section#w09-q04 [data-role="explanation"]');
+    assert.equal(await btn.innerText(), "ดูคำอธิบาย");
+    const dlg = await explanation(page, "w09-q04");
+    assert.equal(await dlg.locator(".feedback-body").getAttribute("lang"), "th");
+    for (const sel of [".check-result", ".check-chosen", ".check-why"]) assert.ok(await dlg.locator(sel).isVisible(), sel);
+    await page.keyboard.press("Escape");
+    assert.equal(await page.evaluate(() => document.activeElement.getAttribute("data-role")), "explanation");
+    await page.locator("section#w09-q04 .lang-toggle").click();
+    assert.equal(await btn.innerText(), "See explanation");
+    const en = await explanation(page, "w09-q04");
+    assert.match(await en.locator(".check-chosen").innerText(), /averages the two children equally/);
+    await context.close();
+  });
+
+  test("with nothing answered, the results explain there is nothing to review", async () => {
+    const { page, context } = await open("#w09-q07");
+    await page.click("#nav-next");
+    const panel = page.locator("section#w09-q07 .end-panel");
+    assert.ok(await shown(panel));
+    const count = (k) => panel.locator(`[data-count="${k}"]`).innerText();
+    assert.deepEqual([await count("correct"), await count("answered"), await count("unanswered"), await count("marked")], ["0", "0", "7", "0"]);
+    const incorrect = panel.locator('[data-role="review-incorrect"]');
+    assert.equal(await incorrect.innerText(), "No incorrect answers");
+    assert.equal(await incorrect.getAttribute("aria-disabled"), "true");
+    assert.equal(await panel.locator(".end-list li").count(), 7);
+    await context.close();
+  });
+
+  test("a reload restores the saved answer and result", async () => {
+    const { page, context } = await open();
+    await answer(page, "w09-q01", "C");
+    await page.reload();
+    const region = card(page, "w09-q01");
+    assert.ok(await shown(region));
+    assert.ok(await region.locator('input[value="C"]').isChecked());
+    assert.match(await region.locator(".check-result").innerText(), /ถูกต้อง/);
+    assert.equal(await region.getAttribute("lang"), "th");
     await context.close();
   });
 });

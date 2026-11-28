@@ -20,6 +20,8 @@
       why: function (a) { return "ทำไมจึงเป็น " + a; },
       first: function (f, ok) { return "คะแนนนับจากคำตอบแรกของคุณ คือ " + f + (ok ? " (ถูก)" : " (ผิด)"); },
       hint: "เลือกคำตอบหนึ่งข้อ แล้วกดตรวจคำตอบ",
+      explain: "ดูคำอธิบาย",
+      explainTitle: "คำอธิบาย",
       right: "คำตอบที่ถูก",
       chosen: "คำตอบที่เลือก",
       toggle: "English",
@@ -37,6 +39,8 @@
       why: function (a) { return "Why " + a; },
       first: function (f, ok) { return "Your first answer, " + f + ", is the one that counts (" + (ok ? "correct" : "incorrect") + ")."; },
       hint: "Choose one answer, then check it.",
+      explain: "See explanation",
+      explainTitle: "Explanation",
       right: "Correct answer",
       chosen: "Your choice",
       toggle: "ภาษาไทย",
@@ -91,27 +95,23 @@
     });
     region.appendChild(fieldset);
 
-    var side = el("div", { class: "check-side" });
     var checkBtn = el("button", { type: "button", class: "btn primary", "data-role": "check", disabled: selected ? null : "", text: t.check });
     var markBtn = el("button", { type: "button", class: "btn", "data-role": "mark", "aria-pressed": String(!!e.marked), text: t.mark });
-    var revisit = el("a", { class: "btn", "data-role": "revisit", href: "#" + q.revisit, text: t.revisit });
-    side.appendChild(el("div", { class: "check-actions" }, [checkBtn, markBtn, revisit]));
-    side.appendChild(el("p", { class: "check-hint muted", text: t.hint, hidden: checked ? "" : null }));
+    var revisit = el("a", { class: "tool", "data-role": "revisit", href: "#" + q.revisit, text: t.revisit });
+    region.appendChild(el("div", { class: "check-actions" }, [checkBtn, markBtn, revisit]));
+    if (!checked) region.appendChild(el("p", { class: "check-hint", text: t.hint }));
 
-    var feedback = el("div", { class: "check-feedback", "aria-live": "polite", hidden: checked ? null : "" });
+    // A short result on the card; the full reasoning opens in an overlay.
+    var explainBtn = null;
     if (checked) {
       var ok = e.latest === q.answer;
-      feedback.classList.add(ok ? "is-correct" : "is-incorrect");
-      feedback.appendChild(el("p", { class: "check-result", text: ok ? t.correct : t.wrong(q.answer) }));
-      if (!ok) feedback.appendChild(el("p", { class: "check-chosen", html: copy.feedback[e.latest] }));
-      feedback.appendChild(el("p", { class: "check-why" }, [
-        el("strong", { text: t.why(q.answer) + " " }),
-        el("span", { html: copy.why }),
+      explainBtn = el("button", { type: "button", class: "btn", "data-role": "explanation", "aria-haspopup": "dialog", text: t.explain });
+      explainBtn.addEventListener("click", function () { openExplanation(qid, explainBtn); });
+      region.appendChild(el("div", { class: "check-brief " + (ok ? "is-correct" : "is-incorrect"), "aria-live": "polite" }, [
+        el("p", { class: "check-result", text: ok ? t.correct : t.wrong(q.answer) }),
+        explainBtn,
       ]));
-      if (e.first !== e.latest) feedback.appendChild(el("p", { class: "check-first muted", text: t.first(e.first, e.correct) }));
     }
-    side.appendChild(feedback);
-    region.appendChild(side);
     section.appendChild(region);
     section.appendChild(el("div", { class: "end-panel", hidden: "" }));
 
@@ -135,6 +135,29 @@
     if (keepFocus === "check") section.querySelector('[data-role="check"]').focus();
   }
 
+  /* Full feedback for the latest checked answer, in the card's language. */
+  function openExplanation(qid, trigger) {
+    var q = Deck.checkData(qid);
+    var lang = langs[qid] || "th";
+    var t = UI[lang];
+    var copy = q[lang];
+    var e = entry(qid);
+    var ok = e.latest === q.answer;
+    var dlg = document.getElementById("dlg-feedback");
+    document.getElementById("dlg-feedback-h").textContent = t.explainTitle;
+    var body = document.getElementById("dlg-feedback-body");
+    body.innerHTML = "";
+    body.className = "drawer-body feedback-body " + (ok ? "is-correct" : "is-incorrect");
+    body.setAttribute("lang", lang);
+    body.appendChild(el("p", { class: "check-result", text: ok ? t.correct : t.wrong(q.answer) }));
+    if (!ok) {
+      body.appendChild(el("p", { class: "check-chosen" }, [el("strong", { text: e.latest + ". " }), el("span", { html: copy.feedback[e.latest] })]));
+    }
+    body.appendChild(el("p", { class: "check-why" }, [el("strong", { text: t.why(q.answer) + " " }), el("span", { html: copy.why })]));
+    if (e.first !== e.latest) body.appendChild(el("p", { class: "check-first muted", text: t.first(e.first, e.correct) }));
+    Deck.openDialog(dlg, trigger);
+  }
+
   /* ---------- End panel ---------- */
 
   function weekChecks(week) {
@@ -144,7 +167,7 @@
   function statusText(qid) {
     var e = entry(qid);
     var s = e.first === null ? "Not answered" : e.correct ? "Correct first try" : "Incorrect first try";
-    return e.marked ? s + " · marked for review" : s;
+    return e.marked ? s + ", marked for review" : s;
   }
 
   function linkOrNote(role, ids, label, empty) {
@@ -171,7 +194,7 @@
     panel.appendChild(el("p", { class: "muted", text: "Each check counts your first answer, out of " + qids.length + "." }));
     var list = el("ol", { class: "end-list" });
     qids.forEach(function (id, i) {
-      list.appendChild(el("li", {}, [el("a", { href: "#" + id, text: "Check " + (i + 1) }), ": " + statusText(id)]));
+      list.appendChild(el("li", {}, [el("a", { href: "#" + id, text: "Check " + (i + 1) }), el("span", { class: "end-status", text: statusText(id) })]));
     });
     panel.appendChild(list);
     var n = Deck.computeNextAfterEnd(qid);
