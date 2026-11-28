@@ -969,8 +969,8 @@ describe("phone reading and accessibility", () => {
 });
 
 describe("built files", () => {
-  test("week-09.html and deck.html open offline with every route and question", async () => {
-    for (const name of ["week-09.html", "deck.html"]) {
+  test("week-09.html, week-11.html and deck.html open offline with every route and question", async () => {
+    for (const name of ["week-09.html", "week-11.html", "deck.html"]) {
       const context = await browser.newContext({ viewport: WIDE });
       const page = await context.newPage();
       const external = [];
@@ -978,14 +978,171 @@ describe("built files", () => {
       const errors = [];
       page.on("pageerror", (e) => errors.push(e.message));
       await page.goto(new URL(`../dist/${name}`, import.meta.url).href + "#outline");
-      const ids = await page.evaluate(() => [...document.querySelectorAll("#slides > section")].map((s) => s.id));
-      const want = ["outline", "w09-title", ...Array.from({ length: 12 }, (_, i) => `w09-c${String(i + 1).padStart(2, "0")}`), "w09-summary", ...Array.from({ length: 7 }, (_, i) => `w09-q0${i + 1}`)];
-      assert.deepEqual(ids, want, name);
-      await page.goto(new URL(`../dist/${name}`, import.meta.url).href + "#w09-q07");
-      assert.equal(await page.locator("section#w09-q07 input[type=radio]").count(), 4);
+      const [ids, weeks] = await page.evaluate(() => [
+        [...document.querySelectorAll("#slides > section")].map((s) => s.id),
+        JSON.parse(document.getElementById("deck-data").textContent).course.filter((c) => c.built).map((c) => c.week),
+      ]);
+      const pad = (n) => String(n).padStart(2, "0");
+      const screens = (w) => [`w${pad(w)}-title`, ...Array.from({ length: 12 }, (_, i) => `w${pad(w)}-c${pad(i + 1)}`), `w${pad(w)}-summary`, ...Array.from({ length: 7 }, (_, i) => `w${pad(w)}-q${pad(i + 1)}`)];
+      assert.deepEqual(ids, ["outline", ...weeks.flatMap(screens)], name);
+      if (name === "deck.html") assert.ok(weeks.includes(9) && weeks.includes(11), "deck.html holds every built week");
+      const lastCheck = `w${pad(weeks.at(-1))}-q07`;
+      await page.goto(new URL(`../dist/${name}`, import.meta.url).href + "#" + lastCheck);
+      assert.equal(await page.locator(`section#${lastCheck} input[type=radio]`).count(), 4);
       assert.deepEqual(external, [], `${name} requested ${external.join(", ")}`);
       assert.deepEqual(errors, []);
       await context.close();
     }
+  });
+});
+
+/* ---------- Week 11 (desktop only for now: behaviour and numbers) ---------- */
+
+const URL11 = new URL("../dist/week-11.html", import.meta.url).href;
+async function open11(hash) {
+  const context = await browser.newContext({ viewport: WIDE });
+  context.setDefaultTimeout(3000);
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto(URL11 + hash);
+  await settled(page, hash.slice(1));
+  return { page, context, errors };
+}
+const REVEAL11 = {
+  "w11-c01": ["new-days"], "w11-c02": ["show-all"], "w11-c03": ["batch-4"], "w11-c04": ["relu"],
+  "w11-c05": ["convert"], "w11-c06": ["score"], "w11-c07": ["mean"], "w11-c08": ["forward"],
+  "w11-c09": ["step"], "w11-c10": ["run-epoch"], "w11-c11": ["l2"], "w11-c12": ["select"],
+};
+
+describe("week 11 lessons", () => {
+  test("every Week 11 lesson fits above the footer before and after its main action", async () => {
+    const { page, context, errors } = await open11("#w11-title");
+    for (const [id, actions] of Object.entries(REVEAL11)) {
+      await page.goto(URL11 + "#" + id);
+      await settled(page, id);
+      await assertStacked(page, id);
+      for (const r of actions) await role(page, id, r).click();
+      await assertStacked(page, id);
+    }
+    for (const id of ["w11-summary", "w11-q01"]) {
+      await page.goto(URL11 + "#" + id);
+      await settled(page, id);
+    }
+    assert.equal(await card(page, "w11-q01").getAttribute("lang"), "th");
+    assert.deepEqual(errors, []);
+    await context.close();
+  });
+
+  test("c02 computes z = [5, −2] and the three activations at −2", async () => {
+    const { page, context } = await open11("#w11-c02");
+    await role(page, "w11-c02", "show-all").click();
+    assert.match(await band(page, "w11-c02"), /\[5, −2\].*\[5, 0\]/s);
+    await role(page, "w11-c02", "act-sigmoid").click();
+    assert.match(await band(page, "w11-c02"), /0\.119/);
+    await role(page, "w11-c02", "act-tanh").click();
+    assert.match(await band(page, "w11-c02"), /−0\.964/);
+    await context.close();
+  });
+
+  test("c03 keeps 8 parameters while the output grows to 2 × 4", async () => {
+    const { page, context } = await open11("#w11-c03");
+    assert.match(await band(page, "w11-c03"), /\(3 \+ 1\) × 2 = 8/);
+    await role(page, "w11-c03", "batch-4").click();
+    assert.match(await band(page, "w11-c03"), /= 8.*2 × 4/s);
+    await context.close();
+  });
+
+  test("c05 converts [0, 0, ln 2] to [¼, ¼, ½], unchanged by a shift", async () => {
+    const { page, context } = await open11("#w11-c05");
+    await role(page, "w11-c05", "convert").click();
+    assert.match(await band(page, "w11-c05"), /\[1, 1, 2\].*\[¼, ¼, ½\]/s);
+    await role(page, "w11-c05", "shift").click();
+    assert.match(await band(page, "w11-c05"), /\[e, e, 2e\].*\[¼, ¼, ½\]/s);
+    await context.close();
+  });
+
+  test("c06 scores −ln 0.2 ≈ 1.609 and −ln 0.8 ≈ 0.223", async () => {
+    const { page, context } = await open11("#w11-c06");
+    await role(page, "w11-c06", "score").click();
+    assert.match(await band(page, "w11-c06"), /1\.609/);
+    await role(page, "w11-c06", "pred-b").click();
+    assert.match(await band(page, "w11-c06"), /0\.223/);
+    await context.close();
+  });
+
+  test("c07 reduces the squared errors [4, 1, 9] to 14, 4.67 and 7", async () => {
+    const { page, context } = await open11("#w11-c07");
+    for (const [r, re] of [["sum", /= 14/], ["mean", /≈ 4\.67/], ["half", /= 7/]]) {
+      await role(page, "w11-c07", r).click();
+      assert.match(await band(page, "w11-c07"), re, r);
+    }
+    await context.close();
+  });
+
+  test("c08 runs forward (loss 2), backward (gradient −4) and the step to 0.9", async () => {
+    const { page, context } = await open11("#w11-c08");
+    await role(page, "w11-c08", "forward").click();
+    assert.match(await band(page, "w11-c08"), /L = ½\(1 − 3\)² = 2/);
+    await role(page, "w11-c08", "backward").click();
+    assert.match(await band(page, "w11-c08"), /= −4/);
+    await role(page, "w11-c08", "step").click();
+    assert.match(await band(page, "w11-c08"), /= 0\.9/);
+    await context.close();
+  });
+
+  test("c09 steps 3 → 2.8 → 2.62 at rate 0.1 and 3 → −2 → 5.5 at rate 2.5", async () => {
+    const { page, context } = await open11("#w11-c09");
+    await role(page, "w11-c09", "step").click();
+    assert.match(await band(page, "w11-c09"), /= 2\.8/);
+    await role(page, "w11-c09", "step").click();
+    assert.match(await band(page, "w11-c09"), /= 2\.62/);
+    await role(page, "w11-c09", "rate-25").click();
+    await role(page, "w11-c09", "step").click();
+    assert.match(await band(page, "w11-c09"), /= −2/);
+    await role(page, "w11-c09", "step").click();
+    assert.match(await band(page, "w11-c09"), /× \(−3\).*= 5\.5/s);
+    await context.close();
+  });
+
+  test("c10 counts 3 updates per epoch at batch 4 and 2 at batch 6", async () => {
+    const { page, context } = await open11("#w11-c10");
+    await role(page, "w11-c10", "run-epoch").click();
+    assert.match(await band(page, "w11-c10"), /= 3 updates per epoch/);
+    await role(page, "w11-c10", "batch-6").click();
+    await role(page, "w11-c10", "run-epoch").click();
+    assert.match(await band(page, "w11-c10"), /= 2 updates per epoch/);
+    await context.close();
+  });
+
+  test("c11 gives L1 2 and 2 (a tie) and L2 4 and 2", async () => {
+    const { page, context } = await open11("#w11-c11");
+    await role(page, "w11-c11", "l1").click();
+    assert.match(await band(page, "w11-c11"), /= 2.*= 2.*tie/s);
+    await role(page, "w11-c11", "l2").click();
+    assert.match(await band(page, "w11-c11"), /= 4.*= 2/s);
+    await context.close();
+  });
+
+  test("c12 keeps epoch 2 at validation loss 0.7", async () => {
+    const { page, context } = await open11("#w11-c12");
+    await role(page, "w11-c12", "select").click();
+    assert.match(await band(page, "w11-c12"), /epoch 2 \(0\.7\)/);
+    await context.close();
+  });
+
+  test("in the combined deck, Week 9's results lead on to Week 11", async () => {
+    const context = await browser.newContext({ viewport: WIDE });
+    context.setDefaultTimeout(3000);
+    const page = await context.newPage();
+    const DECK = new URL("../dist/deck.html", import.meta.url).href;
+    await page.goto(DECK + "#w09-q07");
+    await settled(page, "w09-q07");
+    await page.click("#nav-next");
+    assert.ok(await shown(page.locator("section#w09-q07 .end-panel")));
+    assert.equal(await page.locator("#nav-next").innerText(), "Next week");
+    await page.click("#nav-next");
+    await settled(page, "w11-title");
+    await context.close();
   });
 });

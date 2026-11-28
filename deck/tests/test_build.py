@@ -84,7 +84,10 @@ class BuildOutputTest(unittest.TestCase):
 
     def test_writes_week_file_and_combined_deck(self):
         names = sorted(p.name for p in self.paths)
-        self.assertEqual(names, ["deck.html", "week-09.html"])
+        built = [w for w in range(8, 14) if build.is_built(w)]
+        self.assertIn(9, built)
+        self.assertIn(11, built)
+        self.assertEqual(names, ["deck.html"] + [f"week-{w:02d}.html" for w in built])
 
     def test_output_has_no_external_references(self):
         self.assertNotRegex(self.html, r"""(?:src|href)\s*=\s*["']?https?://""")
