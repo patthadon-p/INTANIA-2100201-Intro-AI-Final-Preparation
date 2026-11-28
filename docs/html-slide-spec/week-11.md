@@ -27,19 +27,134 @@ Evidence uses T for transcript lines, P for one-based physical PDF pages, K for 
 **Conclusion · `w11-summary`**  
 **“Trace the prediction, then trace the learning.”** One diagram uses a solid forward path from readings → dense layer → prediction → loss, a dotted backward path carrying gradients and an optimizer arrow that changes the weights. A separate held-out station card feeds the checkpoint selector. Takeaway: “Predict with the current weights, update them using training examples, and choose the checkpoint using validation data.” T 412–432, 548–565, 838–848; P 41–44, 54–55; K §§6.4–6.5.
 
-## Seven exercise cards
+## Conceptual exercises
 
-**Draft format.** These checks were written before the switch to four-choice, Thai-first questions. Before building this week, convert each one to the [question format](README.md#question-format). Keep the IDs, the revisit targets, and the idea each question tests.
+Seven four-choice checks in the shared [question format](README.md#question-format). Each card opens in Thai, and **English** switches the whole card. Select a choice and press **Check answer** to see the result; the explanation opens the full feedback. **Review this idea** opens the revisit slide and returns to the same card.
 
-| ID | EN prompt | TH prompt | EN reveal | TH reveal | Revisit |
-| --- | --- | --- | --- | --- | --- |
-| w11-q01 | A 3→2 dense layer with biases receives four weather records together. How many parameters does it learn, and why? | ชั้น dense ที่มี 3 อินพุต 2 นิวรอน และมีไบแอส รับข้อมูลอากาศพร้อมกันสี่รายการ ชั้นนี้ต้องเรียนรู้พารามิเตอร์กี่ตัว เพราะอะไร? | Eight. Each neuron has three weights and one bias. All four records share those values, though each record gets two outputs. | มี 8 ตัว แต่ละนิวรอนมีน้ำหนัก 3 ตัวกับไบแอส 1 ตัว ข้อมูลทั้งสี่รายการใช้พารามิเตอร์ชุดเดียวกัน และแต่ละรายการได้เอาต์พุตสองค่า | w11-c02, w11-c03 |
-| w11-q02 | Two dense layers use only weighted sums and biases. Why can their combined boundary still be straight? | ถ้าชั้น dense สองชั้นคำนวณเพียงผลรวมถ่วงน้ำหนักกับไบแอส เหตุใดเส้นแบ่งกลุ่มที่ได้จึงยังเป็นเส้นตรง? | Substituting the first layer into the second gives another weighted sum plus bias. A nonlinear hidden activation such as ReLU can change the form of the boundary. | เมื่อแทนสมการของชั้นแรกลงในชั้นที่สอง จะรวมพจน์กลับเป็นผลรวมถ่วงน้ำหนักกับไบแอสได้ การใส่ฟังก์ชันไม่เชิงเส้นอย่าง ReLU ระหว่างชั้นทำให้สร้างเส้นแบ่งที่หักมุมได้ | w11-c04 |
-| w11-q03 | A classifier picks the correct band twice, assigning it probabilities 0.6 and 0.9. Which prediction has lower cross-entropy, and why? | โมเดลทายระดับคุณภาพอากาศถูกทั้งสองครั้ง โดยให้ความน่าจะเป็นของระดับที่ถูกเท่ากับ 0.6 และ 0.9 ครั้งใดมี cross-entropy ต่ำกว่า เพราะอะไร? | The 0.9 prediction. Its loss is about 0.105 versus 0.511 because −ln(p_true) decreases as the probability of the true class rises. | ครั้งที่ให้ 0.9 มี loss ประมาณ 0.105 ส่วนครั้งที่ให้ 0.6 มี loss ประมาณ 0.511 เพราะ −ln(p) ลดลงเมื่อความน่าจะเป็นของคลาสที่ถูกเพิ่มขึ้น | w11-c05, w11-c06 |
-| w11-q04 | Two reports use the same squared errors 4, 1 and 9. Why can one report 14 and the other about 4.67? | รายงานสองฉบับใช้ค่าความคลาดเคลื่อนกำลังสอง 4, 1 และ 9 เหมือนกัน เหตุใดฉบับหนึ่งได้ 14 แต่อีกฉบับได้ประมาณ 4.67? | The first sums the three terms (SSE). The second averages them (MSE). Check the reduction and number of terms before comparing losses. | ฉบับแรกใช้ผลรวมทั้งสามค่า (SSE) ส่วนฉบับที่สองหารผลรวมด้วยสามเพื่อหาค่าเฉลี่ย (MSE) จึงต้องดูวิธีรวมและจำนวนค่าก่อนเปรียบเทียบ loss | w11-c07 |
-| w11-q05 | Backpropagation gives a weight of 2 a gradient of +3. With learning rate 0.1, which step changes the weight and where does it go? | น้ำหนักตัวหนึ่งมีค่า 2 เมื่อทำ backpropagation ได้เกรเดียนต์ +3 ถ้าอัตราการเรียนรู้เป็น 0.1 ขั้นตอนใดจะเปลี่ยนน้ำหนัก และได้ค่าใหม่เท่าใด? | The optimizer’s gradient-descent step subtracts 0.1×3, giving 1.7. Backpropagation supplies the slope for that update. | ตัวปรับค่า (optimizer) ใช้ gradient descent ลบ 0.1×3 ออกจาก 2 จึงเหลือ 1.7 ส่วน backpropagation คำนวณความชันที่ใช้ในขั้นนี้ | w11-c08, w11-c09 |
-| w11-q06 | A hidden unit disappears in one dropout training step. What happens to its weights and to the unit at evaluation? | ถ้า dropout ปิดนิวรอนในชั้นซ่อนไว้หนึ่งรอบระหว่างฝึก น้ำหนักของนิวรอนนั้นเป็นอย่างไร และตอนประเมินจะใช้นิวรอนนี้ไหม? | Its activation is masked for that step. The weights remain part of the model. Standard evaluation disables dropout and uses the full network. | รอบนั้นหน้ากาก dropout ทำให้ค่าเอาต์พุตของนิวรอนเป็นศูนย์ แต่น้ำหนักยังอยู่ในโมเดล ตอนประเมินตามปกติจะปิด dropout แล้วใช้นิวรอนครบทั้งเครือข่าย | w11-c11 |
-| w11-q07 | Training loss falls for three epochs, but validation loss is 0.9, 0.7, then 0.85. Which checkpoint would you keep, and when would you use the test period? | loss ของชุดฝึกลดลงทั้งสามรอบ แต่ loss ของชุดตรวจสอบเป็น 0.9, 0.7 และ 0.85 ควรเก็บโมเดลจากรอบใด และควรใช้ข้อมูลช่วงทดสอบเมื่อใด? | Keep epoch 2 because its validation loss is lowest. Use the held-out test period after selecting the checkpoint to evaluate the chosen model. | เก็บโมเดลจากรอบที่ 2 เพราะมี loss ของชุดตรวจสอบต่ำที่สุด เมื่อเลือกโมเดลเสร็จแล้วจึงใช้ข้อมูลช่วงทดสอบที่แยกไว้ประเมินผล | w11-c12 |
+### w11-q01 · Answer B · Revisit w11-c03
+
+| Part | ไทย (default) | English |
+| --- | --- | --- |
+| Prompt | ชั้น dense ที่มี 3 อินพุตและ 2 นิวรอน (มี bias) รับข้อมูลอากาศพร้อมกันสี่รายการ ชั้นนี้ต้องเรียนรู้พารามิเตอร์กี่ตัว | A 3→2 dense layer with biases receives four weather records at once. How many parameters does it learn? |
+| A | 6 ตัว เพราะเรียนรู้เฉพาะน้ำหนัก ส่วน bias คงที่ | 6, because only the weights are learned and the biases stay fixed |
+| B | 8 ตัว เพราะนิวรอนทั้งสองมีน้ำหนัก 3 ตัวและ bias 1 ตัว | 8, because each of the two neurons has three weights and one bias |
+| C | 32 ตัว เพราะต้องเก็บพารามิเตอร์ 8 ตัวซ้ำสำหรับข้อมูลแต่ละรายการ | 32, because the eight parameters are stored again for each of the four records |
+| D | 24 ตัว เพราะข้อมูลแต่ละรายการต้องมีน้ำหนัก 3×2 ของตัวเอง | 24, because each of the four records needs its own 3×2 weights |
+| Why B | แต่ละนิวรอนมีน้ำหนัก 3 ตัวและ bias 1 ตัว จึงได้ (3 + 1) × 2 = 8 ข้อมูลทั้งสี่รายการใช้พารามิเตอร์ 8 ตัวชุดเดียวกัน ขนาด batch เปลี่ยนแค่จำนวนเอาต์พุต (รายการละ 2 ค่า) | Each neuron has 3 weights and 1 bias, so (3 + 1) × 2 = 8. All four records share those same 8 values; the batch only changes how many outputs are computed (2 per record). |
+| If A | bias ก็ต้องเรียนรู้เช่นกัน นับ bias หนึ่งตัวต่อนิวรอนเอาต์พุต: น้ำหนัก 6 + bias 2 = 8 | Biases are learned too. Count one bias per output neuron: 6 weights + 2 biases = 8. |
+| If C | ขนาด batch ไม่ได้คูณจำนวนพารามิเตอร์ ข้อมูลทุกรายการใช้ค่า 8 ตัวชุดเดิม | The batch size does not multiply the parameters. Every record reuses the same 8 values. |
+| If D | ข้อมูลทั้งสี่รายการใช้เมทริกซ์น้ำหนักร่วมกัน ขนาด batch เปลี่ยนจำนวนเอาต์พุต ไม่ได้เปลี่ยนจำนวนน้ำหนัก | The four records share one weight matrix. Batch size changes the number of outputs, not the number of weights. |
+
+### w11-q02 · Answer D · Revisit w11-c04
+
+| Part | ไทย (default) | English |
+| --- | --- | --- |
+| Prompt | ชั้น dense สองชั้นต่อกัน แต่ละชั้นคำนวณเพียงผลรวมถ่วงน้ำหนักกับ bias และไม่มี activation คั่นระหว่างชั้น เส้นแบ่งกลุ่มที่ได้เป็นแบบใด | Two stacked dense layers use only weighted sums and biases, with no activation between them. What kind of boundary can they draw? |
+| A | เส้นโค้ง เพราะการมีสองชั้นเพิ่มความยืดหยุ่นเสมอ | A curved boundary, because two layers always add flexibility |
+| B | เส้นที่หักมุมหนึ่งครั้ง เพราะแต่ละชั้นเพิ่มมุมหนึ่งมุม | A boundary with one bend, because each layer adds one corner |
+| C | เส้นแบบใดก็ได้ ถ้าแต่ละชั้นมีนิวรอนมากพอ | Any boundary, given enough neurons in each layer |
+| D | เส้นตรงเท่านั้น เพราะสองชั้นรวมกันเป็นผลรวมถ่วงน้ำหนักกับ bias ชุดเดียว | Only a straight boundary, because the two layers combine into one weighted sum plus bias |
+| Why D | แทนชั้นแรกลงในชั้นที่สองจะได้ W₂(W₁x + b₁) + b₂ = (W₂W₁)x + (W₂b₁ + b₂) ซึ่งเป็น affine map เดียว ต้องมี activation ที่ไม่เป็นเชิงเส้นอย่าง ReLU เส้นแบ่งจึงจะหักได้ | Substituting the first layer into the second gives W₂(W₁x + b₁) + b₂ = (W₂W₁)x + (W₂b₁ + b₂), one affine map. A nonlinear hidden activation such as ReLU is what lets the boundary bend. |
+| If A | เมื่อไม่มี activation ชั้นที่เพิ่มไม่ได้เพิ่มความยืดหยุ่น เพราะสองชั้นคูณรวมกันเป็นชั้นเดียว | Without an activation the extra layer adds no flexibility: the two maps multiply into one. |
+| If B | มุมหักเกิดจาก activation ที่ไม่เป็นเชิงเส้นอย่าง ReLU ไม่ได้เกิดจากการซ้อนผลรวมถ่วงน้ำหนัก | Corners come from a nonlinear activation such as ReLU, not from stacking weighted sums. |
+| If C | ถึงจะเพิ่มนิวรอน ชั้นที่เป็น affine ล้วนก็ยังรวมเป็น affine map เดียว เส้นแบ่งจึงยังเป็นเส้นตรง | More neurons in purely affine layers still give one affine map overall, so the boundary stays straight. |
+
+### w11-q03 · Answer A · Revisit w11-c06
+
+| Part | ไทย (default) | English |
+| --- | --- | --- |
+| Prompt | โมเดลจำแนกระดับคุณภาพอากาศทายถูกทั้งสองครั้ง ครั้งแรกให้ความน่าจะเป็นของระดับที่ถูก 0.6 ครั้งที่สองให้ 0.9 ครั้งใดมี cross-entropy loss ต่ำกว่า | A classifier picks the correct band twice, giving it probability 0.6 one time and 0.9 the other. Which prediction has the lower cross-entropy loss? |
+| A | ครั้งที่ให้ 0.9 เพราะ −ln 0.9 ≈ 0.105 เทียบกับ −ln 0.6 ≈ 0.511 | The 0.9 prediction: −ln 0.9 ≈ 0.105, against −ln 0.6 ≈ 0.511 |
+| B | ครั้งที่ให้ 0.6 เพราะ −ln 0.6 ≈ 0.511 เป็น loss ที่น้อยกว่า | The 0.6 prediction, because −ln 0.6 ≈ 0.511 is the smaller loss |
+| C | เท่ากัน เพราะทั้งสองครั้งทายระดับที่ถูก | They are equal, because both predictions pick the correct band |
+| D | ครั้งที่ให้ 0.9 เพราะ loss เท่ากับ 1 − 0.9 = 0.1 | The 0.9 prediction, because its loss is 1 − 0.9 = 0.1 |
+| Why A | cross-entropy ของคลาสจริงหนึ่งคลาสคือ −ln(p_true) ซึ่งลดลงเมื่อความน่าจะเป็นของคลาสที่ถูกเพิ่มขึ้น: −ln 0.9 ≈ 0.105 และ −ln 0.6 ≈ 0.511 | Cross-entropy for one true class is −ln(p_true). It falls as the probability of the true class rises: −ln 0.9 ≈ 0.105 and −ln 0.6 ≈ 0.511. |
+| If B | 0.511 เป็นค่าที่มากกว่า ยิ่งมั่นใจในคลาสที่ถูกมาก loss ยิ่งต่ำ | 0.511 is the larger number. More confidence in the true class means a lower loss. |
+| If C | ความแม่นยำเท่ากัน แต่ cross-entropy ให้รางวัลกับความมั่นใจในคลาสที่ถูกด้วย loss จึงต่างกัน | Accuracy is equal, but cross-entropy also rewards confidence in the true class, so the losses differ. |
+| If D | loss คือ −ln(p_true) ไม่ใช่ 1 − p ในข้อนี้ −ln 0.9 ≈ 0.105 | The loss is −ln(p_true), not 1 − p. Here −ln 0.9 ≈ 0.105. |
+
+### w11-q04 · Answer C · Revisit w11-c07
+
+| Part | ไทย (default) | English |
+| --- | --- | --- |
+| Prompt | รายงานสองฉบับใช้ค่าความคลาดเคลื่อนกำลังสองชุดเดียวกัน คือ 4, 1 และ 9 ฉบับหนึ่งรายงาน loss เท่ากับ 14 อีกฉบับรายงานประมาณ 4.67 เพราะอะไร | Two reports use the same squared errors, 4, 1 and 9. One reports a loss of 14 and the other about 4.67. Why? |
+| A | ฉบับหนึ่งยกกำลังสองค่าความคลาดเคลื่อนซ้ำสองครั้ง | One report squared the errors twice |
+| B | ฉบับหนึ่งใช้ค่าสัมบูรณ์ของความคลาดเคลื่อนแทนกำลังสอง | One report used absolute errors instead of squared errors |
+| C | ฉบับแรกใช้ผลรวม (SSE) ส่วนฉบับที่สองใช้ค่าเฉลี่ย (MSE = 14 ÷ 3) | The first sums the terms (SSE); the second averages them (MSE = 14 ÷ 3) |
+| D | ฉบับที่สองรวม bias เข้าไปจึงทำให้ loss ลดลง | The second report included a bias term that lowers the loss |
+| Why C | 4 + 1 + 9 = 14 คือผลรวมความคลาดเคลื่อนกำลังสอง (SSE) เมื่อหารด้วยจำนวน 3 ค่าจะได้ค่าเฉลี่ย (MSE) 14/3 ≈ 4.67 จึงต้องดูวิธีรวมและจำนวนค่าก่อนเปรียบเทียบ loss | 4 + 1 + 9 = 14 is the sum of squared errors. Dividing by the 3 terms gives the mean squared error, 14/3 ≈ 4.67. Check the reduction and the number of terms before comparing losses. |
+| If A | ถ้ายกกำลังสองซ้ำจะได้ 16, 1 และ 81 ทั้งสองฉบับใช้ค่ากำลังสองชุดเดียวกัน ต่างกันแค่วิธีรวม | Squaring twice would give 16, 1 and 81. Both reports use the same squared errors; only the reduction differs. |
+| If B | ค่าสัมบูรณ์ 2, 1 และ 3 รวมกันได้ 6 ซึ่งไม่ตรงกับทั้งสองค่า ทั้งสองฉบับใช้ค่ากำลังสอง | The absolute errors 2, 1 and 3 sum to 6, which is neither value. Both reports use squared errors. |
+| If D | bias เป็นส่วนของโมเดล ไม่ใช่ส่วนของ loss ความต่างอยู่ที่การใช้ผลรวมกับค่าเฉลี่ย | A bias belongs to the model, not to the loss. The difference is sum versus mean. |
+
+### w11-q05 · Answer B · Revisit w11-c08
+
+| Part | ไทย (default) | English |
+| --- | --- | --- |
+| Prompt | เมื่อทำ backpropagation น้ำหนักที่มีค่า 2 ได้เกรเดียนต์ +3 และอัตราการเรียนรู้ (learning rate) เท่ากับ 0.1 ขั้นตอนใดเปลี่ยนค่าน้ำหนัก และได้ค่าใหม่เท่าใด | Backpropagation gives a weight of 2 a gradient of +3. The learning rate is 0.1. Which step changes the weight, and what is the new value? |
+| A | backpropagation เปลี่ยนน้ำหนักเองเป็น 2 + 0.1 × 3 = 2.3 | Backpropagation itself changes the weight to 2 + 0.1 × 3 = 2.3 |
+| B | ขั้นตอน gradient descent ของ optimizer: 2 − 0.1 × 3 = 1.7 | The optimizer’s gradient-descent step: 2 − 0.1 × 3 = 1.7 |
+| C | ขั้นตอนของ optimizer: 2 − 3 = −1 เพราะใช้เกรเดียนต์เต็มค่า | The optimizer’s step: 2 − 3 = −1, because the gradient is applied in full |
+| D | forward pass ทำให้น้ำหนักเป็น 2 × 0.1 = 0.2 | The forward pass, which makes the weight 2 × 0.1 = 0.2 |
+| Why B | backpropagation คำนวณเกรเดียนต์เท่านั้น จากนั้น optimizer ปรับน้ำหนักในทิศตรงข้ามกับเกรเดียนต์: w ใหม่ = w − learning rate × เกรเดียนต์ = 2 − 0.1 × 3 = 1.7 | Backpropagation only computes the gradient. The optimizer then moves against it: new w = w − learning rate × gradient = 2 − 0.1 × 3 = 1.7. |
+| If A | backpropagation คำนวณความชันแต่ไม่ได้เปลี่ยนน้ำหนัก และ gradient descent ต้องลบ ไม่ใช่บวก | Backpropagation computes the slope but does not change the weight, and gradient descent subtracts the step instead of adding it. |
+| If C | learning rate ย่อขนาดก้าว: 0.1 × 3 = 0.3 ไม่ใช่ 3 เต็ม | The learning rate scales the step: 0.1 × 3 = 0.3, not the full 3. |
+| If D | forward pass ใช้น้ำหนักปัจจุบันคำนวณคำทำนายและ loss ไม่ได้ปรับน้ำหนัก | The forward pass uses the current weight to compute a prediction and a loss; it does not update the weight. |
+
+### w11-q06 · Answer D · Revisit w11-c11
+
+| Part | ไทย (default) | English |
+| --- | --- | --- |
+| Prompt | dropout ปิดนิวรอนในชั้นซ่อนหนึ่งตัวในการฝึกหนึ่งรอบ น้ำหนักของนิวรอนนั้นเป็นอย่างไร และตอนประเมินผลใช้นิวรอนนี้หรือไม่ | Dropout switches off a hidden unit in one training step. What happens to that unit’s weights, and is the unit used at evaluation? |
+| A | น้ำหนักถูกลบทิ้ง และตอนประเมินใช้เครือข่ายที่เล็กลง | Its weights are deleted, and evaluation uses the smaller network |
+| B | น้ำหนักถูกตั้งเป็นศูนย์ แล้วตอนประเมินจึงใช้นิวรอนนี้อีกครั้ง | Its weights are reset to zero, and evaluation uses the unit again |
+| C | น้ำหนักยังอยู่ แต่ตอนประเมินใช้หน้ากากสุ่มชุดเดิม | Its weights stay, but evaluation keeps the same random mask |
+| D | เอาต์พุตของนิวรอนถูกปิดเฉพาะรอบนั้น น้ำหนักยังอยู่ และตอนประเมินใช้เครือข่ายครบทุกนิวรอน | Its output is masked for that step only; its weights stay, and evaluation uses the full network |
+| Why D | dropout ปิดค่าเอาต์พุตของนิวรอนเฉพาะในรอบฝึกนั้น น้ำหนักยังเป็นส่วนของโมเดล และตอนประเมินตามปกติจะปิด dropout แล้วใช้นิวรอนครบทุกตัว | Dropout masks the unit’s activation in that training step. Its weights remain part of the model, and standard evaluation turns dropout off and uses every unit. |
+| If A | dropout ไม่ได้ลบน้ำหนัก หน้ากากมีผลแค่รอบฝึกเดียว | Dropout does not delete weights. The mask lasts for one training step only. |
+| If B | น้ำหนักยังคงค่าเดิม มีเพียงเอาต์พุตของนิวรอนที่เป็นศูนย์ในรอบนั้น | The weights keep their values; only the unit’s output is set to zero for that step. |
+| If C | ตอนประเมินไม่ใช้หน้ากากสุ่ม จะปิด dropout และใช้เครือข่ายเต็ม | Evaluation does not use a random mask. Dropout is switched off and the full network is used. |
+
+### w11-q07 · Answer A · Revisit w11-c12
+
+| Part | ไทย (default) | English |
+| --- | --- | --- |
+| Prompt | loss ของชุดฝึกลดลงทั้งสามรอบ (epoch) แต่ loss ของชุดตรวจสอบเป็น 0.9, 0.7 และ 0.85 ควรเก็บโมเดลจากรอบใด และควรใช้ข้อมูลช่วงทดสอบเมื่อใด | Training loss falls for three epochs, but validation loss is 0.9, 0.7, then 0.85. Which checkpoint would you keep, and when would you use the test period? |
+| A | รอบที่ 2 ที่ loss ของชุดตรวจสอบต่ำที่สุด และใช้ช่วงทดสอบหลังเลือกโมเดลแล้วเท่านั้น | Epoch 2, with the lowest validation loss; use the test period only after choosing it |
+| B | รอบที่ 3 ที่ loss ของชุดฝึกต่ำที่สุด และใช้ช่วงทดสอบเพื่อเลือกระหว่างรอบต่างๆ | Epoch 3, with the lowest training loss; use the test period to choose between epochs |
+| C | รอบที่ 1 เพราะ loss ของชุดตรวจสอบสูงที่สุด โมเดลจึง overfit น้อยที่สุด | Epoch 1, because its validation loss is highest and the model is least overfitted |
+| D | รอบที่ 2 แล้วปรับแต่งต่อบนช่วงทดสอบจนกว่า loss จะต่ำที่สุด | Epoch 2, then keep tuning on the test period until its loss is lowest |
+| Why A | loss ของชุดตรวจสอบต่ำที่สุดในรอบที่ 2 (0.7) จึงเก็บโมเดลรอบนั้น ส่วนข้อมูลช่วงทดสอบที่แยกไว้ใช้ประเมินโมเดลที่เลือกแล้วเพียงครั้งเดียว | Validation loss is lowest at epoch 2 (0.7), so keep that checkpoint. The held-out test period evaluates the chosen model once, after selection. |
+| If B | loss ของชุดฝึกที่ลดลงอย่างเดียวบอก overfitting ไม่ได้ และห้ามใช้ช่วงทดสอบในการเลือกโมเดล งานนั้นเป็นหน้าที่ของชุดตรวจสอบ | Falling training loss alone cannot show overfitting, and the test period must not be used for choosing; that is the job of the validation data. |
+| If C | loss ของชุดตรวจสอบที่สูงที่สุดคือรอบที่แย่ที่สุด ไม่ใช่รอบที่ปลอดภัยที่สุด ให้เลือกรอบที่ loss ของชุดตรวจสอบต่ำที่สุด | The highest validation loss marks the worst checkpoint, not the safest. Choose the lowest validation loss. |
+| If D | การปรับแต่งบนช่วงทดสอบทำให้ช่วงทดสอบกลายเป็นชุดตรวจสอบ จึงไม่ใช่การประเมินสุดท้ายที่เป็นกลางอีกต่อไป | Tuning on the test period turns it into validation data, so it no longer gives an unbiased final estimate. |
+
+## Terms · คำศัพท์
+
+Show these in the week’s **Terms · คำศัพท์** drawer. *Heard in lecture* gives the form found in the Week 11 transcript; the automatic captions garble many terms, and “—” means the term is not clear in them. *Thai wording* is standard Thai for the deck (S). “ใช้คำภาษาอังกฤษ” means the English term is normally kept in Thai text.
+
+| English term | Heard in lecture | Thai wording | คำอธิบาย | First slide |
+| --- | --- | --- | --- | --- |
+| overfitting | โอเวอร์ฟิต | ใช้คำภาษาอังกฤษ | โมเดลจำรายละเอียดของข้อมูลฝึกจนทำนายข้อมูลใหม่ได้แย่ลง | w11-c01 |
+| dense (fully connected) layer | เลเยอร์ | ใช้คำภาษาอังกฤษ | ชั้นที่ทุกอินพุตเชื่อมกับทุกนิวรอนเอาต์พุต | w11-c02 |
+| neuron | นิวร่อน | นิวรอน | หน่วยที่คำนวณผลรวมถ่วงน้ำหนักบวก bias แล้วผ่าน activation | w11-c02 |
+| weight | เวท, เวต | น้ำหนัก | ค่าที่คูณกับอินพุตแต่ละตัว และเรียนรู้ระหว่างฝึก | w11-c02 |
+| bias | — | ใช้คำภาษาอังกฤษ | ค่าคงที่ที่บวกเพิ่มในแต่ละนิวรอน เรียนรู้เช่นเดียวกับน้ำหนัก | w11-c02 |
+| activation function | แอคติเวชัน | ฟังก์ชันกระตุ้น | ฟังก์ชันหลังผลรวมถ่วงน้ำหนัก เช่น ReLU, sigmoid และ tanh | w11-c02 |
+| ReLU, sigmoid, tanh | ซิกมอย, แทนเอช | ใช้คำภาษาอังกฤษ | ReLU = max(0, z); sigmoid บีบค่าเป็น 0 ถึง 1; tanh บีบค่าเป็น −1 ถึง 1 | w11-c02 |
+| parameter | พารามิเตอร์ | พารามิเตอร์ | น้ำหนักและ bias ที่โมเดลเรียนรู้ ชั้น 3→2 มี (3 + 1) × 2 = 8 ตัว | w11-c03 |
+| hidden layer | — | ชั้นซ่อน | ชั้นระหว่างอินพุตกับเอาต์พุตที่เรียนรู้คุณลักษณะขั้นกลาง | w11-c04 |
+| softmax, logit | ซอฟต์แม็กซ์ | ใช้คำภาษาอังกฤษ | แปลงคะแนนดิบ (logit) เป็นความน่าจะเป็นที่รวมกันได้ 1 | w11-c05 |
+| loss | ลอส | ใช้คำภาษาอังกฤษ | ค่าที่วัดว่าคำทำนายพลาดจากค่าจริงเท่าใด | w11-c06 |
+| cross-entropy | — | ใช้คำภาษาอังกฤษ | −ln(p_true) ลดลงเมื่อความน่าจะเป็นของคลาสที่ถูกเพิ่มขึ้น | w11-c06 |
+| squared error (SSE, MSE) | สแควร์เออเร่อ | ความคลาดเคลื่อนกำลังสอง | SSE คือผลรวม ส่วน MSE คือค่าเฉลี่ยของความคลาดเคลื่อนกำลังสอง | w11-c07 |
+| gradient | เกรเดียน | เกรเดียนต์ | ความชันของ loss เทียบกับพารามิเตอร์แต่ละตัว | w11-c08 |
+| backpropagation | แบ็กพร็อพ | ใช้คำภาษาอังกฤษ | การคำนวณเกรเดียนต์ย้อนกลับผ่านชั้นต่างๆ ด้วยกฎลูกโซ่ | w11-c08 |
+| learning rate | เลิร์นนิ่งเรท | อัตราการเรียนรู้ | ตัวคูณที่กำหนดขนาดก้าวในการปรับน้ำหนัก | w11-c09 |
+| epoch, mini-batch | อีป็อก, มินิแบด | ใช้คำภาษาอังกฤษ | หนึ่ง epoch ใช้ข้อมูลฝึกครบทุกตัว แบ่งเป็น mini-batch ซึ่งแต่ละชุดให้การปรับหนึ่งครั้ง | w11-c10 |
+| regularization (L1, L2) | — | ใช้คำภาษาอังกฤษ | บทลงโทษที่บวกเพิ่มใน loss: L1 ใช้ผลรวมค่าสัมบูรณ์ L2 ใช้ผลรวมกำลังสองของน้ำหนัก | w11-c11 |
+| dropout | ดรอปเอาท์ | ใช้คำภาษาอังกฤษ | ปิดเอาต์พุตของนิวรอนแบบสุ่มระหว่างฝึก และใช้ครบทุกตัวตอนประเมิน | w11-c11 |
+| validation set, test set | เทสต์ | ชุดข้อมูลตรวจสอบ, ชุดข้อมูลทดสอบ | ชุดตรวจสอบใช้เลือก checkpoint ส่วนชุดทดสอบใช้ประเมินครั้งสุดท้าย | w11-c12 |
 
 ## Source decisions
 

@@ -1,0 +1,414 @@
+<!-- Week 11 · Dense neural networks. Content: docs/html-slide-spec/week-11.md.
+     Layout: docs/ux-ui/selected-design.md (Draft C, worked example); desktop first. -->
+
+<section class="slide slide-title" id="w11-title" data-kind="title" data-week="11" aria-labelledby="w11-title-h">
+  <h2 class="headline" id="w11-title-h" tabindex="-1">Dense neural networks</h2>
+  <p class="premise">“Follow one air-quality reading through a network.”</p>
+  <div class="working-area" style="--split: 40%">
+    <div class="working-input">
+      <h3>This week you will</h3>
+      <ul class="goal-list">
+        <li>compute a dense layer by hand and count its parameters,</li>
+        <li>match the output and loss to the task,</li>
+        <li>tell apart forward pass, backpropagation, optimizer step and validation.</li>
+      </ul>
+    </div>
+    <div class="fig-body" data-widget="w11-title-art"></div>
+  </div>
+  <div class="equation-band"><span class="t">inputs</span> <span class="t op">→</span> <span class="t">weighted sums + bias</span> <span class="t op">→</span> <span class="t">activation</span> <span class="t op">→</span> <span class="t">prediction</span> <span class="t op">→</span> <span class="t res">loss against the station reading</span></div>
+  <div class="controls">
+    <a class="btn primary" href="#w11-c01">Start week</a>
+    <button type="button" class="btn" data-action="outline">Outline</button>
+  </div>
+  <p class="caption">The prediction comes first. The station reading shows how much it missed.</p>
+  <div class="notes-content" hidden>
+    <p>Wind, humidity and a satellite feature feed two neurons; the network predicts a particulate reading, which is compared with a station measurement.</p>
+    <p>The lecture’s lab predicts rainfall from satellite patches and station observations. This deck adapts it to an invented air-quality case; the inputs and weights are scaled, invented examples.</p>
+    <h3>Text version</h3>
+    <p>Three inputs (wind, humidity, a satellite feature) feed two neurons. The network produces a predicted particulate reading, shown beside the station’s measured reading. The difference between them is what the loss measures.</p>
+  </div>
+  <aside class="sources" hidden>
+    <ul>
+      <li>Lecture transcript, lines 167–193 and 595–649: dense models and the satellite and station lab.</li>
+      <li>Lecture slides, pages 19–26, 32–34 and 64.</li>
+      <li>Friend’s recap §§6.1 and 6.6, used as a cross-check.</li>
+      <li>Adaptation: the lab target is rainfall (transcript lines 598–618, 624–640, 811); the air-quality case is invented.</li>
+    </ul>
+    <p class="cite-codes">T 167–193, 595–649 · P 19–26, 32–34, 64 · K §§6.1, 6.6 · S</p>
+  </aside>
+</section>
+
+<section class="slide" id="w11-c01" data-kind="content" data-week="11" aria-labelledby="w11-c01-h">
+  <h2 class="headline" id="w11-c01-h" tabindex="-1">Learn a pattern that survives new readings</h2>
+  <p class="premise">Eight synthetic training days on wind and humidity axes, in two air-quality bands.</p>
+  <div class="working-area" style="--split: 36%">
+    <div class="working-input"></div>
+    <div class="fig-body" data-widget="w11-boundary"></div>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <p>A straight boundary and a tightly winding one both separate most training days. The winding boundary wraps around one unusual training day. New days near that bend show which boundary generalizes.</p>
+    <h3>Why this works</h3>
+    <p>A model that bends to fit a single unusual training day learns a quirk of the training data rather than the pattern. It scores better on training days but worse on new days nearby. Hidden layers can learn combinations of inputs, which is what lets a network bend a boundary at all; the risk is bending it too much.</p>
+    <h3>Text version</h3>
+    <p>Training days (wind, humidity): Poor air at (2, 8), (3, 6), (1, 5) and one unusual Poor day at (7.5, 4.5); Good air at (6.5, 1.5), (6, 2), (8.5, 7.5), (9, 8). The straight boundary (wind = 5) misclassifies the unusual day: 1 training error. The winding boundary loops around it: 0 training errors. Two new Good days at (7, 5.5) and (8.3, 4) fall inside the loop: the straight boundary gets both right, the winding boundary gets both wrong.</p>
+  </div>
+  <aside class="sources" hidden>
+    <ul>
+      <li>Lecture transcript, lines 73–94, 118–161 and 181–198: classifiers, boundaries and what hidden layers add.</li>
+      <li>Lecture slides, pages 6–21.</li>
+      <li>Friend’s recap §6.1, used as a cross-check.</li>
+      <li>Illustrative example: the days and boundaries are synthetic.</li>
+    </ul>
+    <p class="cite-codes">T 73–94, 118–161, 181–198 · P 6–21 · K §6.1 · S</p>
+  </aside>
+</section>
+
+<section class="slide" id="w11-c02" data-kind="content" data-week="11" aria-labelledby="w11-c02-h">
+  <h2 class="headline" id="w11-c02-h" tabindex="-1">Multiply, add the bias, then activate</h2>
+  <p class="premise">Scaled inputs x = [2, 1, 3]: wind, humidity and a satellite feature, into two neurons.</p>
+  <div class="working-area" style="--split: 36%">
+    <div class="working-input"></div>
+    <div class="fig-body" data-widget="w11-dense"></div>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <p>Each neuron multiplies every input by its weight, adds a bias, then applies an activation. Neuron 1 uses weights [1, −1, 1] and bias +1; neuron 2 uses [−1, 2, 0] and bias −2.</p>
+    <h3>Why this works</h3>
+    <p>z₁ = 2·1 + 1·(−1) + 3·1 + 1 = 5 and z₂ = 2·(−1) + 1·2 + 3·0 − 2 = −2. ReLU keeps positive values and maps negatives to zero, so the outputs are [5, 0]. At z = −2, sigmoid gives ≈ 0.119 and tanh gives ≈ −0.964. A zero output does not remove neuron 2’s parameters.</p>
+    <h3>Text version</h3>
+    <p>Inputs [2, 1, 3]. Neuron 1: 2 − 1 + 3 + 1 = 5, ReLU 5. Neuron 2: −2 + 2 + 0 − 2 = −2, ReLU 0. Outputs [5, 0]. For z = −2: ReLU 0, sigmoid ≈ 0.119, tanh ≈ −0.964.</p>
+  </div>
+  <aside class="sources" hidden>
+    <ul>
+      <li>Lecture transcript, lines 167–193, 201–237 and 244–253: the neuron, the dense layer and activations.</li>
+      <li>Lecture slides, pages 19–28.</li>
+      <li>Friend’s recap §§6.1–6.2, used as a cross-check.</li>
+      <li>Illustrative example: the inputs and weights are invented.</li>
+    </ul>
+    <p class="cite-codes">T 167–193, 201–237, 244–253 · P 19–28 · K §§6.1–6.2 · S</p>
+  </aside>
+</section>
+
+<section class="slide" id="w11-c03" data-kind="content" data-week="11" aria-labelledby="w11-c03-h">
+  <h2 class="headline" id="w11-c03-h" tabindex="-1">Count one bias per output neuron</h2>
+  <p class="premise">The same 3 → 2 layer. Change how many samples go through it at once.</p>
+  <div class="working-area" style="--split: 36%">
+    <div class="working-input"></div>
+    <div class="fig-body" data-widget="w11-count"></div>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <p>A 3 → 2 dense layer has six weights (one per edge) and two biases (one per output neuron). A batch of samples reuses the same eight parameters.</p>
+    <h3>Why this works</h3>
+    <p>Parameters = (inputs + 1) × output neurons = (3 + 1) × 2 = 8. With four samples, the lecture slides stack them as columns: X is 3 × 4, W is 3 × 2, and Z = WᵀX + b is 2 × 4, with b repeated across the columns. The batch changes the number of outputs, not the number of parameters.</p>
+    <p>The slides put each neuron’s weights in a column (WᵀX + b); the knowledge pool writes Wx + b with one row per neuron. Both give (inputs + 1) × outputs parameters.</p>
+    <h3>Text version</h3>
+    <p>Batch 1: input 3 × 1, output 2 × 1. Batch 4: input 3 × 4, output 2 × 4. Both use 6 weights + 2 biases = 8 parameters.</p>
+  </div>
+  <aside class="sources" hidden>
+    <ul>
+      <li>Lecture transcript, lines 201–236 and 783–807: matrix form and the lab’s parameter count (captions garbled; use the layer sizes).</li>
+      <li>Lecture slides, pages 22–26.</li>
+      <li>Friend’s recap §6.1, used as a cross-check.</li>
+    </ul>
+    <p class="cite-codes">T 201–236, 783–807 · P 22–26 · K §6.1 · S</p>
+  </aside>
+</section>
+
+<section class="slide" id="w11-c04" data-kind="content" data-week="11" aria-labelledby="w11-c04-h">
+  <h2 class="headline" id="w11-c04-h" tabindex="-1">A hidden activation can bend a boundary</h2>
+  <p class="premise">Four corners of the unit square: (1, 0) and (0, 1) share one band, (0, 0) and (1, 1) the other.</p>
+  <div class="working-area" style="--split: 42%">
+    <div class="working-input"></div>
+    <div class="fig-body" data-widget="w11-bend"></div>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <p>No straight line puts (1, 0) and (0, 1) on one side and (0, 0) and (1, 1) on the other. A hidden layer with ReLU can.</p>
+    <h3>Why this works</h3>
+    <p>Without activations, stacked weighted sums reduce to one affine map, so the boundary stays a straight line. With h₁ = ReLU(x₁ − x₂) and h₂ = ReLU(x₂ − x₁), the sum h₁ + h₂ is 1 at (1, 0) and (0, 1) and 0 at (0, 0) and (1, 1). Shading h₁ + h₂ &gt; 0.5 separates the two bands with a bent boundary.</p>
+    <h3>Text version</h3>
+    <p>Affine only: any straight line leaves at least one corner on the wrong side. Hidden ReLU: (1, 0) → h = [1, 0], sum 1; (0, 1) → [0, 1], sum 1; (0, 0) and (1, 1) → [0, 0], sum 0. The rule h₁ + h₂ &gt; 0.5 picks out exactly (1, 0) and (0, 1).</p>
+  </div>
+  <aside class="sources" hidden>
+    <ul>
+      <li>Lecture transcript, lines 235–253: why activations are needed.</li>
+      <li>Lecture slides, pages 14–20 and 25–28.</li>
+      <li>Friend’s recap §§6.1–6.2, used as a cross-check.</li>
+      <li>Illustrative example: the corner labels are synthetic.</li>
+    </ul>
+    <p class="cite-codes">T 235–253 · P 14–20, 25–28 · K §§6.1–6.2 · S</p>
+  </aside>
+</section>
+
+<section class="slide" id="w11-c05" data-kind="content" data-week="11" aria-labelledby="w11-c05-h">
+  <h2 class="headline" id="w11-c05-h" tabindex="-1">Softmax turns scores into class probabilities</h2>
+  <p class="premise">Three exclusive air-quality bands with raw scores (logits) [0, 0, ln 2].</p>
+  <div class="working-area" style="--split: 36%">
+    <div class="working-input"></div>
+    <div class="fig-body" data-widget="w11-softmax"></div>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <p>Softmax exponentiates each score and divides by the sum, so the probabilities are positive and add to 1.</p>
+    <h3>Why this works</h3>
+    <p><strong>pᵢ = exp(zᵢ) ÷ Σⱼ exp(zⱼ)</strong>. For [0, 0, ln 2] the exponentials are [1, 1, 2] and the sum is 4, so p = [¼, ¼, ½]. Adding the same constant to every logit multiplies every exponential by the same factor, which cancels in the division: the probabilities and the winning band do not change. The highest score keeps the highest probability.</p>
+    <h3>Text version</h3>
+    <p>Logits [0, 0, ln 2] → exponentials [1, 1, 2] → divide by 4 → probabilities [0.25, 0.25, 0.5]. Shifted logits [1, 1, 1 + ln 2] → exponentials [e, e, 2e] → divide by 4e → the same probabilities.</p>
+  </div>
+  <aside class="sources" hidden>
+    <ul>
+      <li>Lecture transcript, lines 254–269: Softmax.</li>
+      <li>Lecture slides, pages 29–30.</li>
+      <li>Friend’s recap §6.2, used as a cross-check.</li>
+      <li>Illustrative example: the scores are invented.</li>
+    </ul>
+    <p class="cite-codes">T 254–269 · P 29–30 · K §6.2 · S</p>
+  </aside>
+</section>
+
+<section class="slide" id="w11-c06" data-kind="content" data-week="11" aria-labelledby="w11-c06-h">
+  <h2 class="headline" id="w11-c06-h" tabindex="-1">Cross-entropy follows the true class</h2>
+  <p class="premise">The station’s observed band is class 2. Score two predictions against it.</p>
+  <div class="working-area" style="--split: 40%">
+    <div class="working-input"></div>
+    <div class="fig-body" data-widget="w11-xent"></div>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <p>For one true class, cross-entropy is L = −ln(p_true). Only the probability given to the true class matters.</p>
+    <h3>Why this works</h3>
+    <p>With probabilities [0.3, 0.2, 0.5], the true class 2 gets 0.2, so L = −ln 0.2 ≈ 1.609. With [0.1, 0.8, 0.1] it gets 0.8, so L = −ln 0.8 ≈ 0.223. More confidence in the observed band means a lower loss.</p>
+    <p>Correction: slide page 33 says the loss is highest when the prediction matches; −ln(p_true) in fact falls toward 0 as p_true approaches 1, as the transcript explains.</p>
+    <h3>Text version</h3>
+    <p>Prediction A [0.3, 0.2, 0.5]: true class 2 has 0.2, loss ≈ 1.609. Prediction B [0.1, 0.8, 0.1]: true class 2 has 0.8, loss ≈ 0.223.</p>
+  </div>
+  <aside class="sources" hidden>
+    <ul>
+      <li>Lecture transcript, lines 294–336: minimizing −ln(p_true).</li>
+      <li>Lecture slides, pages 32–33 (page 33’s “highest value” wording is corrected here).</li>
+      <li>Friend’s recap §6.3, used as a cross-check.</li>
+    </ul>
+    <p class="cite-codes">T 294–336 · P 32–33 · K §6.3 · S</p>
+  </aside>
+</section>
+
+<section class="slide" id="w11-c07" data-kind="content" data-week="11" aria-labelledby="w11-c07-h">
+  <h2 class="headline" id="w11-c07-h" tabindex="-1">A numeric reading needs a numeric error</h2>
+  <p class="premise">Three days of particulate readings in µg/m³: measured against predicted.</p>
+  <div class="working-area" style="--split: 30%">
+    <div class="working-input"></div>
+    <div class="fig-body" data-widget="w11-sse"></div>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <p>A regression target needs a numeric error. Square each error, then choose how to reduce the squares: sum or mean.</p>
+    <h3>Why this works</h3>
+    <p>Errors (predicted − measured) are [+2, −1, −3], squares [4, 1, 9]. The sum of squared errors is 14; the mean squared error divides by the 3 terms, ≈ 4.67. Slide page 34 also shows half the sum over the outputs of one sample: ½ × 14 = 7. Check the reduction before comparing losses.</p>
+    <p>Correction: slide page 34’s heading pairs “sum of squared errors” with “MSE”; a sum and a mean differ by the number of terms.</p>
+    <h3>Text version</h3>
+    <p>Measured [20, 30, 40], predicted [22, 29, 37]. Errors [+2, −1, −3], squared [4, 1, 9]. SSE = 14. MSE = 14 ÷ 3 ≈ 4.67. Half-sum (page 34) = 7.</p>
+  </div>
+  <aside class="sources" hidden>
+    <ul>
+      <li>Lecture transcript, lines 336–353: squared error for regression.</li>
+      <li>Lecture slides, pages 32–34 (page 34’s SSE/MSE heading is clarified here).</li>
+      <li>Friend’s recap §6.3, used as a cross-check.</li>
+      <li>Illustrative example: the readings are invented.</li>
+    </ul>
+    <p class="cite-codes">T 336–353 · P 32–34 · K §6.3 · S</p>
+  </aside>
+</section>
+
+<section class="slide" id="w11-c08" data-kind="content" data-week="11" aria-labelledby="w11-c08-h">
+  <h2 class="headline" id="w11-c08-h" tabindex="-1">Backpropagation computes the gradient</h2>
+  <p class="premise">One input x = 2, weight w = 0.5, no bias, target 3, half-squared loss.</p>
+  <div class="working-area" style="--split: 32%">
+    <div class="working-input"></div>
+    <div class="fig-body" data-widget="w11-backprop"></div>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <p>Training repeats three steps: a forward pass computes the prediction and loss, backpropagation computes the gradient, and the optimizer changes the weight.</p>
+    <h3>Why this works</h3>
+    <p>Forward: prediction = w·x = 1; loss L = ½(1 − 3)² = 2. Backward (chain rule): ∂L/∂prediction = prediction − target = −2 and ∂prediction/∂w = x = 2, so ∂L/∂w = −2 × 2 = −4. The weight does not change until the optimizer step: w ← 0.5 − 0.1 × (−4) = 0.9.</p>
+    <h3>Text version</h3>
+    <p>x = 2, w = 0.5, target 3. Forward: prediction 1, loss 2. Backward: −2 × 2 = gradient −4. Optimizer step with learning rate 0.1: new w = 0.9.</p>
+  </div>
+  <aside class="sources" hidden>
+    <ul>
+      <li>Lecture transcript, lines 350–361, 412–432 and 838–848: gradients, backpropagation and the training loop.</li>
+      <li>Lecture slides, pages 35–44.</li>
+      <li>Friend’s recap §6.4, used as a cross-check.</li>
+      <li>Illustrative example: the numbers are invented.</li>
+    </ul>
+    <p class="cite-codes">T 350–361, 412–432, 838–848 · P 35–44 · K §6.4 · S</p>
+  </aside>
+</section>
+
+<section class="slide" id="w11-c09" data-kind="content" data-week="11" aria-labelledby="w11-c09-h">
+  <h2 class="headline" id="w11-c09-h" tabindex="-1">The learning rate sets the step size</h2>
+  <p class="premise">Loss L(w) = ½(w − 1)², starting at w = 3 where the gradient is +2.</p>
+  <div class="working-area" style="--split: 34%">
+    <div class="working-input"></div>
+    <div class="fig-body" data-widget="w11-lr"></div>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <p>Gradient descent moves against the gradient by learning rate × gradient. Compare three rates from the same start.</p>
+    <h3>Why this works</h3>
+    <p>The gradient of ½(w − 1)² is w − 1. From w = 3: rate 0.1 gives 3 − 0.2 = 2.8, then 2.62; rate 1 jumps to the minimum at 1 and stays; rate 2.5 overshoots to −2, then 5.5, and the loss grows from 2 to 4.5 to 10.125. A small rate makes slow progress; an oversized rate can increase the loss.</p>
+    <p>Correction: slide page 52 simplifies the rate trade-off; a small rate can make progress slow, and large steps can overshoot.</p>
+    <h3>Text version</h3>
+    <p>Start w = 3, gradient 2. Rate 0.1: 2.8, then 2.62. Rate 1: 1, then 1. Rate 2.5: −2, then 5.5.</p>
+  </div>
+  <aside class="sources" hidden>
+    <ul>
+      <li>Lecture transcript, lines 350–420, 439–455 and 535–549: gradient descent and the learning rate.</li>
+      <li>Lecture slides, pages 35–41 and 51–53.</li>
+      <li>Friend’s recap §§6.4–6.5, used as a cross-check.</li>
+      <li>Illustrative example: the loss curve is invented.</li>
+    </ul>
+    <p class="cite-codes">T 350–420, 439–455, 535–549 · P 35–41, 51–53 · K §§6.4–6.5 · S</p>
+  </aside>
+</section>
+
+<section class="slide" id="w11-c10" data-kind="content" data-week="11" aria-labelledby="w11-c10-h">
+  <h2 class="headline" id="w11-c10-h" tabindex="-1">One epoch uses all training examples</h2>
+  <p class="premise">Twelve training days in a fixed shuffled order, split into mini-batches.</p>
+  <div class="working-area" style="--split: 30%">
+    <div class="working-input"></div>
+    <div class="fig-body" data-widget="w11-epoch"></div>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <p>Each mini-batch estimates the gradient and produces one parameter update. One epoch is one pass through every training example.</p>
+    <h3>Why this works</h3>
+    <p>Updates per epoch = training examples ÷ batch size. With 12 examples, a batch of 4 gives 3 updates per epoch and a batch of 6 gives 2. Mini-batch losses can fluctuate from update to update.</p>
+    <h3>Text version</h3>
+    <p>12 days. Batch 4: trays of days 1–4, 5–8, 9–12, three updates, one epoch. Batch 6: two trays, two updates, one epoch.</p>
+  </div>
+  <aside class="sources" hidden>
+    <ul>
+      <li>Lecture transcript, lines 516–537 and 710–716: mini-batches and epochs.</li>
+      <li>Lecture slides, pages 51–53 and 62.</li>
+      <li>Friend’s recap §§6.5–6.6, used as a cross-check.</li>
+      <li>Illustrative example: the days are synthetic.</li>
+    </ul>
+    <p class="cite-codes">T 516–537, 710–716 · P 51–53, 62 · K §§6.5–6.6 · S</p>
+  </aside>
+</section>
+
+<section class="slide" id="w11-c11" data-kind="content" data-week="11" aria-labelledby="w11-c11-h">
+  <h2 class="headline" id="w11-c11-h" tabindex="-1">Regularization changes how the network learns</h2>
+  <p class="premise">Two weight settings, [2, 0] and [1, 1], give the same prediction 2 for x = [1, 1].</p>
+  <div class="working-area" style="--split: 45%">
+    <div class="working-input"></div>
+    <div class="fig-body" data-widget="w11-reg"></div>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <p>Regularization adds a penalty to the fitting loss so that the network prefers some weight settings over others. Dropout instead switches off random hidden units during training.</p>
+    <h3>Why this works</h3>
+    <p>Before multiplying by the penalty strength: L1 = sum of absolute weights gives 2 for both settings; L2 = sum of squared weights gives 4 for [2, 0] and 2 for [1, 1], so L2 prefers spreading the weight. Each penalty is added to the fitting loss. Dropout masks activations in a training step; evaluation turns it off and uses every unit.</p>
+    <h3>Text version</h3>
+    <p>x = [1, 1]: [2, 0] and [1, 1] both predict 2. L1: 2 and 2. L2: 4 and 2. Dropout, train mask 1: units 2 and 4 off; mask 2: units 1 and 3 off; evaluate: all four units on.</p>
+  </div>
+  <aside class="sources" hidden>
+    <ul>
+      <li>Lecture transcript, lines 469–515 and 565–587: overfitting, L1/L2 penalties and dropout.</li>
+      <li>Lecture slides, pages 46–50 and 56–57.</li>
+      <li>Friend’s recap §6.5, used as a cross-check.</li>
+      <li>Illustrative example: the weights and masks are invented.</li>
+    </ul>
+    <p class="cite-codes">T 469–515, 565–587 · P 46–50, 56–57 · K §6.5 · S</p>
+  </aside>
+</section>
+
+<section class="slide" id="w11-c12" data-kind="content" data-week="11" aria-labelledby="w11-c12-h">
+  <h2 class="headline" id="w11-c12-h" tabindex="-1">Use validation to select a checkpoint</h2>
+  <p class="premise">Training and validation loss after epochs 1 to 3; a later test period stays covered.</p>
+  <div class="working-area" style="--split: 32%">
+    <div class="working-input"></div>
+    <div class="fig-body" data-widget="w11-checkpoint"></div>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <p>Choose the checkpoint with validation data, then evaluate the chosen model once on the held-out test period.</p>
+    <h3>Why this works</h3>
+    <p>Training loss keeps falling (0.8, 0.6, 0.4), but validation loss is 0.9, 0.7, 0.85: lowest at epoch 2, so keep that checkpoint. The test period is uncovered only after the choice, so it gives an unbiased final estimate. The lecture’s rainfall lab trains on June–August, validates on September and tests on October.</p>
+    <p>Correction: slide page 54 says training loss always falls; mini-batch training can fluctuate. Validation chooses the checkpoint, the test set evaluates it (slides 54–55, transcript 548–565).</p>
+    <h3>Text version</h3>
+    <p>Epoch 1: training 0.8, validation 0.9. Epoch 2: training 0.6, validation 0.7. Epoch 3: training 0.4, validation 0.85. Keep epoch 2, then evaluate it on the test period.</p>
+  </div>
+  <aside class="sources" hidden>
+    <ul>
+      <li>Lecture transcript, lines 548–565 and 689–690: validation, test and the lab’s month split.</li>
+      <li>Lecture slides, pages 54–55 and 62–64.</li>
+      <li>Friend’s recap §§6.5–6.6, used as a cross-check.</li>
+      <li>Illustrative example: the losses are invented.</li>
+    </ul>
+    <p class="cite-codes">T 548–565, 689–690 · P 54–55, 62–64 · K §§6.5–6.6 · S</p>
+  </aside>
+</section>
+
+<section class="slide slide-summary" id="w11-summary" data-kind="summary" data-week="11" aria-labelledby="w11-summary-h">
+  <h2 class="headline" id="w11-summary-h" tabindex="-1">Trace the prediction, then trace the learning</h2>
+  <p class="premise">Forward pass, backward pass and optimizer step, then a validation choice.</p>
+  <div class="working-area single">
+    <div class="fig-body">
+      <table class="recap">
+        <thead><tr><th scope="col"><span class="sr-only">Stage</span></th><th scope="col">Rule</th><th scope="col">Example</th><th scope="col">Conclusion</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Predict</th><td>Weighted sum plus bias, then the activation.</td><td>x = [2, 1, 3] → z = [5, −2] → ReLU [5, 0].</td><td class="concl">prediction</td></tr>
+          <tr><th scope="row">Learn</th><td>Backpropagation gives the gradient; the optimizer steps against it.</td><td>Gradient −4, rate 0.1: w 0.5 → 0.9.</td><td class="concl">update w</td></tr>
+          <tr><th scope="row">Select</th><td>Keep the checkpoint with the lowest validation loss.</td><td>Validation 0.9, 0.7, 0.85.</td><td class="concl">keep epoch 2</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="controls">
+    <a class="btn primary" href="#w11-q01">Start check</a>
+    <button type="button" class="btn" data-action="outline">Review slides</button>
+    <button type="button" class="btn" data-action="terms">Terms · คำศัพท์</button>
+  </div>
+  <p class="caption">Predict with the current weights, update them using training examples, and choose the checkpoint using validation data.</p>
+  <div class="notes-content" hidden>
+    <p>A forward path runs readings → dense layer → prediction → loss. A backward path carries gradients, and the optimizer changes the weights. A separate held-out set chooses the checkpoint.</p>
+    <h3>Text version</h3>
+    <p>Predict: x = [2, 1, 3] gives z = [5, −2] and ReLU outputs [5, 0]. Learn: gradient −4 with rate 0.1 moves w from 0.5 to 0.9. Select: validation losses 0.9, 0.7, 0.85, so keep epoch 2.</p>
+  </div>
+  <aside class="sources" hidden>
+    <ul>
+      <li>Lecture transcript, lines 412–432, 548–565 and 838–848.</li>
+      <li>Lecture slides, pages 41–44 and 54–55.</li>
+      <li>Friend’s recap §§6.4–6.5, used as a cross-check.</li>
+    </ul>
+    <p class="cite-codes">T 412–432, 548–565, 838–848 · P 41–44, 54–55 · K §§6.4–6.5</p>
+  </aside>
+</section>

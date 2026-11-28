@@ -9,13 +9,13 @@ This is a study and teaching project for the final exam of Chulalongkorn's 21002
 - `week-NN-*/knowledge-pool.md`: one study pool per lecture, next to that lecture's sources. These are complete.
 - `docs/html-slide-spec/`: the specification for a future static interactive HTML deck. `README.md` covers the shared design, navigation, bilingual checks, and acceptance criteria. `week-NN.md` holds the per-week storyboards. `source-audit.md` holds the evidence cross-check. These are complete and awaiting review.
 - `docs/superpowers/`: design specs and plans, including the Week 9 HTML pilot plan.
-- `deck/`: the interactive HTML deck. Week 9 is built in the approved Draft C worked-example design (`docs/ux-ui/selected-design.md`). The current priority is completing the other five weeks (see below and README.md, "Next steps").
+- `deck/`: the interactive HTML deck. Weeks 9 and 11 are built in the approved Draft C worked-example design (`docs/ux-ui/selected-design.md`); Week 11 is desktop only. The current priority is completing the other four weeks (see below and README.md, "Next steps").
 
 Each week builds to its own HTML file, and `deck.html` combines every built week into **one self-contained file**. Two or three mock exam sets come later, on the reserved `#m1-q01` routes.
 
 ## Deck: commands and architecture
 
-**Current priority (user decision, 28 November 2026): complete every week first, desktop only.** Build the remaining weeks (8, 10, 11, 12, 13) for the 1600×900 stage. Do not add phone or portrait layouts, phone tests or pixel-level polish for new weeks; that is a later phase. The minimum bar for each new week:
+**Current priority (user decision, 28 November 2026): complete every week first, desktop only.** Build the remaining weeks (8, 10, 12, 13) for the 1600×900 stage. Do not add phone or portrait layouts, phone tests or pixel-level polish for new weeks; that is a later phase. The minimum bar for each new week:
 
 - Convert its storyboard checks to the four-choice, Thai-first question format and add its English–Thai term list (the build refuses unconverted weeks).
 - Write all twelve lessons, the title and the recap in the worked-example structure, with each widget's controls, equation and takeaway.
@@ -121,7 +121,7 @@ Each week has the following screens:
 
 Across the deck that makes 72 content slides and 42 checks. The deck landing route is `#outline`.
 
-Checks are **four-choice questions that open in Thai**, matching the exam, with an English toggle. Their storyboard format is defined in the "Question format" section of `docs/html-slide-spec/README.md`. Each check is a block headed `wNN-qNN · Answer X · Revisit wNN-cNN`, with Thai and English columns for the prompt, choices A–D, the explanation, and feedback for each wrong choice. Week 9 is converted. Weeks 8 and 10–13 still use the older prompt-and-reveal tables, which must be converted before each of those weeks is built. Each week also gets an English–Thai term list.
+Checks are **four-choice questions that open in Thai**, matching the exam, with an English toggle. Their storyboard format is defined in the "Question format" section of `docs/html-slide-spec/README.md`. Each check is a block headed `wNN-qNN · Answer X · Revisit wNN-cNN`, with Thai and English columns for the prompt, choices A–D, the explanation, and feedback for each wrong choice. Weeks 9 and 11 are converted. Weeks 8, 10, 12 and 13 still use the older prompt-and-reveal tables, which must be converted before each of those weeks is built. Each week also gets an English–Thai term list.
 
 Any new or edited check needs both languages, with the same data, notation, choice order, and answer in each. Thai copy keeps the English technical terms the lecture uses. The deck chrome and the teaching slides are in English.
 
