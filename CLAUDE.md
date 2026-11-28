@@ -4,15 +4,34 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this workspace is
 
-This is a study and teaching project for the final exam of Chulalongkorn's 2100201 Introduction to AI course. It has no application code, package manifest, build, or test suite yet. The deliverables so far are UTF-8 Markdown:
+This is a study and teaching project for the final exam of Chulalongkorn's 2100201 Introduction to AI course. Most deliverables are UTF-8 Markdown. The interactive deck in `deck/` is the only code:
 
 - `week-NN-*/knowledge-pool.md`: one study pool per lecture, next to that lecture's sources. These are complete.
 - `docs/html-slide-spec/`: the specification for a future static interactive HTML deck. `README.md` covers the shared design, navigation, bilingual checks, and acceptance criteria. `week-NN.md` holds the per-week storyboards. `source-audit.md` holds the evidence cross-check. These are complete and awaiting review.
-- `docs/superpowers/`: the design spec and the completed plan that produced the pools.
+- `docs/superpowers/`: design specs and plans, including the Week 9 HTML pilot plan.
+- `deck/`: the interactive HTML deck. Week 9 is built; build Week 12 next to test the dense grids, then the rest (README.md, "Next steps").
 
-The HTML deck is still at the specification stage. The Week 9 storyboard has been reviewed and approved, so build Week 9 first as the pilot. It proves navigation, the language switch, and the reusable diagram pattern. Then test the same shell with Week 12's denser grids before building the other chapters. See README.md, "Before building".
+Each week builds to its own HTML file, and `deck.html` combines every built week into **one self-contained file**. Two or three mock exam sets come later, on the reserved `#m1-q01` routes.
 
-Build each week as its own HTML file. The final deliverable combines all six weeks into **one self-contained HTML file**, and the per-week files stay in the directory. Two or three mock exam sets will be added at the end of the deck later. Leave room for them in the outline and router.
+## Deck: commands and architecture
+
+```bash
+python deck/build.py                  # write deck/dist/week-NN.html + deck/dist/deck.html
+python deck/build.py --week 9         # one week (deck.html is always rewritten)
+npm --prefix deck install             # once: playwright-core for browser tests
+npm --prefix deck test                # node --test core.test.js + python unittest test_build.py
+npm --prefix deck run e2e             # rebuild, then browser tests in the installed Chrome
+node --test --test-name-pattern="c05" deck/tests/e2e.test.mjs   # one browser test (build first)
+python -m unittest deck.tests.test_build -k terms                 # one build test
+```
+
+- **Build** (`deck/build.py`, standard library only) inlines `src/shell/*.css|js`, each built week's `slides.html` and `widgets.js`, and embedded JSON into `src/template.html`. Output must have no external URLs. A week counts as built when `src/weeks/week-NN/slides.html` exists.
+- **Checks and term lists are parsed from the storyboard Markdown** (`docs/html-slide-spec/week-NN.md`), so edit questions there, never in code. A malformed check block fails the build with its ID.
+- **Shell** (`src/shell/`): `core.js` holds the pure logic (route order, hash parsing, labels, and progress state, where the first answer counts). It runs in Node tests and the browser. `shell.js` holds the router, navigation, outline, drawers, keyboard, `localStorage` progress, and the widget lifecycle. `checks.js` holds the Thai-first card and end panel. `figures.js` holds the SVG helpers, `entropy`/`gini`/`fmt`, report tags, and class markers (triangle = Recheck, dot = Routine).
+- **Slides** are hand-written sections in `slides.html`. Each has a headline, a `.fig-body[data-widget]`, a `.caption`, a `.panel` with `[data-controls]`, "Why this works" and "Text version" details, and a hidden `aside.sources`.
+- **Widgets** register with `Deck.widget(name, ctx => …)`. On every slide entry and every Reset, the shell restores the original markup and calls the widget again. Give interactive buttons `role` options (rendered as `data-role`); the e2e tests select by them.
+- **Styling:** the wide view scales a 1600×900 stage with `--u`. The narrow view (≤899 px or portrait) overrides the `--fs-*` tokens in px, so new font sizes must use a token, never a bare `calc(N * var(--u))`. SVG text sizes are in viewBox units.
+- **Tests:** hash routing is asynchronous, so in e2e tests wait with `settled(page, id)` or `shown(locator)` after a navigation, not `isVisible()`. Screenshot new slides at 1600×900 and 390×844 before calling them done.
 
 ## Week numbering
 
