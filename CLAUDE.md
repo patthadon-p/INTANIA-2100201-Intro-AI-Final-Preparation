@@ -1,0 +1,122 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this workspace is
+
+This is a study and teaching project for the final exam of Chulalongkorn's 2100201 Introduction to AI course. It has no application code, package manifest, build, or test suite, and it is **not a Git repository**, so check changes directly on the files. The deliverables are UTF-8 Markdown:
+
+- `week-NN-*/knowledge-pool.md`: one study pool per lecture, next to that lecture's sources. These are complete.
+- `docs/html-slide-spec/`: the specification for a future static interactive HTML deck. `README.md` covers the shared design, navigation, bilingual checks, and acceptance criteria. `week-NN.md` holds the per-week storyboards. `source-audit.md` holds the evidence cross-check. These are complete and awaiting review.
+- `docs/superpowers/`: the design spec and the completed plan that produced the pools.
+
+The HTML deck is still at the specification stage. The Week 9 storyboard has been reviewed and approved, so build Week 9 first as the pilot. It proves navigation, the language switch, and the reusable diagram pattern. Then test the same shell with Week 12's denser grids before building the other chapters. See README.md, "Before building".
+
+Build each week as its own HTML file. The final deliverable combines all six weeks into **one self-contained HTML file**, and the per-week files stay in the directory. Two or three mock exam sets will be added at the end of the deck later. Leave room for them in the outline and router.
+
+## Week numbering
+
+Folders and IDs use **teaching weeks 8–13**, which correspond to **syllabus weeks 9–14**. Naive Bayes is teaching Week 8. Always use teaching-week numbers in files and IDs.
+
+## Source hierarchy (most important rule)
+
+1. `video_transcript.txt` is the primary evidence for what a lecture covered and emphasized. The transcripts are auto-generated **Thai** captions with speaker prefixes and `===== <clip> =====` headers (Weeks 8–10 contain several clips). Captions often mishear terms. Resolve unclear wording from the slides or nearby context, and record the issue when it affects a formula, number, or exam claim.
+2. `lecture-slide.pdf` confirms notation, figures, and wording. Only Weeks 10–13 have one. **Weeks 8 and 9 have no slide PDF**, and the materials must say so instead of inventing slide content.
+3. `2100201_Final_Exam_Knowledge_Base.md` is a secondary, AI-assisted recap from a friend. Use it as a cross-check only. It **does not establish** lecture or exam coverage, and its "receiving AI" instructions describe that earlier compilation, not this project.
+
+Leave the transcripts, PDFs, syllabus, and the friend's recap unchanged.
+
+### Known source errors
+
+`docs/html-slide-spec/source-audit.md` lists errors in the lecture slides and their corrections. Examples:
+
+- W11 P 33 gets the direction of cross-entropy wrong.
+- W11 P 34 conflates SSE and MSE.
+- W12 P 25 says BatchNorm makes activations Gaussian.
+- W10 uses squared-distance and eigenvalue wording that needs care.
+
+Follow the audit and do not reintroduce these errors. The audit also has a **numerical checkpoint table** for each week. Recheck any edited arithmetic against it.
+
+### Exam facts
+
+The README "Exam setup" table is the reference. In summary:
+
+- **Student-reported:** the final has 50 four-choice questions in 2 hours, written primarily in Thai, and **no coding questions in any week**. At most, a question may assume basic Python reading (if-else, loops, arithmetic, simple functions), and even that is unlikely.
+- **Lecturer-stated** (W12 T 624–630 and W12 P 75): the part set by the Weeks 11–12 lecturer has 20 questions. They cover theory and calculation: architectures, loss, training, regularization, sizes, parameter counts, and receptive fields.
+- The other 30 questions come from Weeks 8, 9, 10, and 13. Their split by topic, and the allowed aids, are unknown.
+
+Practice material should therefore be concepts and hand calculations. Python is optional practice only.
+
+## Citation and labelling conventions
+
+The storyboards and audit use these citation codes:
+
+| Code | Meaning |
+| --- | --- |
+| **T** | 1-based line number in that week's transcript, counting clip headers and blank lines. |
+| **P** | 1-based *physical* PDF page, which can differ from the printed slide number. A prefixed week, such as `W12 P 75`, points to another week. |
+| **K** | A section of the friend's recap. |
+| **S** | Supplemental: an invented scenario, a numerical illustration, or a standard clarification. |
+
+The pools cite sources inline, for example `video_transcript.txt:330–520`. They label claims as **Lecturer-stated**, **Study priority**, **Enrichment**, **Supplemental**, or **Optional**.
+
+All environmental scenarios are synthetic: water samples, air quality, canal drone images, and rain or pump logs. They make no regulatory or field-validation claims. The Week 11 lab target was actually rainfall. The pool's air-quality case is a teaching adaptation.
+
+## Structure invariants
+
+### Knowledge pools
+
+Every pool has the same seven `##` headings, in this order:
+
+1. Source and exam notes
+2. Start here
+3. Core topics
+4. Worked example
+5. Practice
+6. Slide activity
+7. Answer key
+
+IDs follow these patterns:
+
+- Topic IDs: `wNN-<topic>`, such as `w09-information-gain`, set as `<a id="…">` anchors.
+- Practice and activity IDs: `wNN-<topic>-practice-N` and `wNN-<topic>-activity-N`.
+- Answer anchors: `answer-<id>`.
+
+Each Python snippet runs on the Python 3 standard library unless it declares a dependency, and it includes its input and its expected output as a comment. Code is an optional teaching aid in every week, and exam-style practice uses hand calculation.
+
+### Storyboards
+
+Each week has the following screens:
+
+- One title, `wNN-title`
+- Twelve content slides, `wNN-c01`…`wNN-c12`
+- One conclusion, `wNN-summary`
+- Seven conceptual checks, `wNN-q01`…`wNN-q07`
+
+Across the deck that makes 72 content slides and 42 checks. The deck landing route is `#outline`.
+
+Check rows give the EN prompt, TH prompt, EN reveal, TH reveal, and a revisit target that points to a content ID. Any new or edited check needs both languages, with the same data, notation, and answer in each. The deck chrome and the teaching slides are in English.
+
+The visual system is in `docs/html-slide-spec/README.md`: the TH SarabunPSK typeface, a fixed color palette, a 1600×900 reference stage, and text budgets. Follow it rather than inventing new styles.
+
+## Working with the files
+
+The shell is Windows with a path that contains spaces, so quote paths. For example:
+
+```bash
+cd "/c/Users/pun/Desktop/CU/CEDT-Y3-S1/2100201 Intro to AI/final"
+
+# Look up a transcript citation (T 624–630)
+sed -n '624,630p' week-12-cnn/video_transcript.txt
+
+# Count the distinct storyboard screen IDs (expect 126 = 6 × (1 + 12 + 1 + 7))
+grep -ohE 'w[0-9]{2}-(c[0-9]{2}|q[0-9]{2}|title|summary)' docs/html-slide-spec/week-*.md | sort -u | wc -l
+
+# Find duplicate anchors across the pools (expect no output)
+grep -ohE 'id="[^"]+"' week-*/knowledge-pool.md | sort | uniq -d
+```
+
+- Read Thai transcripts with the Read tool or Bash. PowerShell 5.1's default encoding can garble UTF-8 Thai text.
+- The system Python (3.13) does **not** have `pypdf` or `pypdfium2`. Install them before extracting PDF text or rendering a page. `pypdf` page indices are 0-based, so physical page P is `reader.pages[P-1]`. Use `pypdfium2` to view a page when text extraction garbles a diagram or formula.
+- `rg` is not on the Bash PATH, so use the Grep tool or `grep`.
+- Keep scratch extracts and snippet test runs outside the week folders and `docs/`.
