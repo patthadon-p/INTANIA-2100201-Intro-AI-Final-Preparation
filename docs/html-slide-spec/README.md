@@ -8,7 +8,7 @@ The deck should feel like an illustrated engineering field notebook. Use the sam
 
 ## Deck map
 
-Each week contains **12 content slides**, one title, one conclusion, and **seven separate conceptual check cards**. The deck has **72 content slides and 42 bilingual four-choice questions**. Title, conclusion, and checks sit outside the content count.
+Week 10 contains **15 content slides**. The other weeks contain **12** each. Every week has one title, one conclusion, and **seven separate conceptual check cards**. The deck has **75 content slides and 42 bilingual four-choice questions**. Title, conclusion, and checks sit outside the content count.
 
 | Week | Storyboard | Setting | Signature interaction |
 | --- | --- | --- | --- |
@@ -104,7 +104,7 @@ Two or three mock exam sets come next, now that the six chapters are built. They
 
 The built deck is checked against these criteria. The automated tests (`npm --prefix deck test` and `npm --prefix deck run e2e`) cover the routes, the check cards and end panel, and each week’s numbers. Week 9 also has full layout tests at wide and phone sizes. Narrow-width checks for Weeks 8 and 10–13 come with the polish phase.
 
-- Every weekly route includes all 12 content IDs in order, one title, one conclusion, and seven check IDs. Review links land on content IDs and return to the originating check.
+- Every weekly route includes all content IDs in teaching order, one title, one conclusion, and seven check IDs. Review links land on content IDs and return to the originating check.
 - Each check opens in Thai in a new session. Switching language before and after checking an answer changes the prompt, choices, feedback, and explanation together. It keeps the selected choice and result and leaves the other cards’ default intact. Selecting and checking a choice works with the keyboard alone, and the end panel’s counts match the cards’ states.
 - Keyboard-only use covers navigation, outline, source panel, all interaction states, and the full check flow. Source panels and dialogs announce focus changes and close with Escape.
 - At wide and narrow widths (narrow widths are deferred for weeks after Week 9; see the scope update in [selected-design.md](../ux-ui/selected-design.md)), the question, figure, controls, and Thai text are readable and not clipped. Verify regular and bold TH SarabunPSK, long Thai answers, keyboard focus, and high-contrast text. Respect reduced-motion settings, use shape/label in addition to color, and provide a text/data view for every visual result.

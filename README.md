@@ -52,7 +52,7 @@ The [course syllabus](Course%20Syllabus.pdf) lists this as a three-credit underg
 
 ## The deck
 
-- **Six chapters.** Each has one title slide, **12 teaching slides**, one conclusion, and **seven conceptual check cards**. Across the deck that is **72 teaching slides and 42 bilingual checks**. A check can link back to its teaching slide and restore the learner’s place on return.
+- **Six chapters.** Each has one title slide, one conclusion, and **seven conceptual check cards**. Week 10 has **15 teaching slides** and the other weeks each have **12**, for **75 teaching slides and 42 bilingual checks** overall. A check can link back to its teaching slide and restore the learner’s place on return.
 - **Visual approach.** Each lesson is a worked example: a short premise, the inputs beside one main figure, a full-width band with the substituted equation or trace, the lesson’s controls, and a one-line takeaway. **Notes** holds the full explanation and a text version of the figure. Teaching copy is in English and set in **TH SarabunPSK**, so students can follow the material without a lecturer.
 - **Bilingual four-choice checks.** Every check is a four-choice question that opens in Thai, matching the exam. The learner checks an answer and gets feedback on the choice they made. A visible language switch toggles the prompt, choices, feedback, and explanation between Thai and English. Switching keeps the selected choice and result. Each week also has an English–Thai term list.
 - **Flexible navigation.** Provide an outline, Previous and Next controls, direct links, keyboard navigation, source access, and a resume option. Each chapter ends with a recap and routes into its checks or back to its lessons.
