@@ -1,6 +1,6 @@
 # Source cross-check for the HTML slide plan
 
-This audit accompanies the [shared slide specification](README.md) and the six weekly storyboards. It records how the planned content was checked against the original transcripts, the four available lecture slide PDFs, and the [combined exam knowledge base](../../2100201_Final_Exam_Knowledge_Base.md) exported by the user’s friend.
+This audit accompanies the [shared slide specification](README.md) and the six weekly storyboards. It records how the deck’s content was checked against the original transcripts, the four available lecture slide PDFs, and the [combined exam knowledge base](../../2100201_Final_Exam_Knowledge_Base.md) exported by the user’s friend.
 
 The friend’s file is a secondary study reference. Its exam labels, tutor examples, and instructions addressed to a “receiving AI” describe that earlier compilation. The current user request defines this deliverable. Original lecture evidence controls claims about what was covered. The knowledge pools supply the teaching sequence, environmental examples, and interaction ideas. The slides and recap help check formulas, terminology, and gaps in the transcript.
 
@@ -11,7 +11,7 @@ The friend’s file is a secondary study reference. Its exam labels, tutor examp
 - **K** = section of the combined exam knowledge base, for agreement, supplemental explanation, or disagreement. References to K do not establish lecture or exam coverage.
 - **S** = supplemental scenario, numerical illustration, extension, or standard clarification. The data and quiz prompts in the weekly plan are original study material.
 
-The citations follow each content slide in the storyboard tables. The title and conclusion summarize the same sourced content. Each question maps to the teaching slide that supports its answer. In a later implementation, place the technical locators in **Sources** and show a short **Illustrative example** label for synthetic data.
+The citations follow each content slide in the storyboard tables. The title and conclusion summarize the same sourced content. Each question maps to the teaching slide that supports its answer. The deck shows the technical locators in each slide’s **Sources** panel and labels synthetic data as illustrative.
 
 ## Coverage and corrections
 
@@ -28,7 +28,7 @@ Two clarifications keep the storyboards aligned with the original lectures. In W
 
 ## Numerical and design checkpoints
 
-| Week | Hand check before an interaction is built |
+| Week | Hand check for each interaction, rechecked after any edit |
 | --- | --- |
 | 8 | Flagged group `8 + 99 = 107` gives `8/107 ≈ 7.5%`. Example scores `0.25` and `0.125` rank the first class and normalize to `2/3` and `1/3`. Label posterior and sensor likelihood with their different denominators. |
 | 9 | With the four balanced report labels, a pure-child split yields information gain `1` bit; the two equally mixed children yield `0`. In the eight-report example `1 − (6/8) H(2/6,4/6) ≈ 0.311` bits. Distinguish child-size fractions from within-child label fractions. |

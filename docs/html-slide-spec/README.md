@@ -2,7 +2,7 @@
 
 **Course:** 2100201 Introduction to Artificial Intelligence, teaching Weeks 8–13  
 **Audience:** Engineering students, especially peers in Environmental and Sustainability Engineering. Assume basic algebra and no machine-learning background.  
-**Status:** The deliverables in this folder are Markdown specifications. Week 9 established the pilot. Checks get answer choices as each chapter is built. The approved visual design is [Draft C, worked example](../ux-ui/selected-design.md): it supersedes the visual template, composition and type guidance below, which records the original pilot.
+**Status:** This folder is the specification the deck in `deck/` is built from. All six chapters are built, and the build reads each week’s checks and term list from its storyboard. Mock exams come next. The approved visual design is [Draft C, worked example](../ux-ui/selected-design.md): it supersedes the visual template, composition and type guidance below, which records the original pilot.
 
 The deck should feel like an illustrated engineering field notebook. Use the same visual vocabulary throughout: labelled measurements, small datasets, annotated figures, and a result learners can check. Give the meaning of each technical term at first use. Make each screen useful when opened directly, without an instructor explaining the preceding slide. Design for a static HTML deck with project-local assets and browser-local progress, so learners can use a shared copy independently of the presenter.
 
@@ -94,15 +94,15 @@ Write the choices to these rules:
 - Spread the correct answers across A–D within each week. Keep the choice order fixed, so that IDs, saved state, and both languages stay aligned.
 - Use only numbers that the content slides or the [source audit](source-audit.md) verify.
 
-The [Week 9 storyboard](week-09.md) shows the question format. Convert any draft prompt-and-reveal tables before building their chapter.
+All six storyboards use this format. The build stops on a malformed block and names its ID.
 
-## Later: mock exams
+## Next: mock exams
 
-Two or three mock exam sets will follow the six chapters. They will reuse the check card in an exam mode: Thai first, four choices, no feedback until submission, a score at the end, and a review that links each question to its teaching slide. Reserve routes in the pattern `#m1-q01` for them. Their content and timing will be specified in a later task.
+Two or three mock exam sets come next, now that the six chapters are built. They will reuse the check card in an exam mode: Thai first, four choices, no feedback until submission, a score at the end, and a review that links each question to its teaching slide. Reserve routes in the pattern `#m1-q01` for them. Their content and timing will be specified in a later task.
 
 ## Build acceptance criteria
 
-These checks apply to a future implementation.
+The built deck is checked against these criteria. The automated tests (`npm --prefix deck test` and `npm --prefix deck run e2e`) cover the routes, the check cards and end panel, and each week’s numbers. Week 9 also has full layout tests at wide and phone sizes. Narrow-width checks for Weeks 8 and 10–13 come with the polish phase.
 
 - Every weekly route includes all 12 content IDs in order, one title, one conclusion, and seven check IDs. Review links land on content IDs and return to the originating check.
 - Each check opens in Thai in a new session. Switching language before and after checking an answer changes the prompt, choices, feedback, and explanation together. It keeps the selected choice and result and leaves the other cards’ default intact. Selecting and checking a choice works with the keyboard alone, and the end panel’s counts match the cards’ states.
@@ -110,4 +110,4 @@ These checks apply to a future implementation.
 - At wide and narrow widths (narrow widths are deferred for weeks after Week 9; see the scope update in [selected-design.md](../ux-ui/selected-design.md)), the question, figure, controls, and Thai text are readable and not clipped. Verify regular and bold TH SarabunPSK, long Thai answers, keyboard focus, and high-contrast text. Respect reduced-motion settings, use shape/label in addition to color, and provide a text/data view for every visual result.
 - Each main visual and quiz revisit agrees with its storyboard. Verify arithmetic against the source audit and identify synthetic or supplemental examples in the source drawer. Weeks 8 and 9 show unavailable slides as such. Exam claims follow the source audit. The 20-question statement for Weeks 11–12 comes from the lecturer. The overall format and the course-wide no-coding expectation are student-reported.
 
-For the first implementation pass, use Week 9 to prove navigation, the language switch, and the reusable diagram pattern. Then test the same shell with Week 12’s denser grid before producing the rest of the deck.
+Week 9 was built first to prove navigation, the language switch, and the reusable diagram pattern. The other five weeks then reused the same shell. Week 12’s denser grids, a padded 7 × 7 input and an 11 × 11 receptive-field trace, fit the wide layout at full label size.
