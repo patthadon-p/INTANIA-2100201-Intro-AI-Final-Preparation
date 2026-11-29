@@ -1,5 +1,7 @@
 # Week 9 HTML Pilot Implementation Plan
 
+**Status:** Implemented and merged on 28 November 2026 (merge `5259873`); the task checkboxes below were not ticked during execution. The [Draft C redesign](2026-11-28-draft-c-slide-redesign.md) later replaced its visual layout. The build, routes, storage and check behavior it set up remain in use by all six weeks.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Build the shared deck shell and the complete Week 9 chapter as a single self-contained HTML file. The build must later combine all six weeks into one file.

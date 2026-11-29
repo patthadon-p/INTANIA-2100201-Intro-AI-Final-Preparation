@@ -1,6 +1,6 @@
 # Lecture-slide design drafts
 
-**Status: Draft C — Worked example selected by the user on 28 November 2026.**
+**Status: Draft C — Worked example selected by the user on 28 November 2026.** It is now implemented in all six weeks of the production deck.
 
 Use [the selected design](../selected-design.md) and [Claude implementation plan](../../superpowers/plans/2026-11-28-draft-c-slide-redesign.md) for implementation. The four alternatives remain here for reference.
 
@@ -13,7 +13,7 @@ Open [index.html](index.html) in a browser. It works directly from the file, off
 | C — Worked example | Inputs, calculation and answer clearly separated | [C](c-worked-example.md) |
 | D — Progressive reveal | One slide explained in three successive builds | [D](d-progressive-reveal.md) |
 
-The [shared redesign brief](../lecture-slide-redesign.md) describes the content-preservation rules, all screen families, phone behavior, navigation and later Claude handoff. The existing `current-design.md` and production `deck/` files are unchanged.
+The [shared redesign brief](../lecture-slide-redesign.md) describes the content-preservation rules, all screen families, phone behavior, navigation and later Claude handoff. Making these drafts did not change `current-design.md` or the production `deck/` files.
 
 ## How to compare
 
@@ -29,7 +29,7 @@ The initial entropy mixture of four and weighted comparison are chosen for visua
 
 - These are disposable design prototypes, not production deck code. Navigation skips between representative samples.
 - Real lesson notes, source citations and bilingual question 1 are extracted from the current deck/storyboard by `build_previews.py`. The compact Terms overlay is an illustrative subset, not the full production glossary.
-- The sample results are illustrative and do not represent any user's answers. Saved progress and a complete scoring implementation belong to the later production work.
+- The sample results are illustrative and do not represent any user's answers. Saved progress and complete scoring live only in the production deck.
 - Choosing a draft in the preview only changes its display. The saved user decision is C; the selector does not change that decision.
 
 ## Files and verification
@@ -46,8 +46,8 @@ python docs/ux-ui/drafts/build_previews.py
 node docs/ux-ui/drafts/review_previews.mjs
 ```
 
-Review covered 32 desktop screens at 1600×900, 16 phone screens at 390×844, and entropy reflow at 360 px. It checked horizontal overflow, desktop stage/footer clipping, JavaScript errors, entropy updates, D's reveal sequence, Notes, question language/selection and revisit restoration. These checks validate the mockups only; Claude must run the production deck's own tests after implementation.
+Review covered 32 desktop screens at 1600×900, 16 phone screens at 390×844, and entropy reflow at 360 px. It checked horizontal overflow, desktop stage/footer clipping, JavaScript errors, entropy updates, D's reveal sequence, Notes, question language/selection and revisit restoration. These checks validate the mockups only; the production deck has its own tests.
 
 ## Selection record
 
-The user selected **C — Worked example** on 28 November 2026, with no hybrid or other changes requested. The final design is `../selected-design.md`; its implementation plan is `../../superpowers/plans/2026-11-28-draft-c-slide-redesign.md`. The production deck is unchanged by this selection.
+The user selected **C — Worked example** on 28 November 2026, with no hybrid or other changes requested. The final design is `../selected-design.md`; its implementation plan is `../../superpowers/plans/2026-11-28-draft-c-slide-redesign.md`. The selection itself did not change the production deck; Draft C was implemented afterwards.
