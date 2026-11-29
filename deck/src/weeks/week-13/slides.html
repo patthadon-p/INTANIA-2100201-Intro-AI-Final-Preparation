@@ -9,7 +9,7 @@
       <ul class="goal-list">
         <li>trace a recurrent state,</li>
         <li>follow a decoder input,</li>
-        <li>calculate an attention output.</li>
+        <li>calculate how earlier readings contribute to one attention output.</li>
       </ul>
     </div>
     <div class="fig-body" data-widget="w13-title"></div>
@@ -91,7 +91,7 @@
 </section>
 
 <section class="slide" id="w13-c03" data-kind="content" data-week="13" aria-labelledby="w13-c03-h">
-  <h2 class="headline" id="w13-c03-h" tabindex="-1">Put each output where it is needed</h2>
+  <h2 class="headline" id="w13-c03-h" tabindex="-1">Place the output where the engineering decision occurs</h2>
   <p class="premise">Four time steps describe one pump run.</p>
   <div class="working-area" style="--split: 34%">
     <div class="working-input">
@@ -152,7 +152,7 @@
 </section>
 
 <section class="slide" id="w13-c05" data-kind="content" data-week="13" aria-labelledby="w13-c05-h">
-  <h2 class="headline" id="w13-c05-h" tabindex="-1">An LSTM can keep memory and control its use</h2>
+  <h2 class="headline" id="w13-c05-h" tabindex="-1">An LSTM can keep a memory and control its use</h2>
   <p class="premise">Follow a past storm through the cell-state and hidden-state tracks.</p>
   <div class="working-area" style="--split: 34%">
     <div class="working-input">
@@ -275,7 +275,7 @@
 </section>
 
 <section class="slide" id="w13-c09" data-kind="content" data-week="13" aria-labelledby="w13-c09-h">
-  <h2 class="headline" id="w13-c09-h" tabindex="-1">A Transformer decoder reads two contexts</h2>
+  <h2 class="headline" id="w13-c09-h" tabindex="-1">A Transformer decoder has two sources of context</h2>
   <p class="premise">Trace the source of each attention input.</p>
   <div class="working-area" style="--split: 34%">
     <div class="working-input">
@@ -337,7 +337,7 @@
 </section>
 
 <section class="slide" id="w13-c11" data-kind="content" data-week="13" aria-labelledby="w13-c11-h">
-  <h2 class="headline" id="w13-c11-h" tabindex="-1">Positions tell when. A mask limits access.</h2>
+  <h2 class="headline" id="w13-c11-h" tabindex="-1">Position tells when, a causal mask limits access</h2>
   <p class="premise">Inspect one decoder query against three shifted target inputs.</p>
   <div class="working-area" style="--split: 34%">
     <div class="working-input">

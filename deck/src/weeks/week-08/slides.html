@@ -2,7 +2,7 @@
 
 <section class="slide slide-title" id="w08-title" data-kind="title" data-week="8" aria-labelledby="w08-title-h">
   <h2 class="headline" id="w08-title-h" tabindex="-1">Naive Bayes</h2>
-  <p class="premise">The sensor flagged 107 water samples. Eight actually needed a recheck.</p>
+  <p class="premise">The sensor flagged 107 water samples. Eight of them actually needed a recheck.</p>
   <div class="working-area" style="--split: 38%">
     <div class="working-input">
       <h3>This week you will</h3>
@@ -152,7 +152,7 @@
 
 <section class="slide" id="w08-c05" data-kind="content" data-week="8" aria-labelledby="w08-c05-h">
   <h2 class="headline" id="w08-c05-h" tabindex="-1">Learn rates from labeled reports</h2>
-  <p class="premise">A separate set of eight reports already has outcome labels.</p>
+  <p class="premise"><span class="cue">Separate example.</span> Eight new reports already have outcome labels.</p>
   <div class="working-area" style="--split: 38%">
     <div class="working-input">
       <h3>Training batch</h3>
@@ -214,9 +214,9 @@
   <p class="premise">Recheck scores 3/16 and Routine scores 1/32.</p>
   <div class="working-area" style="--split: 38%">
     <div class="working-input">
-      <h3>Score each class</h3>
-      <p>Choose the largest score</p>
-      <p>Divide by the total for probabilities</p>
+      <h3>Score each class →</h3>
+      <p>choose largest →</p>
+      <p>divide by positive total for probabilities.</p>
     </div>
     <div class="fig-body" data-widget="w08-c07"></div>
   </div>
@@ -396,7 +396,7 @@
     <button type="button" class="btn" data-action="outline">Review slides</button>
     <button type="button" class="btn" data-action="terms">Terms · คำศัพท์</button>
   </div>
-  <p class="caption">Name the group, the evidence, and the assumption that connects them.</p>
+  <p class="caption">To explain a prediction, name the group, the evidence and the assumption that connects them.</p>
   <div class="notes-content" hidden>
     <h3>Text version</h3>
     <p>Population: 10/1,000 samples need a recheck. In the flagged group, it is 8/107. Model: multiply the prior by likelihoods within a class, check for duplicated evidence, and choose the largest score. Message: turn tokens into fixed training columns and apply the same scoring rule.</p>

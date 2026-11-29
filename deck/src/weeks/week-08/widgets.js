@@ -185,8 +185,8 @@
         box(237, 187, 269, 84, "Routine · 99%", opened ? "990 × 10% = 99" : "990 samples", opened),
         box(615, 106, 202, 84, opened ? "107 flags" : "Flagged total", opened ? "8 + 99" : "?", opened),
       );
-      equation(ctx, opened ? ["Likelihood × prior ÷ P(Flagged)", "=", "0.80 × 0.01 ÷ 0.107 ≈ 7.5%"] :
-        ["P(Recheck | Flagged)", "=", "likelihood × prior ÷ P(Flagged)"]);
+      equation(ctx, opened ? ["posterior = likelihood × prior / probability of a flag", "= 0.80 × 0.01 / 0.107", "≈ 0.075"] :
+        ["posterior", "=", "likelihood × prior / probability of a flag"]);
       ctx.caption(opened ? "Both routes contribute to the probability of a flag." : "Open both routes to find the denominator.");
       button.disabled = opened;
     }
@@ -270,7 +270,7 @@
       fig.append(text(195, 219, ["Prior only", "Prior × Flag", "Prior × Flag × Odor"][step], "result-text"));
       equation(ctx, calculations[step]);
       ctx.caption(step === 2 ? "Multiplying feature likelihoods assumes conditional independence within each class." :
-        "Multiply by the observed feature’s likelihood in each class.");
+        "Class score = prior × each observed likelihood.");
       flag.disabled = step !== 0;
       odor.disabled = step !== 1;
     }
@@ -386,7 +386,7 @@
       ], (row, column) => row === 2 && column > 0 ? "is-label" : "");
       equation(ctx, smoothed ? ["P(filter | class)", "= (0 + 1) ÷ (4 + 3)", "= 1/7"] :
         ["P(filter | class)", "= 0/4 = 0"]);
-      ctx.caption(smoothed ? "With one added to each count, all three likelihoods share the new total of seven." :
+      ctx.caption(smoothed ? "Add-one extension of the lecture’s zero-count idea: (count + 1) ÷ (4 + 3)." :
         "A zero likelihood makes the class score zero.");
     });
   });
@@ -419,7 +419,7 @@
         "This walkthrough illustrates the lecture’s text classification demo.",
         "Count each token in the column learned during training.",
         "Leak appeared in both orders. Filter appeared in only one.",
-        "Reuse the vocabulary and weights learned during training.",
+        "Reuse training vocabulary and weights.",
       ];
       equation(ctx, equations[step]);
       ctx.caption(captions[step]);

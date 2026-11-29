@@ -164,6 +164,41 @@ def slide_source(week):
     return (folder / "slides.html").read_text(encoding="utf-8"), (folder / "widgets.js").read_text(encoding="utf-8")
 
 
+def plain(text, markup=True):
+    if markup:
+        text = re.sub(r"<[^>]+>", " ", text)
+    text = text.replace("&amp;", "&").replace("&nbsp;", " ").replace("\u00a0", " ")
+    return re.sub(r"\s+", " ", text.replace("’", "'")).strip()
+
+
+class StoryboardWordingTest(unittest.TestCase):
+    """The storyboard is the main reference for on-screen wording."""
+
+    # Week 10 is still being revised; add it here when that work lands.
+    HEADLINE_WEEKS = [8, 9, 11, 12, 13]
+    # Week 9's storyboard quotes have not yet been checked against its pilot slides.
+    QUOTE_WEEKS = [8, 11, 12, 13]
+
+    def test_lesson_headlines_match_the_storyboard(self):
+        for week in self.HEADLINE_WEEKS:
+            want = dict(re.findall(r"^\| (w\d\d-c\d\d) \| ([^|]+?) \|", storyboard(week), re.M))
+            html, _ = slide_source(week)
+            got = {sid: plain(h) for sid, h in re.findall(r'<h2 class="headline" id="(w\d\d-c\d\d)-h"[^>]*>(.*?)</h2>', html, re.S)}
+            self.assertEqual(len(want), 12, f"week {week} storyboard headlines")
+            for sid, text in want.items():
+                with self.subTest(sid=sid):
+                    self.assertEqual(got.get(sid), text)
+
+    def test_quoted_storyboard_wording_appears_on_the_slides(self):
+        for week in self.QUOTE_WEEKS:
+            md = storyboard(week).split("## Conceptual exercises")[0]
+            html, widgets = slide_source(week)
+            shown = (plain(html) + " " + plain(widgets, markup=False)).lower()
+            for quote in re.findall(r"“([^”]+)”", md):
+                with self.subTest(week=week, quote=quote):
+                    self.assertIn(plain(quote).rstrip(".,").lower(), shown)
+
+
 def font_file(names):
     """Find an installed font file by name, or None."""
     import os

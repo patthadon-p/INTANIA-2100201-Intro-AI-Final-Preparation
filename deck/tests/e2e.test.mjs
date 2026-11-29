@@ -1004,7 +1004,7 @@ describe("week 8 worked examples", () => {
   const cases = [
     ["01", "1,000", [["show-prior", "10/1,000 = 1%"]]],
     ["02", "8", [["within-rechecks", "8/10 = 80%"], ["within-flagged", "8/107 ≈ 7.5%"]]],
-    ["03", "P(Recheck | Flagged)", [["open-routes", "0.80 × 0.01 ÷ 0.107 ≈ 7.5%"]]],
+    ["03", "likelihood × prior / probability of a flag", [["open-routes", "0.80 × 0.01 / 0.107"], ["open-routes", "0.075"]]],
     ["04", "8/107 ≈ 7.5%", [["prior-10", "80/170 ≈ 47.1%"], ["prior-1", "8/107 ≈ 7.5%"]]],
     ["05", "8 labeled reports", [["group-by-class", "4/8 each"], ["show-flag-rates", "Recheck 2/4 · Routine 1/4"]]],
     ["06", "1/2", [["apply-flag", "Recheck: 1/2 × 1/2 = 1/4 · Routine: 1/2 × 1/4 = 1/8"], ["apply-odor", "Recheck: 1/4 × 3/4 = 3/16 · Routine: 1/8 × 1/4 = 1/32"]]],
