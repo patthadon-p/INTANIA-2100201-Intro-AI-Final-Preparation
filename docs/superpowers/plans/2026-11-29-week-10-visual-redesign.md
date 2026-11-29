@@ -1,6 +1,6 @@
 # Week 10 Visual Redesign Implementation Plan
 
-> Draft for review. Implementation begins only after the user authorizes it. Execute with the Superpowers planning and verification workflow and track progress in the checkboxes below.
+**Status** — Implemented and merged on 29 November 2026 (merge `69dcef7`); the task checkboxes below were not ticked. The Week 10 storyboard now describes this 15-lesson flow.
 
 **Goal** — Teach clustering and dimensionality reduction through 15 interactive lesson pages, with enough observations to show overlapping groups, sensitivity to starting centers, and misleading patterns in embeddings.
 
