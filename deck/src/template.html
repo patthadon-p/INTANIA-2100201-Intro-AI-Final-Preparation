@@ -12,6 +12,16 @@
 <div id="app" class="deck">
   <div class="stage">
     <p class="sr-only" id="crumb">2100201 Introduction to AI</p>
+    <header class="study-header" id="study-header" hidden>
+      <div class="study-wrap study-nav">
+        <a class="course-name" href="#outline"><span class="course-icon" aria-hidden="true">AI</span><span>Introduction to AI<small>2100201 · Final review</small></span></a>
+        <nav class="study-tabs" aria-label="Course screens">
+          <a class="button nav-link" id="tab-outline" href="#outline">Outline</a>
+          <a class="button nav-link" id="tab-practice" href="#outline">Practice</a>
+          <a class="button nav-link" id="tab-review" href="#outline">Review</a>
+        </nav>
+      </div>
+    </header>
     <div class="backbar" id="backbar" hidden>
       <a id="back-to-check" class="btn" href="#outline">Back to check</a>
     </div>
@@ -35,9 +45,9 @@
     </nav>
   </div>
 
-  <dialog class="drawer" id="dlg-outline" aria-labelledby="dlg-outline-h">
-    <div class="drawer-head"><h2 id="dlg-outline-h">Outline</h2><button type="button" class="tool" data-close>Close</button></div>
-    <div class="drawer-body" id="dlg-outline-body"></div>
+  <dialog class="quick-outline study" id="dlg-outline" aria-labelledby="dlg-outline-h">
+    <div class="quick-head"><h2 id="dlg-outline-h">Quick outline</h2><button type="button" class="button text" data-close>Close</button></div>
+    <div class="quick-body" id="dlg-outline-body"></div>
   </dialog>
   <dialog class="drawer drawer-wide" id="dlg-notes" aria-labelledby="dlg-notes-h">
     <div class="drawer-head"><h2 id="dlg-notes-h">Notes</h2><button type="button" class="tool" data-close>Close</button></div>
@@ -57,10 +67,6 @@
       <button type="button" class="btn" data-tool="terms">Terms · คำศัพท์</button>
       <button type="button" class="btn" data-tool="sources">Sources</button>
     </div>
-  </dialog>
-  <dialog class="drawer drawer-wide" id="dlg-feedback" aria-labelledby="dlg-feedback-h">
-    <div class="drawer-head"><h2 id="dlg-feedback-h">Explanation</h2><button type="button" class="tool" data-close>Close</button></div>
-    <div class="drawer-body feedback-body" id="dlg-feedback-body"></div>
   </dialog>
 </div>
 <noscript><p class="noscript">This deck needs JavaScript for navigation and the interactive examples.</p></noscript>

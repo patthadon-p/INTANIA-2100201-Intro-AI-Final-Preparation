@@ -4,6 +4,7 @@
 **Selected by the user:** “Okay, final decision. ‘Draft C’” — 28 November 2026.  
 **Implementation plan:** [Draft C plan](../superpowers/plans/2026-11-28-draft-c-slide-redesign.md).  
 **Implemented:** the shared shell and Week 9 on 28 November 2026 ([screenshots](implemented-c/)), then Weeks 8 and 10–13 at 1600 × 900 by 29 November 2026. All six weeks now use this design.  
+**Study pages:** the outline, problem set and results now follow the [Draft B study route](outline-practice-redesign.md), which supersedes the Outline, Question, Checked question and Results rows below; lessons, recaps, Notes, Terms and Sources keep this design.  
 **Scope update (user decision, 28 November 2026):** the remaining weeks were built desktop-first at 1600 × 900. The phone and portrait requirements below are deferred to a later polish phase, together with detailed design perfection and full layout testing. Week 9 keeps the phone layout it already has; Weeks 8 and 10–13 do not have one yet.
 
 ## Decision and document authority

@@ -49,10 +49,10 @@ describe("shell", () => {
   test("lands on the outline with all six weeks and Week 9 linked", async () => {
     const { page, context, errors } = await open();
     assert.ok(await page.locator("section#outline").isVisible());
-    assert.equal(await page.locator("#outline .outline-week").count(), 6);
+    assert.equal(await page.locator("#outline .week-rail [data-week]").count(), 6);
     assert.ok(await page.locator('#outline a[href="#w09-title"]').isVisible());
-    assert.match(await page.locator('#outline .outline-week[data-week="10"]').innerText(), /Not built yet/);
-    assert.equal(await page.locator("#where").innerText(), "Course outline");
+    assert.match(await page.locator('#outline .week-rail [data-week="10"]').innerText(), /Not in this file/);
+    assert.equal(await page.locator("#tab-outline").getAttribute("aria-current"), "page");
     assert.deepEqual(errors, []);
     await context.close();
   });
@@ -120,12 +120,13 @@ describe("shell", () => {
     await context.close();
   });
 
-  test("the Outline dialog lists the active week's screens as links", async () => {
+  test("the Outline button opens the quick outline of the active week", async () => {
     const { page, context } = await open("#w09-c05");
     await page.click("#btn-outline");
     const dlg = page.locator("#dlg-outline");
     assert.ok(await dlg.isVisible());
-    assert.equal(await dlg.locator('.outline-week[data-week="9"] a').count(), 21);
+    assert.equal(await dlg.locator("ol.lesson-list a").count(), 12);
+    for (const href of ["#outline", "#w09-title", "#w09-summary", "#w09-q01"]) assert.equal(await dlg.locator(`a[href="${href}"]`).count(), 1, href);
     await dlg.locator('a[href="#w09-c07"]').click();
     assert.equal(await hashOf(page), "#w09-c07");
     assert.ok(!(await dlg.isVisible()));
@@ -172,12 +173,11 @@ async function answer(page, qid, letter) {
   await page.locator(`section#${qid} [data-role="check"]`).click();
 }
 const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem("deck-2100201-v1")));
-// Open a checked card's explanation overlay and return its locator.
+// A checked question's feedback: the study companion beside (or, on phones, below) it.
 async function explanation(page, qid) {
-  await page.locator(`section#${qid} [data-role="explanation"]`).click();
-  const dlg = page.locator("#dlg-feedback");
-  await dlg.waitFor({ state: "visible" });
-  return dlg;
+  const coach = page.locator(`section#${qid} .coach`);
+  await coach.locator(".check-result").waitFor({ state: "visible" });
+  return coach;
 }
 
 describe("checks", () => {
@@ -202,7 +202,7 @@ describe("checks", () => {
     await region.locator(".lang-toggle").click();
     assert.equal(await region.getAttribute("lang"), "en");
     assert.equal(await region.locator(".lang-toggle").innerText(), "ภาษาไทย");
-    assert.equal(await page.evaluate(() => document.activeElement.className), "tool lang-toggle");
+    assert.ok(await page.evaluate(() => document.activeElement.classList.contains("lang-toggle")));
     assert.ok(await region.locator('input[value="C"]').isChecked());
     assert.match(await region.locator(".check-result").innerText(), /Correct/);
     const dlg = await explanation(page, "w09-q01");
@@ -229,14 +229,14 @@ describe("checks", () => {
     await context.close();
   });
 
-  test("Next from the seventh check opens the end panel with the counts", async () => {
+  test("results after the seventh check show the counts and lead to each review group", async () => {
     const { page, context, errors } = await open();
     await answer(page, "w09-q01", "C");
     await answer(page, "w09-q04", "A");
     await page.goto(URL_BASE + "#w09-q06");
     await card(page, "w09-q06").locator('[data-role="mark"]').click();
     await page.goto(URL_BASE + "#w09-q07");
-    await page.click("#nav-next");
+    await page.locator('section#w09-q07 [data-role="nav-results"]').click();
     const panel = page.locator("section#w09-q07 .end-panel");
     assert.ok(await shown(panel));
     assert.ok(!(await card(page, "w09-q07").isVisible()));
@@ -245,11 +245,11 @@ describe("checks", () => {
       [await count("correct"), await count("answered"), await count("unanswered"), await count("marked")],
       ["1", "2", "5", "1"]
     );
-    assert.equal(await panel.locator('[data-role="review-incorrect"]').getAttribute("href"), "#w09-q04");
-    assert.equal(await panel.locator('[data-role="review-marked"]').getAttribute("href"), "#w09-q06");
-    assert.equal(await page.locator("#where").innerText(), "Week 9 · Check results");
-    assert.equal(await page.locator("#nav-next").innerText(), "Course outline");
-    await page.click("#nav-prev");
+    assert.match(await panel.locator('[data-role="review-missed"]').innerText(), /· 1$/);
+    assert.match(await panel.locator('[data-role="review-marked"]').innerText(), /· 1$/);
+    assert.equal(await page.locator("#tab-review").getAttribute("aria-current"), "page");
+    assert.equal(await panel.locator('[data-role="after-results"]').innerText(), "Course outline");
+    await panel.locator('[data-role="back-to-question"]').click();
     assert.ok(await shown(card(page, "w09-q07")));
     assert.deepEqual(errors, []);
     await context.close();
@@ -283,20 +283,19 @@ describe("checks", () => {
   test("a card keeps its chosen language when revisited in the same session", async () => {
     const { page, context } = await open("#w09-q01");
     await card(page, "w09-q01").locator(".lang-toggle").click();
-    await page.click("#nav-next");
+    await page.locator('section#w09-q01 [data-role="next-question"]').click();
     assert.equal(await card(page, "w09-q02").getAttribute("lang"), "th");
-    await page.click("#nav-prev");
+    await page.locator('section#w09-q02 [data-role="prev-question"]').click();
     assert.equal(await card(page, "w09-q01").getAttribute("lang"), "en");
     await context.close();
   });
 
-  test("the review mark toggles and shows in the outline", async () => {
+  test("the review mark toggles and shows in the question map", async () => {
     const { page, context } = await open("#w09-q03");
     const mark = card(page, "w09-q03").locator('[data-role="mark"]');
     await mark.click();
     assert.equal(await mark.getAttribute("aria-pressed"), "true");
-    await page.click("#btn-outline");
-    assert.match(await page.locator('#dlg-outline a[href="#w09-q03"]').getAttribute("aria-label"), /marked for review/);
+    assert.match(await page.locator("section#w09-q03 .question-map a.q-key").nth(2).getAttribute("aria-label"), /marked/);
     await context.close();
   });
 });
@@ -463,18 +462,19 @@ describe("visual review regressions", () => {
     const { page, context } = await open();
     await answer(page, "w09-q04", "A");
     const bg = await page.locator('section#w09-q04 .choice[data-choice="A"]').evaluate((n) => getComputedStyle(n).backgroundColor);
-    assert.equal(bg, "rgb(246, 232, 227)");
+    assert.equal(bg, "rgb(255, 240, 233)");
     await context.close();
   });
 
-  test("the end panel separates each check link from its status", async () => {
+  test("a result row separates the question's topic link from its status", async () => {
     const { page, context } = await open();
     await answer(page, "w09-q04", "A");
     await page.goto(URL_BASE + "#w09-q07");
-    await page.click("#nav-next");
-    const row = page.locator("section#w09-q07 .end-list li").nth(3);
-    assert.equal(await row.locator("a").innerText(), "Check 4");
-    assert.equal(await row.locator(".end-status").innerText(), "Incorrect first try");
+    await page.locator('section#w09-q07 [data-role="nav-results"]').click();
+    const row = page.locator('section#w09-q07 .result-group[data-group="missed"] li').first();
+    assert.equal(await row.locator(".result-num").innerText(), "Q4");
+    assert.equal(await row.locator("a").innerText(), await page.locator("#w09-c06-h").textContent());
+    assert.equal(await row.locator(".status").innerText(), "× Missed first try");
     await context.close();
   });
 });
@@ -602,12 +602,13 @@ describe("footer tools, notes and equation lifecycle", () => {
     await context.close();
   });
 
-  test("the outline groups each week and numbers each lesson once", async () => {
+  test("the outline groups each week into Learn, Recap and Practice and numbers each lesson once", async () => {
     const { page, context } = await open();
-    const week = page.locator('#outline .outline-week[data-week="9"]');
-    assert.equal(await week.locator('a[href="#w09-c01"]').innerText(), "A labeled report has inputs and an outcome");
-    assert.doesNotMatch(await week.innerText(), /\b(\d+)\.\s*\1\./);
-    for (const g of ["Lessons", "Checks"]) assert.match(await week.innerText(), new RegExp(g));
+    const week = page.locator("#route-chapter");
+    assert.equal(await week.locator('a[href="#w09-c01"]').textContent(), "A labeled report has inputs and an outcome");
+    const numbers = await week.locator(".lesson-list .lesson-number").allTextContents();
+    assert.deepEqual(numbers, Array.from({ length: 12 }, (_, i) => String(i + 1)));
+    for (const g of ["Learn the ideas", "Connect what you learned", "Practice this week"]) assert.match(await week.innerText(), new RegExp(g));
     await context.close();
   });
 
@@ -786,22 +787,21 @@ describe("week 9 worked-example lessons", () => {
   });
 });
 
-describe("full-width questions and results", () => {
+describe("readable questions and results", () => {
   async function assertCardFits(page, qid) {
-    const foot = await page.locator(".navbar").boundingBox();
     const prompt = await page.locator(`section#${qid} .prompt`).boundingBox();
     const choices = await page.locator(`section#${qid} .choices`).boundingBox();
-    const actions = await page.locator(`section#${qid} .check-actions`).boundingBox();
-    assert.ok(prompt.width >= 1300, `${qid}: prompt is ${prompt.width}px wide, not full width`);
+    const actions = await page.locator(`section#${qid} .question-actions`).boundingBox();
+    const coach = await page.locator(`section#${qid} .coach`).boundingBox();
+    assert.ok(prompt.width <= 900, `${qid}: prompt is ${prompt.width}px wide`);
     assert.ok(choices.y >= prompt.y + prompt.height - 1 && actions.y >= choices.y + choices.height - 1, `${qid}: prompt, choices, actions are not stacked`);
-    const last = page.locator(`section#${qid} .check-brief, section#${qid} .check-hint`).last();
-    const lb = await last.boundingBox();
-    assert.ok(lb.y + lb.height <= foot.y + 1, `${qid}: card ends at ${lb.y + lb.height}, footer at ${foot.y}`);
+    assert.ok(coach.x >= prompt.x + prompt.width, `${qid}: the companion sits beside the question`);
+    const [sw, cw] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+    assert.ok(sw <= cw, `${qid}: horizontal scroll`);
   }
 
-  test("the longest Thai question stacks full width and fits, before and after checking", async () => {
+  test("the longest Thai question keeps a readable column beside its companion, before and after checking", async () => {
     const { page, context } = await open("#w09-q04");
-    assert.equal(await page.locator("section#w09-q04 .check-side").count(), 0);
     await assertCardFits(page, "w09-q04");
     await page.locator('section#w09-q04 input[value="A"]').check();
     await page.locator('section#w09-q04 [data-role="check"]').click();
@@ -809,18 +809,14 @@ describe("full-width questions and results", () => {
     await context.close();
   });
 
-  test("a checked card shows a brief result and a localized explanation overlay", async () => {
+  test("a checked question shows its localized feedback in the companion, with focus on the result", async () => {
     const { page, context } = await open();
     await answer(page, "w09-q04", "A");
-    const btn = page.locator('section#w09-q04 [data-role="explanation"]');
-    assert.equal(await btn.innerText(), "ดูคำอธิบาย");
     const dlg = await explanation(page, "w09-q04");
-    assert.equal(await dlg.locator(".feedback-body").getAttribute("lang"), "th");
+    assert.equal(await card(page, "w09-q04").getAttribute("lang"), "th");
     for (const sel of [".check-result", ".check-chosen", ".check-why"]) assert.ok(await dlg.locator(sel).isVisible(), sel);
-    await page.keyboard.press("Escape");
-    assert.equal(await page.evaluate(() => document.activeElement.getAttribute("data-role")), "explanation");
+    assert.equal(await page.evaluate(() => document.activeElement.id), "w09-q04-result");
     await page.locator("section#w09-q04 .lang-toggle").click();
-    assert.equal(await btn.innerText(), "See explanation");
     const en = await explanation(page, "w09-q04");
     assert.match(await en.locator(".check-chosen").innerText(), /averages the two children equally/);
     await context.close();
@@ -828,15 +824,14 @@ describe("full-width questions and results", () => {
 
   test("with nothing answered, the results explain there is nothing to review", async () => {
     const { page, context } = await open("#w09-q07");
-    await page.click("#nav-next");
+    await page.locator('section#w09-q07 [data-role="nav-results"]').click();
     const panel = page.locator("section#w09-q07 .end-panel");
     assert.ok(await shown(panel));
     const count = (k) => panel.locator(`[data-count="${k}"]`).innerText();
     assert.deepEqual([await count("correct"), await count("answered"), await count("unanswered"), await count("marked")], ["0", "0", "7", "0"]);
-    const incorrect = panel.locator('[data-role="review-incorrect"]');
-    assert.equal(await incorrect.innerText(), "No incorrect answers");
-    assert.equal(await incorrect.getAttribute("aria-disabled"), "true");
-    assert.equal(await panel.locator(".end-list li").count(), 7);
+    await panel.locator('[data-role="review-marked"]').click();
+    assert.match(await panel.locator(".result-note").innerText(), /Nothing is marked for review/);
+    assert.equal(await panel.locator(".result-group li").count(), 7);
     await context.close();
   });
 
@@ -861,7 +856,7 @@ describe("phone reading and accessibility", () => {
     assert.ok(sw <= cw, `${id} @${vw}: scrollWidth ${sw} > ${cw}`);
     const small = await page.evaluate(() => {
       const out = [];
-      document.querySelectorAll("#slides > section:not([hidden]) :is(.btn, .tool, .report-btn, .choice), .navbar :is(.tool, .navbtn)").forEach((n) => {
+      document.querySelectorAll("#slides > section:not([hidden]) :is(.btn, .tool, .report-btn, .choice, .button), .navbar :is(.tool, .navbtn)").forEach((n) => {
         const r = n.getBoundingClientRect();
         if (r.width && r.height && getComputedStyle(n).visibility !== "hidden" && (r.width < 43.5 || r.height < 43.5)) out.push(`${n.className} ${Math.round(r.width)}x${Math.round(r.height)}`);
       });
@@ -871,13 +866,14 @@ describe("phone reading and accessibility", () => {
     const min = await minSvgText(page, id);
     assert.ok(min === Infinity || min >= 21.5, `${id} @${vw}: smallest diagram label ${min.toFixed(1)}px`);
     const clear = await page.evaluate(() => {
+      if (document.getElementById("app").classList.contains("is-page")) return null; // study pages scroll without a fixed footer
       window.scrollTo(0, document.documentElement.scrollHeight);
       const sec = document.querySelector("#slides > section:not([hidden])");
-      const kids = [...sec.querySelectorAll(":scope > *, :scope .end-panel > *")].filter((n) => n.getClientRects().length);
+      const kids = [...sec.querySelectorAll(":scope > *")].filter((n) => n.getClientRects().length);
       const last = kids.at(-1).getBoundingClientRect();
       return [last.bottom, document.querySelector(".navbar").getBoundingClientRect().top];
     });
-    assert.ok(clear[0] <= clear[1] + 1, `${id} @${vw}: last content ends at ${clear[0]}, nav starts at ${clear[1]}`);
+    assert.ok(!clear || clear[0] <= clear[1] + 1, `${id} @${vw}: last content ends at ${clear && clear[0]}, nav starts at ${clear && clear[1]}`);
   }
 
   for (const vp of [{ width: 390, height: 844 }, { width: 360, height: 800 }]) {
@@ -892,7 +888,7 @@ describe("phone reading and accessibility", () => {
           await phoneChecks(page, id, vp.width);
         }
         if (id === "w09-q07") {
-          await page.click("#nav-next");
+          await page.locator('section#w09-q07 [data-role="nav-results"]').click();
           await shown(page.locator("section#w09-q07 .end-panel"));
           await phoneChecks(page, "w09-q07 results", vp.width);
         }
@@ -1553,10 +1549,11 @@ describe("week 11 lessons", () => {
     const DECK = new URL("../dist/deck.html", import.meta.url).href;
     await page.goto(DECK + "#w10-q07");
     await settled(page, "w10-q07");
-    await page.click("#nav-next");
+    await page.locator('section#w10-q07 [data-role="nav-results"]').click();
     assert.ok(await shown(page.locator("section#w10-q07 .end-panel")));
-    assert.equal(await page.locator("#nav-next").innerText(), "Next week");
-    await page.click("#nav-next");
+    const next = page.locator('section#w10-q07 [data-role="after-results"]');
+    assert.equal(await next.innerText(), "Next week");
+    await next.click();
     await settled(page, "w11-title");
     await context.close();
   });
@@ -1723,10 +1720,11 @@ describe("week 12 lessons", () => {
     const DECK = new URL("../dist/deck.html", import.meta.url).href;
     await page.goto(DECK + "#w11-q07");
     await settled(page, "w11-q07");
-    await page.click("#nav-next");
+    await page.locator('section#w11-q07 [data-role="nav-results"]').click();
     assert.ok(await shown(page.locator("section#w11-q07 .end-panel")));
-    assert.equal(await page.locator("#nav-next").innerText(), "Next week");
-    await page.click("#nav-next");
+    const next = page.locator('section#w11-q07 [data-role="after-results"]');
+    assert.equal(await next.innerText(), "Next week");
+    await next.click();
     await settled(page, "w12-title");
     await context.close();
   });

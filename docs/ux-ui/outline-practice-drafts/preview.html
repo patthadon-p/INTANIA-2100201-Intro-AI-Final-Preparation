@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Outline &amp; problem set · Design drafts</title>
+<style>@@STYLE@@</style>
+</head>
+<body>
+<header class="preview-bar" aria-label="Prototype controls">
+  <div class="preview-inner">
+    <a class="preview-home" href="?"><span class="draft-symbol" aria-hidden="true">◈</span> Design review</a>
+    <label>Draft <select id="draft-picker" aria-label="Preview draft">
+      <option value="a">A · Week library</option><option value="b">B · Study route</option>
+      <option value="c">C · Topic index</option><option value="d">D · Review desk</option>
+    </select></label>
+    <label>Screen <select id="screen-picker" aria-label="Preview screen">
+      <option value="outline">Course outline</option><option value="practice">Problem set</option><option value="results">Results &amp; review</option>
+    </select></label>
+    <button class="preview-reset" data-action="reset">Reset demo progress</button>
+  </div>
+</header>
+<div id="app"></div>
+<dialog id="lesson-dialog" aria-labelledby="lesson-heading"><div id="lesson-body"></div></dialog>
+<script id="course-data" type="application/json">@@CONTENT@@</script>
+<script>@@SCRIPT@@</script>
+</body>
+</html>
