@@ -8,7 +8,7 @@ This is a study and teaching project for the final exam of Chulalongkorn's 21002
 
 - `week-NN-*/knowledge-pool.md`: one study pool per lecture, next to that lecture's sources. These are complete.
 - `docs/html-slide-spec/`: the specification the deck is built from. `README.md` covers navigation, bilingual checks, and acceptance criteria. `week-NN.md` holds the per-week storyboards, which are also the source of each week's checks and term list. `source-audit.md` holds the evidence cross-check. These are complete.
-- `docs/superpowers/`: design specs and plans: the knowledge pools, the Week 9 HTML pilot, the Draft C redesign, and Week 13. Each starts with its implementation status. Weeks 8 and 10–12 have no plan file.
+- `docs/superpowers/`: design specs and plans for the knowledge pools, Draft C, the Week 9 pilot and expansion, the Week 10 redesign, and Week 13.
 - `deck/`: the interactive HTML deck. All six weeks are built in the approved Draft C worked-example design (`docs/ux-ui/selected-design.md`). Week 9 also has phone layouts; Weeks 8 and 10–13 are desktop only. Mock exams and the phone and polish phase come next (README.md, "Next steps").
 
 Each week builds to its own HTML file, and `deck.html` combines every built week into **one self-contained file**. Two or three mock exam sets come later, on the reserved `#m1-q01` routes.
@@ -116,11 +116,11 @@ Each Python snippet runs on the Python 3 standard library unless it declares a d
 Each week has the following screens:
 
 - One title, `wNN-title`
-- Twelve content slides, `wNN-c01`…`wNN-c12`. Week 10 has fifteen: `w10-c13`–`w10-c15` were added, and its teaching order (from `slides.html`) differs from the route numbers
+- Twelve content slides in most weeks, with 19 in Week 9 and 15 in Week 10. The builder derives lesson order from the HTML sections.
 - One conclusion, `wNN-summary`
 - Seven conceptual checks, `wNN-q01`…`wNN-q07`
 
-Across the deck that makes 75 content slides and 42 checks. The deck landing route is `#outline`.
+Across the deck that makes 82 content slides and 42 checks. The deck landing route is `#outline`.
 
 Checks are **four-choice questions that open in Thai**, matching the exam, with an English toggle. Their storyboard format is defined in the "Question format" section of `docs/html-slide-spec/README.md`. Each check is a block headed `wNN-qNN · Answer X · Revisit wNN-cNN`, with Thai and English columns for the prompt, choices A–D, the explanation, and feedback for each wrong choice. All six weeks are converted (the build refuses an unconverted week). An optional second revisit target, `Revisit wNN-cNN, wNN-cNN`, appears as a link in the explanation. Each week also has an English–Thai term list.
 

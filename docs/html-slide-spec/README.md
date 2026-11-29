@@ -8,7 +8,7 @@ The deck should feel like an illustrated engineering field notebook. Use the sam
 
 ## Deck map
 
-Week 10 contains **15 content slides**. The other weeks contain **12** each. Every week has one title, one conclusion, and **seven separate conceptual check cards**. The deck has **75 content slides and 42 bilingual four-choice questions**. Title, conclusion, and checks sit outside the content count.
+Week 9 contains **19 content slides** and Week 10 contains **15**. The other weeks contain **12** each. Every week has one title, one conclusion, and **seven separate conceptual check cards**. The deck has **82 content slides and 42 bilingual four-choice questions**. Title, conclusion, and checks sit outside the content count.
 
 | Week | Storyboard | Setting | Signature interaction |
 | --- | --- | --- | --- |

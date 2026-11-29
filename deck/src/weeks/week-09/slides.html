@@ -147,6 +147,30 @@
   </aside>
 </section>
 
+<section class="slide w09-expansion" id="w09-c13" data-kind="content" data-week="9" aria-labelledby="w09-c13-h">
+  <h2 class="headline" id="w09-c13-h" tabindex="-1">Compute entropy from counts</h2>
+  <p class="premise">Start with eight reports and work from class proportions to bits.</p>
+  <div class="working-area" style="--split: 32%">
+    <div class="working-input"></div>
+    <div class="fig-body" data-widget="w09-entropy-practice"></div>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <p>Try the answer first. Use Next step to reveal the proportions, each log term, and the final sum.</p>
+    <h3>Why this works</h3>
+    <p>For each class, divide its count by the node size. Entropy adds −p log₂ p over the classes. At p = 0 the contribution is zero.</p>
+    <p lang="th">สัดส่วนของคลาส (class proportion) · เอนโทรปี (entropy)</p>
+    <h3>Text version</h3>
+    <p>For 2 Recheck and 6 Routine, the proportions are ¼ and ¾. The contributions are 0.5 and about 0.311, giving 0.811 bits. For 2, 4, and 2, the contributions are 0.5 each, giving 1.5 bits. A pure node gives 0 bits.</p>
+  </div>
+  <aside class="sources" hidden>
+    <p class="cite-codes">T 330–520 · K §4.2 · S</p>
+    <p>Transcript and course recap. The reports and worked examples are synthetic.</p>
+  </aside>
+</section>
+
 <section class="slide" id="w09-c05" data-kind="content" data-week="9" aria-labelledby="w09-c05-h">
   <h2 class="headline" id="w09-c05-h" tabindex="-1">Compare what each split leaves behind</h2>
   <p class="premise">Back to reports A to D. Each question splits them into two groups of two.</p>
@@ -186,7 +210,7 @@
   <p class="caption" aria-live="polite"></p>
   <div class="notes-content" hidden>
     <p>Eight reports split into a pure child of 2 and a mixed child of 6. Weight each child’s entropy by its share of the reports before adding them.</p>
-    <p>This is a separate eight-report case, not reports A to D: the parent holds 4 Recheck and 4 Routine, so its entropy is 1 bit. Lessons 7 and 8 reuse it.</p>
+    <p>The eight-report parent holds 4 Recheck and 4 Routine, so its entropy is 1 bit. The <a href="#w09-c07">gain ledger</a> and <a href="#w09-c08">branch growth example</a> reuse this parent.</p>
     <h3>Why this works</h3>
     <p>Weighted remainder = (2/8) × 0 + (6/8) × 0.9183 ≈ 0.689 bits. Averaging the two children equally gives 0.459 bits, which lets the small pure child count as much as the large mixed one and understates the uncertainty left.</p>
     <h3>Text version</h3>
@@ -213,7 +237,7 @@
   <p class="caption" aria-live="polite"></p>
   <div class="notes-content" hidden>
     <p>Information gain is the parent’s entropy minus the weighted entropy left in the children. Compare candidates on the same parent and choose the larger gain.</p>
-    <p>The table has two parents: reports A to D (lesson 5) and the separate eight-report case (lesson 6). Only rows that share a parent can be compared.</p>
+    <p>The table uses the <a href="#w09-c05">four-report example</a> to compare Flag and Morning shift. The <a href="#w09-c06">eight-report example</a> has its own parent. Compare splits within each parent.</p>
     <h3>Why this works</h3>
     <p><strong>IG = H(parent) − Σ (child size ÷ parent size) × H(child)</strong>. On A–D, Flag gains 1 − 0 = 1 bit and Morning shift gains 1 − 1 = 0 bits.</p>
     <p>The eight-report split gains 1 − 0.689 ≈ 0.311 bits. It has a different parent, so compare it only with other splits of those eight reports.</p>
@@ -311,6 +335,54 @@
   </aside>
 </section>
 
+<section class="slide w09-expansion" id="w09-c14" data-kind="content" data-week="9" aria-labelledby="w09-c14-h">
+  <h2 class="headline" id="w09-c14-h" tabindex="-1">Compute Gini from counts</h2>
+  <p class="premise">Square each proportion and subtract their sum from one.</p>
+  <div class="working-area" style="--split: 32%">
+    <div class="working-input"></div>
+    <div class="fig-body" data-widget="w09-gini-practice"></div>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <p>Try the original mix, then switch to the fresh, pure, and three-class cases.</p>
+    <h3>Why this works</h3>
+    <p>Gini impurity is 1 − Σ p². The sum of squared proportions is the probability that two independent draws from the class proportions have the same label.</p>
+    <p lang="th">ความไม่บริสุทธิ์แบบจีนี (Gini impurity) · สัดส่วนของคลาส (class proportion)</p>
+    <h3>Text version</h3>
+    <p>For 2 Recheck and 6 Routine, 1 − [(¼)² + (¾)²] = 0.375. For 3 and 5, 1 − [(3/8)² + (5/8)²] = 0.46875. A pure node gives 0. Counts 2, 4, and 2 give 0.625.</p>
+  </div>
+  <aside class="sources" hidden>
+    <p class="cite-codes">T 1106–1121, 1231–1326 · K §§4.2–4.3 · S</p>
+    <p>Transcript and course recap. The reports and worked examples are synthetic.</p>
+  </aside>
+</section>
+
+<section class="slide w09-expansion" id="w09-c15" data-kind="content" data-week="9" aria-labelledby="w09-c15-h">
+  <h2 class="headline" id="w09-c15-h" tabindex="-1">Choose a split from a count table</h2>
+  <p class="premise">Both candidates split the same parent of 8 Recheck and 4 Routine.</p>
+  <div class="working-area" style="--split: 31%">
+    <div class="working-input"></div>
+    <div class="fig-body" data-widget="w09-split-practice"></div>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <p>Choose an impurity measure, enter both weighted remainders, and pick the better split. The results are for practice.</p>
+    <h3>Why this works</h3>
+    <p>Compute each child’s impurity using its own class proportions. Multiply each score by child size ÷ parent size. Subtract the weighted remainder from the parent’s impurity to get the reduction. With entropy, this is information gain.</p>
+    <p lang="th">ค่าความไม่บริสุทธิ์ถ่วงน้ำหนัก (weighted impurity) · สารสนเทศที่ได้รับ (information gain)</p>
+    <h3>Text version</h3>
+    <p>A has (4, 0) and (4, 4) with weights 4/12 and 8/12. Its Gini remainder is (4/12) × 0 + (8/12) × 0.5 ≈ 0.333. Its Gini reduction is about 0.111. B has (7, 2) and (1, 2), which give 0.370 remainder and 0.074 reduction. A also wins under entropy (0.252 vs 0.116 bits). A separate parent (2, 10) can give different rankings: (0, 4) and (2, 6) win on entropy (0.109 vs 0.093) while (1, 1) and (1, 9) win on Gini (0.044 vs 0.028).</p>
+  </div>
+  <aside class="sources" hidden>
+    <p class="cite-codes">T 521–799, 1106–1121 · K §§4.2–4.3 · S</p>
+    <p>Transcript and course recap. The reports and worked examples are synthetic.</p>
+  </aside>
+</section>
+
 <section class="slide" id="w09-c11" data-kind="content" data-week="9" aria-labelledby="w09-c11-h">
   <h2 class="headline" id="w09-c11-h" tabindex="-1">A larger tree can learn training quirks</h2>
   <p class="premise"><span class="cue">New example:</span> a validation experiment with trees of depth 1, 2 and 4.</p>
@@ -368,6 +440,98 @@
   </aside>
 </section>
 
+<section class="slide w09-expansion" id="w09-c16" data-kind="content" data-week="9" aria-labelledby="w09-c16-h">
+  <h2 class="headline" id="w09-c16-h" tabindex="-1">Find a threshold in 48 reports</h2>
+  <p class="premise">Compare splits on reading, sensor flag, and shift using the same training rows.</p>
+  <div class="working-area" style="--split: 30%">
+    <div class="working-input"></div>
+    <div class="fig-body" data-widget="w09-threshold-lab"></div>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <p>Move between candidate thresholds or pick another predictor. Predict which split has the largest reduction, then reveal the ranking.</p>
+    <h3>Why this works</h3>
+    <p>For a numeric feature, try the midpoints between distinct readings among the rows at the current node. Reading ≤ midpoint goes to the Yes branch. Candidate scores come from the weighted scores of the example’s two children.</p>
+    <h3>Text version</h3>
+    <p>The root holds 21 R and 27 U. At 5.5, its branches hold 4 R and 20 U, and 17 R and 7 U. The weighted Gini is about 0.345 and the reduction is 0.147. At 6.5 the reduction is about 0.141.</p>
+  </div>
+  <aside class="sources" hidden>
+    <p class="cite-codes">T 850–1027, 1240–1326 · K §§4.2–4.3 · S</p>
+    <p>Transcript and course recap. The reports and worked examples are synthetic.</p>
+  </aside>
+</section>
+
+<section class="slide w09-expansion" id="w09-c17" data-kind="content" data-week="9" aria-labelledby="w09-c17-h">
+  <h2 class="headline" id="w09-c17-h" tabindex="-1">Grow a tree one node at a time</h2>
+  <p class="premise">Choose a split for a leaf and use only the training reports that reached it.</p>
+  <div class="working-area" style="--split: 30%">
+    <div class="working-input"></div>
+    <div class="fig-body" data-widget="w09-grow-lab"></div>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <p>Select a candidate and apply it to the current leaf. Click a branch node to work on its subset. Best split previews the greedy choice. Undo lets you try a different rule.</p>
+    <h3>Why this works</h3>
+    <p>This lab requires at least two training rows in each child and a positive impurity reduction. Growth stops at pure nodes or at the depth-3 cap. A tied leaf vote predicts Routine.</p>
+    <h3>Text version</h3>
+    <p>The best root Gini split is Reading ≤ 5.5. Try 6.5, then undo it. Following the best split on successive nodes shows how a subtree uses only the rows routed to it.</p>
+  </div>
+  <aside class="sources" hidden>
+    <p class="cite-codes">T 850–1027, 1121–1229 · K §§4.1–4.4 · S</p>
+    <p>Transcript and course recap. The reports and worked examples are synthetic.</p>
+  </aside>
+</section>
+
+<section class="slide w09-expansion" id="w09-c18" data-kind="content" data-week="9" aria-labelledby="w09-c18-h">
+  <h2 class="headline" id="w09-c18-h" tabindex="-1">Trace a report through a deeper tree</h2>
+  <p class="premise">Predict the label, then step through a fitted tree capped at depth 3.</p>
+  <div class="working-area" style="--split: 30%">
+    <div class="working-input"></div>
+    <div class="fig-body" data-widget="w09-trace-lab"></div>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <p>Use the equality example or a held-out report. Each step shows the test and the selected branch. At the leaf, compare the prediction with the training votes. Reveal the actual label for held-out reports.</p>
+    <h3>Why this works</h3>
+    <p>A report at 5.5 follows the ≤ 5.5 branch. The fitted node conditions come from training reports. Prediction uses one path and the leaf’s majority vote.</p>
+    <h3>Text version</h3>
+    <p>A flagged morning report at 5.5 goes left at the root, then to Flagged, then Morning. Its leaf predicts Recheck (4 R, 2 U). V21, an unflagged morning report at 9, is predicted Routine (1 R, 5 U), but its held-out label is Recheck.</p>
+  </div>
+  <aside class="sources" hidden>
+    <p class="cite-codes">T 10–96, 1328–1417 · K §§4.1, 4.4 · S</p>
+    <p>Transcript and course recap. The reports and worked examples are synthetic.</p>
+  </aside>
+</section>
+
+<section class="slide w09-expansion" id="w09-c19" data-kind="content" data-week="9" aria-labelledby="w09-c19-h">
+  <h2 class="headline" id="w09-c19-h" tabindex="-1">Does a deeper tree help?</h2>
+  <p class="premise">Grow four trees on the same 48 reports and score them on the same 24 held-out reports.</p>
+  <div class="working-area" style="--split: 30%">
+    <div class="working-input"></div>
+    <div class="fig-body" data-widget="w09-validate-lab"></div>
+  </div>
+  <div class="equation-band"></div>
+  <div class="controls" data-controls></div>
+  <p class="caption" aria-live="polite"></p>
+  <div class="notes-content" hidden>
+    <p>Predict the depth cap with the best validation score. Reveal the counts, then inspect report V14 to see how an added test changes its prediction.</p>
+    <h3>Why this works</h3>
+    <p>The validation rows are kept out of fitting. Training accuracy measures fit to those 48 rows. Validation accuracy is the proportion correct on the 24 held-out rows and helps choose a cap for this example.</p>
+    <h3>Text version</h3>
+    <p>Depth caps 1 through 4 score 37/48, 37/48, 43/48 and 45/48 on training data, and 20/24, 18/24, 22/24 and 21/24 on validation data. At depth 4, V14 reaches a tied leaf and is predicted Routine. Its actual label is Recheck.</p>
+  </div>
+  <aside class="sources" hidden>
+    <p class="cite-codes">T 1121–1229 · K §4.4 · S</p>
+    <p>Transcript and course recap. The reports and worked examples are synthetic.</p>
+  </aside>
+</section>
+
 <section class="slide slide-summary" id="w09-summary" data-kind="summary" data-week="9" aria-labelledby="w09-summary-h">
   <h2 class="headline" id="w09-summary-h" tabindex="-1">A tree makes two kinds of decisions</h2>
   <p class="premise">Training chooses the questions, prediction follows them, and validation sets the size.</p>
@@ -378,13 +542,14 @@
         <tbody>
           <tr><th scope="row">Choose a split</th><td>Take the largest information gain on the training reports.</td><td>Flag gains 1 bit, Morning 0 bits.</td><td class="concl">choose Flag</td></tr>
           <tr><th scope="row">Trace a prediction</th><td>Follow one branch per test down to a leaf.</td><td>Report B is flagged: “Flag present?” Yes.</td><td class="concl"><span class="cm cm-R" aria-hidden="true"></span>Recheck</td></tr>
-          <tr><th scope="row">Validate the size</th><td>Keep the depth that scores best on held-out reports.</td><td>Depth 2: 85%. Depth 4: 65%.</td><td class="concl">keep depth 2</td></tr>
+          <tr><th scope="row">Validate the size</th><td>Keep the depth that scores best on held-out reports.</td><td>Earlier depth example. Depth 2: 85%. Depth 4: 65%.</td><td class="concl">keep depth 2</td></tr>
         </tbody>
       </table>
     </div>
   </div>
   <div class="controls">
     <a class="btn primary" href="#w09-q01">Start check</a>
+    <a class="btn" href="#w09-c16">Tree lab</a>
     <button type="button" class="btn" data-action="outline">Review slides</button>
     <button type="button" class="btn" data-action="terms">Terms · คำศัพท์</button>
   </div>
@@ -392,11 +557,11 @@
   <div class="notes-content" hidden>
     <p>Training decides which question each node asks. Prediction follows those questions for one new report. Validation decides how large the tree should grow.</p>
     <h3>Text version</h3>
-    <p>Training: Flag gains 1 bit, so choose Flag. Prediction: report B is flagged, so it reaches Recheck. Validation: depth 2 scores 85% and depth 4 scores 65%, so keep depth 2.</p>
+    <p>Training: Flag gains 1 bit, so choose Flag. Prediction: report B is flagged, so it reaches Recheck. In the earlier depth example, validation favors depth 2. In the tree lab, it favors depth 3 on a different set of reports.</p>
   </div>
   <aside class="sources" hidden>
     <ul>
-      <li>The three rows recap lessons 7 (gain), 2 (routing) and 11 (validation).</li>
+      <li>The rows recap the <a href="#w09-c07">gain ledger</a>, the <a href="#w09-c02">routing example</a>, and the <a href="#w09-c11">earlier depth experiment</a>.</li>
       <li>Illustrative example: the reports and scores are synthetic.</li>
     </ul>
     <p class="cite-codes">w09-c07 · w09-c02 · w09-c11 · S</p>
