@@ -1,8 +1,8 @@
 # 2100201 Introduction to Artificial Intelligence · Final exam study project
 
-This workspace turns six lectures from Chulalongkorn University’s introductory AI course into a study resource and a specification for an interactive HTML deck. It helps students prepare for the final exam and teach the same ideas to engineering friends, especially students in Environmental and Sustainability Engineering. The materials assume basic algebra and introduce machine-learning terms as they come up.
+This workspace turns six lectures from Chulalongkorn University’s introductory AI course into a study resource and an interactive HTML deck. It helps students prepare for the final exam and teach the same ideas to engineering friends, especially students in Environmental and Sustainability Engineering. The materials assume basic algebra and introduce machine-learning terms as they come up.
 
-**Current status:** The six weekly knowledge pools, the six slide storyboards, the shared deck design, and the source audit are complete. All six chapters are built as interactive HTML in `deck/`. Week 9 also has the phone layout; Weeks 8 and 10–13 are desktop-only for now.
+**Current status:** The six weekly knowledge pools, the six slide storyboards, the shared deck design, and the source audit are complete. All six chapters are built as interactive HTML in `deck/`. Week 9 also has the phone layout; Weeks 8 and 10–13 are desktop-only for now. Mock exams come next.
 
 ## What the project aims to teach
 
@@ -46,19 +46,19 @@ The [course syllabus](Course%20Syllabus.pdf) lists this as a three-credit underg
 | 12 | 13 | **Convolutional neural networks.** Trace filters and pooling, then calculate output dimensions, weights, and receptive fields. | [Knowledge pool](week-12-cnn/knowledge-pool.md) · [Slide storyboard](docs/html-slide-spec/week-12.md) |
 | 13 | 14 | **Sequence models.** Trace recurrent state, explain LSTM gates and teacher forcing, and work through attention. | [Knowledge pool](week-13-sequence-model/knowledge-pool.md) · [Slide storyboard](docs/html-slide-spec/week-13.md) |
 
-**For study**, open the week’s knowledge pool. Follow the worked example, attempt the practice prompts before opening the answers, and use the source locators when a detail matters. The pools contain **22 practice prompts**, **four short Python exercises**, and **47 teaching activity ideas**. The slide storyboards develop those ideas into the planned deck.
+**For study**, open the week’s knowledge pool. Follow the worked example, attempt the practice prompts before opening the answers, and use the source locators when a detail matters. The pools contain **22 practice prompts**, **four short Python exercises**, and **47 teaching activity ideas**. The slide storyboards develop those ideas into the deck’s lessons and checks.
 
-**For slide planning**, start with the [shared HTML slide specification](docs/html-slide-spec/README.md). It defines the visual system, navigation, interaction behavior, bilingual checks, and acceptance criteria. Each weekly storyboard identifies what is visible first, what the learner can do, what is revealed, and which source supports the lesson.
+**For changing the deck**, start with the [shared HTML slide specification](docs/html-slide-spec/README.md). It defines navigation, interaction behavior, bilingual checks, and acceptance criteria. The approved [Draft C design](docs/ux-ui/selected-design.md) sets the layout, type, and colors. Each weekly storyboard identifies what is visible first, what the learner can do, what is revealed, and which source supports the lesson. The build reads each week’s checks and term list directly from its storyboard.
 
-## Planned deck
+## The deck
 
 - **Six chapters.** Each has one title slide, **12 teaching slides**, one conclusion, and **seven conceptual check cards**. Across the deck that is **72 teaching slides and 42 bilingual checks**. A check can link back to its teaching slide and restore the learner’s place on return.
-- **Visual approach.** Use **TH SarabunPSK**, English teaching copy, a consistent academic layout, and one main figure per slide. Put calculations beside diagrams as they become relevant. Use compact explanations so students can follow the material without a lecturer.
+- **Visual approach.** Each lesson is a worked example: a short premise, the inputs beside one main figure, a full-width band with the substituted equation or trace, the lesson’s controls, and a one-line takeaway. **Notes** holds the full explanation and a text version of the figure. Teaching copy is in English and set in **TH SarabunPSK**, so students can follow the material without a lecturer.
 - **Bilingual four-choice checks.** Every check is a four-choice question that opens in Thai, matching the exam. The learner checks an answer and gets feedback on the choice they made. A visible language switch toggles the prompt, choices, feedback, and explanation between Thai and English. Switching keeps the selected choice and result. Each week also has an English–Thai term list.
 - **Flexible navigation.** Provide an outline, Previous and Next controls, direct links, keyboard navigation, source access, and a resume option. Each chapter ends with a recap and routes into its checks or back to its lessons.
-- **Interaction and access.** Use small, reproducible examples with labelled states, a reset control, and a text or data equivalent. Ensure keyboard use and narrow-screen layouts are part of the implementation checks.
-- **One-file delivery.** Build each week as its own HTML file, then combine all six into one self-contained HTML file. The per-week files stay in the directory.
-- **Mock exams (later).** After the six chapters are built, add two or three mock exam sets at the end of the deck.
+- **Interaction and access.** Small, reproducible examples have labelled states, a reset control, and a text equivalent. Every week works with the keyboard. Only Week 9 has a phone and portrait layout so far; the other weeks get theirs in the polish phase.
+- **One-file delivery.** Each week builds to its own HTML file, and `deck.html` combines all six into one self-contained file. The per-week files stay in the directory.
+- **Mock exams (next).** Two or three mock exam sets will go at the end of the deck, on the reserved `#m1-q01` routes.
 
 ## Sources and evidence
 
@@ -101,7 +101,7 @@ final/
 │   │   ├── template.html
 │   │   ├── course.json
 │   │   ├── shell/
-│   │   └── weeks/week-09/
+│   │   └── weeks/       (week-08/ … week-13/: slides.html, widgets.js)
 │   ├── tests/
 │   └── dist/            (build output, not committed)
 └── docs/
@@ -118,17 +118,20 @@ final/
     │   ├── plans/
     │   │   ├── 2026-11-28-lecture-knowledge-pools.md
     │   │   ├── 2026-11-28-week-09-html-pilot.md
-    │   │   └── 2026-11-28-draft-c-slide-redesign.md
+    │   │   ├── 2026-11-28-draft-c-slide-redesign.md
+    │   │   └── 2026-11-29-week-13-html-deck.md
     │   └── specs/
     │       └── 2026-11-28-lecture-knowledge-pools-design.md
     └── ux-ui/
-        ├── selected-design.md   (approved Draft C design)
-        ├── current-design.md    (historical first pilot)
-        ├── drafts/              (design options A–D and previews)
-        └── implemented-c/       (screenshots of the built deck)
+        ├── selected-design.md          (approved Draft C design)
+        ├── lecture-slide-redesign.md   (brief behind the four drafts)
+        ├── current-design.md           (historical first pilot)
+        ├── screens/                    (screenshots of the first pilot)
+        ├── drafts/                     (design options A–D and previews)
+        └── implemented-c/              (screenshots of Week 9 in Draft C)
 ~~~
 
-The files under `docs/superpowers/` record the [knowledge-pool design](docs/superpowers/specs/2026-11-28-lecture-knowledge-pools-design.md) and [completed authoring plan](docs/superpowers/plans/2026-11-28-lecture-knowledge-pools.md). The [Week 9 pilot plan](docs/superpowers/plans/2026-11-28-week-09-html-pilot.md) records how the deck was built. The slide package under `docs/html-slide-spec/` remains the reference for every chapter.
+The files under `docs/superpowers/` record the [knowledge-pool design](docs/superpowers/specs/2026-11-28-lecture-knowledge-pools-design.md) and [completed authoring plan](docs/superpowers/plans/2026-11-28-lecture-knowledge-pools.md). The [Week 9 pilot plan](docs/superpowers/plans/2026-11-28-week-09-html-pilot.md) records how the build, shell, and first chapter were made, the [Draft C plan](docs/superpowers/plans/2026-11-28-draft-c-slide-redesign.md) records the redesign, and the [Week 13 plan](docs/superpowers/plans/2026-11-29-week-13-html-deck.md) records that chapter. Weeks 8 and 10–12 were built directly from their storyboards. The slide package under `docs/html-slide-spec/` remains the reference for every chapter.
 
 ## Build and test the deck
 
