@@ -611,7 +611,9 @@ describe("footer tools, notes and equation lifecycle", () => {
     const week = page.locator("#route-chapter");
     assert.equal(await week.locator('a[href="#w09-c01"]').textContent(), "A labeled report has inputs and an outcome");
     const numbers = await week.locator(".lesson-list .lesson-number").allTextContents();
-    assert.deepEqual(numbers, Array.from({ length: 12 }, (_, i) => String(i + 1)));
+    assert.deepEqual(numbers, WEEK9_LESSONS.map((_, i) => String(i + 1)));
+    assert.deepEqual(await week.locator(".lesson-list a").evaluateAll((links) => links.map((link) => link.hash)),
+      WEEK9_LESSONS.map((id) => `#${id}`));
     for (const g of ["Learn the ideas", "Connect what you learned", "Practice this week"]) assert.match(await week.innerText(), new RegExp(g));
     await context.close();
   });
@@ -825,16 +827,17 @@ describe("week 9 tree lab and calculation practice", () => {
       const question = card(page, "w09-q06");
       assert.equal(await question.getAttribute("lang"), "th");
       assert.ok(await question.locator('input[value="A"]').isChecked());
-      assert.match(await question.locator(".check-result").innerText(), /ถูกต้อง/);
-      await question.locator(".lang-toggle").click();
+      assert.match(await page.locator("#w09-q06 .check-result").innerText(), /ถูกต้อง/);
+      await page.locator("#w09-q06 .lang-toggle").click();
       assert.equal(await question.getAttribute("lang"), "en");
       await role(page, "w09-q06", "revisit").click();
       await settled(page, "w09-c10");
       await page.evaluate(() => { location.hash = "w09-q07"; });
       await settled(page, "w09-q07");
-      await page.click("#nav-next");
-      assert.ok(await shown(page.locator("#w09-q07 .end-panel")));
-      await page.click("#nav-next");
+      await role(page, "w09-q07", "nav-results").click();
+      const results = page.locator("#w09-q07 .end-panel");
+      assert.ok(await shown(results));
+      await results.locator('a[href="#w10-title"]').click();
       await settled(page, "w10-title");
     } finally { await context.close(); }
   });

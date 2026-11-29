@@ -825,6 +825,12 @@ svg .edge-label { fill: var(--muted); }
 }
 
 /* Week 9 calculation tables and interactive decision tree. */
+.w09-expansion {
+  --fs-tree: calc(23 * var(--u));
+  --fs-branch: calc(22 * var(--u));
+  --fs-lab-table: var(--fs-meta);
+}
+
 .w09-expansion .working-input {
   min-width: 0;
   gap: calc(8 * var(--u));
@@ -862,7 +868,7 @@ svg .edge-label { fill: var(--muted); }
 .w09-lab-table {
   border-collapse: collapse;
   width: 100%;
-  font-size: var(--fs-meta);
+  font-size: var(--fs-lab-table);
   line-height: 1.18;
   text-align: left;
   font-variant-numeric: tabular-nums;
@@ -881,9 +887,9 @@ svg .edge-label { fill: var(--muted); }
 .w09-split-math td:nth-child(2) div:nth-child(3) { margin-top: calc(4 * var(--u)); }
 
 @media (max-width: 899px), (orientation: portrait) {
-  .w09-lab-field input, .w09-lab-field select { min-height: 44px; }
+  .w09-expansion { --fs-lab-table: 18px; }
 
-  .w09-lab-table { font-size: 18px; }
+  .w09-lab-field input, .w09-lab-field select { min-height: 44px; }
 
   .w09-lab-table th, .w09-lab-table td { padding: 5px 4px; }
 
@@ -988,7 +994,7 @@ svg .edge-label { fill: var(--muted); }
 }
 
 .w09-branch {
-  font-size: calc(22 * var(--u));
+  font-size: var(--fs-branch);
   line-height: 1;
   padding-top: calc(7 * var(--u));
   color: var(--muted);
@@ -1007,7 +1013,7 @@ svg .edge-label { fill: var(--muted); }
   background: var(--canvas);
   color: var(--ink);
   font: inherit;
-  font-size: calc(23 * var(--u));
+  font-size: var(--fs-tree);
   line-height: 1.1;
   overflow-wrap: anywhere;
 }
@@ -1037,6 +1043,8 @@ button.w09-tree-box { cursor: pointer; }
 .w09-report-card details p { padding-inline-start: 1em; }
 
 @media (max-width: 899px), (orientation: portrait) {
+  .w09-expansion { --fs-tree: 18px; --fs-branch: 18px; }
+
   .w09-lab-steppers .btn { min-height: 44px; }
 
   .w09-tree, .w09-tree ul { display: block; }
@@ -1058,10 +1066,9 @@ button.w09-tree-box { cursor: pointer; }
 
   .w09-tree-box {
     text-align: left;
-    font-size: 18px;
     min-height: 44px;
     padding: 4px 8px;
   }
 
-  .w09-branch { padding-top: 0; font-size: 18px; }
+  .w09-branch { padding-top: 0; }
 }
