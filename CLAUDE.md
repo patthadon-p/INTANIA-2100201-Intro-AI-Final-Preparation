@@ -132,8 +132,9 @@ The approved visual design for lessons is `docs/ux-ui/selected-design.md` (Draft
 
 ## Git workflow
 
-The repository uses `main` with short-lived branches named `<type>/<topic>`, for example `docs/align-with-final-exam`. Merge them into `main` with `git merge --no-ff`, then delete the branch. There is no remote.
+The repository uses `main` with short-lived branches named `<type>/<topic>`, for example `docs/align-with-final-exam`. Merge them into `main` with `git merge --no-ff`, then delete the branch. Branches stay local.
 
+- `main` is pushed to two GitHub remotes, `origin` and `intro-ai-final`. Push only when the user asks. Fetch both first and confirm local `main` is not behind either, then run `git push origin main` and `git push intro-ai-final main`.
 - Commit messages follow Conventional Commits: `type(scope): subject`. Types in use are `docs`, `chore`, and later `feat` and `fix`. Scopes in use are `sources`, `pools`, `slides`, `audit`, and `readme`.
 - Split work into focused commits, one logical change each. Never commit everything in one commit.
 - `.gitattributes` normalizes text to LF. The transcripts were committed as LF without changing any line, so T line numbers are unaffected.
@@ -161,3 +162,4 @@ grep -ohE 'id="[^"]+"' week-*/knowledge-pool.md | sort | uniq -d
 - The system Python (3.13) does **not** have `pypdf` or `pypdfium2`. Install them before extracting PDF text or rendering a page. `pypdf` page indices are 0-based, so physical page P is `reader.pages[P-1]`. Use `pypdfium2` to view a page when text extraction garbles a diagram or formula.
 - `rg` is not on the Bash PATH, so use the Grep tool or `grep`.
 - Keep scratch extracts and snippet test runs outside the week folders and `docs/`.
+- `AGENTS.md` holds the same guidance for Codex. Edit `CLAUDE.md` and `AGENTS.md` together; only their title and opening line differ.
