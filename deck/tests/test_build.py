@@ -59,8 +59,10 @@ class WeekPayloadTest(unittest.TestCase):
 
     def test_week10_revisit_targets(self):
         md = (REPO / "docs" / "html-slide-spec" / "week-10.md").read_text(encoding="utf-8")
-        checks = build.week_payload(10, "Clustering", md)["checks"]
+        slides = (DECK / "src" / "weeks" / "week-10" / "slides.html").read_text(encoding="utf-8")
+        checks = build.week_payload(10, "Clustering", md, build._content_ids(10, slides))["checks"]
         self.assertEqual([q["id"] for q in checks], [f"w10-q{i:02}" for i in range(1, 8)])
+        self.assertEqual(checks[6]["revisit"], "w10-c15")
         self.assertEqual(checks[4]["revisit"], "w10-c06")
         self.assertEqual(checks[4]["related"], "w10-c07")
         self.assertEqual(checks[5]["related"], "w10-c10")
@@ -257,17 +259,16 @@ def plain(text, markup=True):
 class StoryboardWordingTest(unittest.TestCase):
     """The storyboard is the main reference for on-screen wording."""
 
-    # Week 10 is still being revised; add it here when that work lands.
-    HEADLINE_WEEKS = [8, 9, 11, 12, 13]
+    HEADLINE_WEEKS = [8, 9, 10, 11, 12, 13]
     # Week 9's storyboard quotes have not yet been checked against its pilot slides.
-    QUOTE_WEEKS = [8, 11, 12, 13]
+    QUOTE_WEEKS = [8, 10, 11, 12, 13]
 
     def test_lesson_headlines_match_the_storyboard(self):
         for week in self.HEADLINE_WEEKS:
             want = dict(re.findall(r"^\| (w\d\d-c\d\d) \| ([^|]+?) \|", storyboard(week), re.M))
             html, _ = slide_source(week)
             got = {sid: plain(h) for sid, h in re.findall(r'<h2 class="headline" id="(w\d\d-c\d\d)-h"[^>]*>(.*?)</h2>', html, re.S)}
-            self.assertEqual(len(want), 12, f"week {week} storyboard headlines")
+            self.assertEqual(sorted(want), sorted(build._content_ids(week, html)), f"week {week} storyboard rows")
             for sid, text in want.items():
                 with self.subTest(sid=sid):
                     self.assertEqual(got.get(sid), text)
