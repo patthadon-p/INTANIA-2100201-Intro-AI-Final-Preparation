@@ -106,7 +106,7 @@ All teaching slides, controls, captions and results stay English; questions open
 
 ## Content and interaction invariants
 
-- Keep twelve content lessons and seven checks per week, plus title and recap. All six weeks are built, each from its own storyboard.
+- Keep twelve content lessons (fifteen in Week 10) and seven checks per week, plus title and recap. All six weeks are built, each from its own storyboard.
 - Keep `#outline`, `#wNN-title`, `#wNN-c01`…`#wNN-c12`, `#wNN-summary`, `#wNN-q01`…`#wNN-q07`. Results remain a state of question 7, not a new route.
 - Preserve Previous/Next, browser Back/Forward, resume, locally saved progress and operation when browser storage is blocked. Preserve the existing storage schema/key so existing answers are not erased by the redesign.
 - The first checked answer counts. Later picks reveal feedback without replacing that score. Mark/review, per-card language and selected answer survive a lesson revisit; Back to check returns to the exact question.

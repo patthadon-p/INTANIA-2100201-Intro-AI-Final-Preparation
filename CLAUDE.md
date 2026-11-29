@@ -116,11 +116,11 @@ Each Python snippet runs on the Python 3 standard library unless it declares a d
 Each week has the following screens:
 
 - One title, `wNN-title`
-- Twelve content slides, `wNN-c01`…`wNN-c12`
+- Twelve content slides, `wNN-c01`…`wNN-c12`. Week 10 has fifteen: `w10-c13`–`w10-c15` were added, and its teaching order (from `slides.html`) differs from the route numbers
 - One conclusion, `wNN-summary`
 - Seven conceptual checks, `wNN-q01`…`wNN-q07`
 
-Across the deck that makes 72 content slides and 42 checks. The deck landing route is `#outline`.
+Across the deck that makes 75 content slides and 42 checks. The deck landing route is `#outline`.
 
 Checks are **four-choice questions that open in Thai**, matching the exam, with an English toggle. Their storyboard format is defined in the "Question format" section of `docs/html-slide-spec/README.md`. Each check is a block headed `wNN-qNN · Answer X · Revisit wNN-cNN`, with Thai and English columns for the prompt, choices A–D, the explanation, and feedback for each wrong choice. All six weeks are converted (the build refuses an unconverted week). An optional second revisit target, `Revisit wNN-cNN, wNN-cNN`, appears as a link in the explanation. Each week also has an English–Thai term list.
 
@@ -148,7 +148,7 @@ cd "/c/Users/pun/Desktop/CU/CEDT-Y3-S1/2100201 Intro to AI/final"
 # Look up a transcript citation (T 624–630)
 sed -n '624,630p' week-12-cnn/video_transcript.txt
 
-# Count the distinct storyboard screen IDs (expect 126 = 6 × (1 + 12 + 1 + 7))
+# Count the distinct storyboard screen IDs (expect 129 = 6 × (1 + 1 + 7) + 5 × 12 + 15)
 grep -ohE 'w[0-9]{2}-(c[0-9]{2}|q[0-9]{2}|title|summary)' docs/html-slide-spec/week-*.md | sort -u | wc -l
 
 # Find duplicate anchors across the pools (expect no output)
