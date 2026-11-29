@@ -1,6 +1,6 @@
 # Week 9 HTML Pilot Implementation Plan
 
-**Status:** Implemented and merged on 28 November 2026 (merge `5259873`); the task checkboxes below were not ticked during execution. The [Draft C redesign](2026-11-28-draft-c-slide-redesign.md) later replaced its visual layout. The build, routes, storage and check behavior it set up remain in use by all six weeks.
+**Status:** Implemented and merged on 28 November 2026 (merge `5259873`); the task checkboxes below were not ticked during execution. The [Draft C redesign](2026-11-28-draft-c-slide-redesign.md) later replaced its visual layout, the [Draft B study route](../../ux-ui/outline-practice-redesign.md) replaced its outline, check cards and end panel, and the [Week 9 expansion](2026-11-29-week-09-decision-tree-expansion.md) took the chapter from twelve lessons to nineteen. The build, routes, saved-progress schema and first-answer scoring it set up remain in use by all six weeks.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 

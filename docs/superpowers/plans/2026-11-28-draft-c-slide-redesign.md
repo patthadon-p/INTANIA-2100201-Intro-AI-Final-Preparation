@@ -1,6 +1,6 @@
 # Draft C Lecture Slide Redesign Implementation Plan
 
-**Status:** Implemented for Week 9 and the shared shell on 28 November 2026 (Tasks 1–6; the checkboxes below were not ticked). Weeks 8 and 10–13 were then built in the same design by 29 November 2026, desktop-first as the scope update in the [selected design](../../ux-ui/selected-design.md) allows; phone support and polish for them come later.
+**Status:** Implemented for Week 9 and the shared shell on 28 November 2026 (Tasks 1–6; the checkboxes below were not ticked). Weeks 8 and 10–13 were then built in the same design by 29 November 2026, desktop-first as the scope update in the [selected design](../../ux-ui/selected-design.md) allows; phone support and polish for them come later. The outline, Question, Checked question and Results screens in this plan were later replaced by the [Draft B study route](../../ux-ui/outline-practice-redesign.md), and Week 9 has since grown to nineteen lessons.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking. The user has chosen Claude for the later implementation session; this document does not start implementation or authorize delegation.
 
