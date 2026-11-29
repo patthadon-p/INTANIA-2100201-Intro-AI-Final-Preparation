@@ -1,0 +1,817 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Outline &amp; problem set · Design drafts</title>
+<style>:root {
+  color: #24233c;
+  background: #f3f3f8;
+  font-family: "Segoe UI", "Leelawadee UI", system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+  --paper: #f7f6fb;
+  --surface: #fff;
+  --ink: #23203a;
+  --muted: #605c76;
+  --line: #dedbeb;
+  --accent: #584295;
+  --strong: #3f2b73;
+  --tint: #efeaf9;
+  --correct: #155d49;
+  --correct-bg: #e7f5ee;
+  --wrong: #8c3e2a;
+  --wrong-bg: #fff0e9;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, select, input { font: inherit; }
+button, a, select, input, summary { touch-action: manipulation; }
+button, select, summary { cursor: pointer; }
+button:disabled { cursor: default; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid #9c6100; outline-offset: 3px; }
+h1,h2,h3,h4,p,ol,dl,dd { margin: 0; }
+h1,h2,h3,h4 { color: var(--ink); line-height: 1.16; }
+[lang="th"] { font-family: "Leelawadee UI", Tahoma, sans-serif; }
+[lang="th"] h2, [lang="th"] h3, [lang="th"] h4 { line-height: 1.55; }
+[id] { scroll-margin-top: 18px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.muted, .subtitle { color: var(--muted); }
+.wrap { width: min(calc(100% - 84px), 1232px); margin-inline: auto; }
+.theme-teal { --paper:#f1f6f4; --ink:#142e2b; --muted:#475f59; --line:#cedfd9; --accent:#146454; --strong:#0c4d42; --tint:#e2f0eb; }
+.theme-blue { --paper:#f4f6fb; --ink:#1e2c47; --muted:#4d5f7a; --line:#d7e0ee; --accent:#28548f; --strong:#1a4075; --tint:#e7effb; }
+.theme-plum { --paper:#f8f5f8; --ink:#302139; --muted:#66556e; --line:#e3d7e6; --accent:#6b3979; --strong:#4d2458; --tint:#f1e6f4; }
+
+.preview-bar { background:#242039; color:#fff; }
+.preview-inner { width:min(calc(100% - 64px), 1312px); margin:auto; min-height:62px; padding:9px 0; display:flex; gap:20px; align-items:center; }
+.preview-home { color:#fff; text-decoration:none; font-size:.95rem; font-weight:650; flex:1; }
+.draft-symbol { color:#cfbaff; margin-right:5px; }
+.preview-inner label { display:flex; gap:7px; align-items:center; font-size:.86rem; }
+.preview-inner select { color:white; border:1px solid #77708e; background:#382f50; min-height:40px; border-radius:6px; padding:4px 9px; }
+.preview-reset { background:transparent; border:0; color:#e7d9ff; text-decoration:underline; text-underline-offset:3px; min-height:40px; font-size:.85rem; }
+.prototype { background:var(--paper); color:var(--ink); min-height:calc(100vh - 62px); }
+.course-header { border-bottom:1px solid var(--line); background:var(--surface); }
+.course-nav { min-height:82px; display:flex; align-items:center; justify-content:space-between; gap:14px; }
+.course-name { display:flex; align-items:center; gap:13px; text-decoration:none; font-weight:720; line-height:1.23; font-size:1.07rem; }
+.course-icon { width:42px; height:42px; display:grid; place-items:center; border-radius:11px; color:white; background:var(--strong); font-size:.92rem; }
+.course-name small { display:block; font-size:.79rem; font-weight:500; color:var(--muted); margin-top:4px; }
+.course-nav nav { display:flex; gap:6px; }
+.screen { padding-block:44px 58px; }
+.footer { border-top:1px solid var(--line); padding-block:18px; display:flex; justify-content:space-between; gap:12px; color:var(--muted); font-size:.82rem; }
+.intro { margin-bottom:28px; }
+.kicker { color:var(--accent); font-weight:700; letter-spacing:.018em; font-size:.91rem; margin-bottom:7px; }
+h1 { font-size:clamp(2rem,4.8vw,3.95rem); font-weight:720; letter-spacing:-.048em; }
+.subtitle { font-size:1.08rem; margin-top:11px; max-width:64ch; }
+.view-header { display:flex; justify-content:space-between; gap:24px; align-items:flex-end; margin-bottom:24px; }
+.view-header .intro { margin:0; }
+.view-practice h1, .view-results h1 { font-size:clamp(1.9rem,4vw,3.05rem); }
+.button { border:1px solid transparent; border-radius:7px; background:transparent; color:var(--ink); min-height:44px; display:inline-flex; align-items:center; justify-content:center; text-align:center; padding:8px 15px; text-decoration:none; font-weight:650; font-size:.92rem; line-height:1.35; }
+.button.primary { background:var(--accent); color:white; }
+.button.primary:hover:not(:disabled) { background:var(--strong); }
+.button.primary:disabled { background:var(--tint); color:var(--muted); }
+.button.secondary { border-color:var(--line); background:var(--surface); color:var(--accent); }
+.button.secondary:hover, .button.text:hover, .button.nav-link:hover { background:var(--tint); }
+.button.text { color:var(--accent); }
+.button.nav-link { font-size:.92rem; padding-inline:14px; }
+.button.nav-link[aria-current] { color:var(--strong); background:var(--tint); }
+.actions { display:flex; align-items:center; flex-wrap:wrap; gap:9px; }
+.week-drop { display:grid; gap:5px; color:var(--muted); font-size:.85rem; font-weight:660; max-width:300px; }
+.week-drop select { min-width:0; width:100%; max-width:100%; min-height:44px; padding:7px 30px 7px 10px; background:white; color:var(--ink); border:1px solid var(--line); border-radius:7px; font-weight:600; }
+progress { appearance:none; width:100%; height:6px; border:0; border-radius:9px; overflow:hidden; display:block; accent-color:var(--accent); background:var(--tint); }
+progress::-webkit-progress-bar { background:var(--tint); }
+progress::-webkit-progress-value { background:var(--accent); border-radius:9px; }
+progress::-moz-progress-bar { background:var(--accent); border-radius:9px; }
+
+/* A: all weeks in view, then one open chapter. */
+.library-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:13px; margin-bottom:21px; }
+.button.tile { padding:16px; min-height:104px; justify-content:flex-start; gap:13px; background:white; border:1px solid var(--line); border-radius:10px; text-align:left; }
+.button.tile[aria-pressed=true] { background:var(--tint); border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent); }
+.tile:hover, .desk-week:hover, .rail-week:hover { background:var(--tint); }
+.week-number { font-size:1.2rem; min-width:39px; color:var(--accent); font-weight:740; font-variant-numeric:tabular-nums; }
+.week-detail { min-width:0; overflow-wrap:anywhere; }
+.week-detail strong { display:block; font-size:1rem; line-height:1.3; }
+.week-detail small { display:block; color:var(--muted); font-weight:450; margin-top:4px; font-size:.79rem; line-height:1.35; }
+.chev { margin-left:auto; color:var(--accent); }
+.chapter { background:white; border:1px solid var(--line); border-radius:12px; padding:23px 26px 16px; }
+.chapter-head { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; padding-bottom:17px; }
+.chapter h2 { font-size:1.65rem; letter-spacing:-.025em; }
+.chapter p.muted { font-size:.85rem; margin-top:5px; }
+.lesson-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 26px; list-style:none; padding:0; }
+.lesson-list li { display:grid; grid-template-columns:36px minmax(0,1fr); align-items:center; border-top:1px solid var(--line); }
+.lesson-number { color:var(--muted); font-size:.84rem; font-variant-numeric:tabular-nums; }
+.button.lesson-link { justify-content:flex-start; text-align:left; padding-inline:0; color:var(--accent); overflow-wrap:anywhere; }
+.button.lesson-link:hover { text-decoration:underline; text-underline-offset:4px; }
+.chapter-end { border-top:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:3px; font-size:.85rem; }
+
+/* B: teaching weeks and a three-part study route. */
+.route-layout { display:grid; grid-template-columns:295px minmax(0,1fr); gap:24px; align-items:start; }
+.week-rail { background:#153b34; color:white; border-radius:12px; padding:21px 13px; }
+.week-rail h2 { color:white; font-size:.92rem; margin:0 10px 11px; }
+.button.rail-week { width:100%; justify-content:flex-start; text-align:left; color:white; gap:5px; min-height:62px; }
+.rail-week .week-number { color:#b7e2d1; min-width:31px; font-size:1.03rem; }
+.rail-week .week-detail small { display:none; }
+.rail-week[aria-pressed=true] { background:#2b554a; box-shadow:inset 3px 0 #a5ebcd; }
+.rail-week:hover { background:#285247; }
+.route-chapter { background:white; border:1px solid var(--line); border-radius:12px; padding:25px 29px; }
+.route-chapter h2 { font-size:1.9rem; letter-spacing:-.025em; margin-bottom:4px; }
+.route-chapter header { padding-bottom:17px; }
+.route-stage { display:grid; grid-template-columns:39px minmax(0,1fr); gap:15px; border-top:1px solid var(--line); padding:15px 0; }
+.route-stage:last-child { padding-bottom:0; }
+.step-number { display:grid; place-items:center; width:34px; height:34px; border-radius:50%; background:var(--tint); color:var(--strong); font-weight:740; }
+.route-stage h3 { font-size:1.12rem; margin:4px 0; }
+.route-stage p { font-size:.93rem; color:var(--muted); }
+.route-stage p .button { margin-block:-4px; }
+.route-stage summary { color:var(--accent); font-weight:650; font-size:.92rem; line-height:44px; }
+.route-stage .primary { margin-top:10px; }
+
+/* C: search controls and a compact index. */
+.index-tools { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,270px); gap:14px; align-items:end; }
+.search { display:grid; gap:5px; color:var(--muted); font-size:.85rem; font-weight:660; }
+.search input { width:100%; min-height:48px; background:white; color:var(--ink); border:1px solid var(--line); border-radius:8px; padding:9px 13px; font-weight:500; }
+.index-tools select { min-height:48px; }
+.index-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-top:14px; }
+.segmented { display:flex; flex-wrap:wrap; gap:4px; }
+.segmented .button { border-color:var(--line); background:white; color:var(--muted); padding-inline:11px; }
+.segmented .button[aria-pressed=true] { border-color:var(--accent); background:var(--tint); color:var(--strong); }
+.index-count { color:var(--muted); font-size:.88rem; margin:16px 0 8px; }
+.index-table { border:1px solid var(--line); background:white; border-radius:10px; overflow:hidden; }
+.index-row { display:grid; grid-template-columns:93px minmax(0,1fr) minmax(30px,auto); align-items:center; gap:10px; padding:0 17px; }
+.index-row + .index-row { border-top:1px solid var(--line); }
+.index-meta { color:var(--muted); font-size:.82rem; font-variant-numeric:tabular-nums; }
+.index-end { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:6px; color:var(--accent); }
+.empty { border:1px dashed var(--line); background:white; border-radius:8px; padding:20px; }
+.empty p { margin-block:6px 10px; }
+
+/* D: active work at the top, and a status queue. */
+.focus-banner { border-radius:12px; padding:24px 26px; display:flex; justify-content:space-between; align-items:center; gap:22px; background:#392441; color:white; }
+.focus-banner h2 { color:white; font-size:1.7rem; margin-bottom:5px; }
+.focus-banner .kicker { color:#e7c9ee; }
+.focus-banner progress { margin-top:11px; width:min(280px,100%); background:#654d6d; }
+.focus-banner progress::-webkit-progress-bar { background:#654d6d; }
+.focus-banner progress::-webkit-progress-value { background:#e0a9eb; }
+.focus-banner progress::-moz-progress-bar { background:#e0a9eb; }
+.focus-banner .primary { background:#edd8f1; color:#3c2545; }
+.focus-banner .primary:hover { background:#f9ebfc; }
+.focus-banner .secondary { background:transparent; border-color:#a38aab; color:white; }
+.desk-weeks { margin-block:23px; }
+.section-head { display:flex; justify-content:space-between; align-items:baseline; gap:10px; color:var(--muted); border-bottom:1px solid var(--line); padding:0 10px 8px; font-size:.85rem; }
+.section-head h2 { font-size:1.24rem; }
+.desk-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(120px,245px); gap:13px; align-items:center; border-bottom:1px solid var(--line); padding:3px 10px; }
+.button.desk-week { justify-content:flex-start; text-align:left; gap:6px; }
+.desk-week .week-detail small { display:none; }
+.desk-week[aria-pressed=true] { background:var(--tint); }
+.desk-progress { display:flex; align-items:center; gap:13px; color:var(--muted); font-size:.82rem; }
+.desk-progress span { white-space:nowrap; }
+
+/* Practice. */
+.practice-progress { background:white; border:1px solid var(--line); border-radius:10px; padding:11px 15px; display:grid; grid-template-columns:138px minmax(0,1fr) auto; gap:18px; align-items:center; margin-bottom:19px; }
+.practice-progress strong { display:block; font-size:.88rem; margin-bottom:5px; }
+.question-map { display:grid; grid-template-columns:repeat(7,minmax(44px,50px)); gap:5px; justify-content:center; }
+.button.q-key { display:grid; grid-template-columns:1fr; align-content:center; gap:1px; padding:4px; line-height:1; border-color:var(--line); background:white; font-variant-numeric:tabular-nums; }
+.q-key[aria-current] { border-color:var(--accent); background:var(--tint); box-shadow:inset 0 0 0 1px var(--accent); }
+.map-number { font-size:.9rem; }
+.map-state { font-size:.77rem; color:var(--muted); }
+.map-state.correct { color:var(--correct); }
+.map-state.missed { color:var(--wrong); }
+.question-card { padding:25px 28px 22px; border:1px solid var(--line); border-radius:12px; background:white; min-width:0; }
+.focus-question { max-width:870px; margin:auto; }
+.question-head { display:flex; justify-content:space-between; align-items:center; gap:12px; color:var(--muted); font-size:.89rem; font-weight:660; }
+.question-head .button { text-decoration:underline; text-underline-offset:4px; }
+.prompt { font-size:clamp(1.14rem,1.75vw,1.51rem); font-weight:680; margin:7px 0 17px; overflow-wrap:anywhere; }
+.choices { min-width:0; display:grid; gap:8px; border:0; padding:0; margin:0; }
+.choice { display:grid; grid-template-columns:20px 26px minmax(0,1fr); align-items:start; gap:9px; padding:11px 12px; border:1px solid var(--line); border-radius:7px; min-height:48px; cursor:pointer; }
+.choice:hover, .choice:has(input:checked) { background:var(--tint); }
+.choice:has(input:checked) { border-color:var(--accent); }
+.choice input { width:17px; height:17px; margin:3px 0; accent-color:var(--accent); cursor:pointer; }
+.choice-copy { overflow-wrap:anywhere; }
+.choice .letter { color:var(--accent); font-weight:740; font-variant-numeric:tabular-nums; }
+.choice small { display:block; font-weight:700; padding-top:3px; }
+.choice.right, .choice.right:has(input:checked) { border-color:#278367; background:var(--correct-bg); color:var(--correct); }
+.choice.wrong, .choice.wrong:has(input:checked) { border-color:#b7694f; background:var(--wrong-bg); color:var(--wrong); }
+.question-actions, .question-nav { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-top:15px; }
+.question-nav { justify-content:space-between; padding-top:13px; margin-top:14px; border-top:1px solid var(--line); }
+.question-nav > :last-child { margin-left:auto; }
+.question-actions [aria-pressed=true] { background:var(--tint); }
+.feedback { margin-top:14px; border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:6px; padding:13px 14px; background:var(--paper); overflow-wrap:anywhere; }
+.feedback.positive { border-left-color:var(--correct); }
+.feedback.negative { border-left-color:var(--wrong); }
+.feedback h3 { font-size:1.01rem; margin-bottom:5px; }
+.feedback h4 { font-size:.92rem; margin:9px 0 3px; }
+.feedback p { font-size:.96rem; }
+.feedback .first-note { margin-top:10px; color:var(--muted); font-size:.86rem; }
+.feedback summary { color:var(--accent); min-height:44px; padding-top:8px; }
+.coach-layout { display:grid; grid-template-columns:minmax(0,1.85fr) minmax(250px,1fr); gap:15px; align-items:start; }
+.coach { background:var(--tint); padding:20px; border-radius:10px; }
+.coach .feedback { margin:0; background:white; }
+.coach h2 { font-size:1.16rem; margin-bottom:8px; }
+.coach p { color:var(--muted); }
+.coach .lesson-link { margin-top:4px; }
+.worksheet-layout { display:grid; grid-template-columns:226px minmax(0,1fr); gap:18px; align-items:start; }
+.worksheet-rail, .queue-list { background:white; padding:15px; border:1px solid var(--line); border-radius:10px; }
+.worksheet-rail { position:sticky; top:15px; }
+.worksheet-rail h2, .queue-list h2 { font-size:1.03rem; margin-bottom:10px; }
+.worksheet-map { grid-template-columns:repeat(4,minmax(44px,1fr)); justify-content:stretch; }
+.worksheet-rail p, .queue-list p { margin-block:9px; font-size:.85rem; }
+.worksheet { display:grid; gap:13px; min-width:0; }
+.worksheet > .primary { justify-self:end; }
+.desk-practice { display:grid; grid-template-columns:minmax(285px,1fr) minmax(0,2fr); align-items:start; gap:17px; }
+.filters { margin:6px 0; }
+.filters .button { font-size:.82rem; }
+.button.queue-entry { width:100%; display:grid; gap:4px; justify-items:start; text-align:left; justify-content:stretch; border-top:1px solid var(--line); border-radius:0; padding:10px 8px; }
+.queue-entry strong { font-size:.86rem; overflow-wrap:anywhere; }
+.queue-entry[aria-current] { background:var(--tint); border-left:3px solid var(--accent); padding-left:5px; }
+.queue-entry:hover { background:var(--tint); }
+.button.queue-toggle { display:none; }
+.coach-next { max-width:780px; }
+.map-legend { display:flex; flex-wrap:wrap; gap:6px; }
+.practice-progress + .map-legend { margin-bottom:13px; }
+
+/* Results. Counts use the earliest checked answer. */
+.result-metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:11px; margin:0 0 16px; }
+.result-metrics > div { padding:15px 18px; border-top:3px solid var(--accent); border-radius:0 0 8px 8px; background:white; }
+.result-metrics dt { color:var(--muted); font-size:.86rem; }
+.result-metrics dd { font-size:2rem; font-weight:700; line-height:1.25; }
+.result-metrics dd small { color:var(--muted); font-size:1rem; font-weight:500; }
+.result-actions { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px; }
+.result-actions p { width:100%; color:var(--muted); }
+.results-list { display:grid; gap:13px; margin-top:12px; }
+.result-group { border:1px solid var(--line); background:white; border-radius:10px; padding:14px 17px; }
+.result-group h2 { font-size:1.11rem; margin:0 0 9px; }
+.result-group ol { padding:0; list-style:none; }
+.result-group li { display:grid; grid-template-columns:45px minmax(0,1fr) minmax(130px,auto); gap:8px; align-items:center; border-top:1px solid var(--line); }
+.result-num { color:var(--muted); font-size:.85rem; }
+.result-state { display:flex; justify-content:flex-end; gap:5px; flex-wrap:wrap; }
+.status { display:inline-block; border-radius:5px; padding:3px 7px; white-space:nowrap; background:#f3f1f6; color:#554e65; font-size:.75rem; font-weight:650; width:max-content; line-height:1.35; }
+.status.correct { background:var(--correct-bg); color:var(--correct); }
+.status.missed { background:var(--wrong-bg); color:var(--wrong); }
+.status.marked { background:#faf0d8; color:#72500c; }
+
+.comparison { padding-block:44px 52px; }
+.comparison-heading { margin-bottom:25px; }
+.comparison-heading h1 { max-width:990px; }
+.compare-tabs { margin-bottom:16px; }
+.compare-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:19px; }
+.compare-card { overflow:hidden; border:1px solid var(--line); border-radius:12px; background:white; }
+.compare-card img { display:block; width:100%; height:auto; aspect-ratio:3/2; object-fit:cover; object-position:top; background:var(--paper); border-bottom:1px solid var(--line); }
+.compare-copy { padding:18px 20px 20px; }
+.compare-copy h2 { font-size:1.55rem; margin-bottom:5px; }
+.compare-copy h2 a { text-decoration:none; }
+.compare-copy p:not(.kicker) { color:var(--muted); }
+.compare-actions { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
+.comparison-note { margin-top:21px; color:var(--muted); }
+dialog { width:min(640px,calc(100vw - 32px)); max-height:85dvh; border:1px solid var(--line); border-radius:12px; padding:22px; color:var(--ink); }
+dialog::backdrop { background:#24203999; }
+dialog .close { float:right; }
+dialog h2 { clear:both; font-size:1.55rem; margin:8px 0 11px; }
+dialog .actions { margin-top:14px; }
+.peek-lessons { margin-top:13px; }
+.peek-lessons .lesson-list { grid-template-columns:1fr; }
+body.capture .preview-bar { display:none; }
+
+@media (max-width:1000px) {
+  .wrap { width:calc(100% - 40px); }
+  .preview-inner { width:calc(100% - 40px); gap:10px; }
+  .route-layout { grid-template-columns:235px minmax(0,1fr); gap:14px; }
+  .lesson-list { grid-template-columns:1fr; }
+  .library-grid { gap:8px; }
+  .button.tile { padding-inline:11px; }
+  .desk-practice { grid-template-columns:minmax(240px,1fr) minmax(0,1.65fr); }
+}
+@media (max-width:710px) {
+  .wrap, .preview-inner { width:calc(100% - 28px); }
+  .preview-inner { flex-wrap:wrap; column-gap:11px; row-gap:5px; }
+  .preview-home { flex:1 0 55%; min-height:32px; display:flex; align-items:center; }
+  .preview-reset { order:1; font-size:.77rem; }
+  .preview-inner label { order:2; font-size:.78rem; flex:1 1 130px; }
+  .preview-inner select { max-width:100%; min-width:0; flex:1; min-height:44px; padding-inline:5px; font-size:.81rem; }
+  .course-nav { min-height:74px; flex-wrap:wrap; gap:5px; padding-block:10px 6px; }
+  .course-nav nav { width:100%; justify-content:space-between; }
+  .course-nav nav .button { flex:1; }
+  .course-icon { width:36px; height:36px; border-radius:8px; }
+  .course-name { font-size:.91rem; }
+  .screen { padding-block:25px 35px; }
+  .intro, .view-header { margin-bottom:18px; }
+  h1 { font-size:2.22rem; }
+  .subtitle { font-size:.99rem; margin-top:8px; }
+  .footer { font-size:.73rem; }
+  .library-grid { grid-template-columns:1fr 1fr; margin-bottom:14px; }
+  .button.tile { min-height:95px; gap:5px; padding:9px 7px; align-items:flex-start; }
+  .tile .week-number { min-width:22px; font-size:.86rem; padding-top:2px; }
+  .tile .week-detail strong { font-size:.85rem; }
+  .tile .week-detail small { font-size:.71rem; }
+  .tile .chev { display:none; }
+  .chapter { padding:15px 13px; }
+  .chapter-head { align-items:flex-start; flex-direction:column; padding-bottom:9px; }
+  .chapter-head .actions .button { font-size:.84rem; }
+  .route-layout, .coach-layout, .worksheet-layout, .desk-practice { grid-template-columns:1fr; }
+  .week-rail { padding:11px; display:grid; grid-template-columns:1fr 1fr; gap:3px; }
+  .week-rail h2 { grid-column:1/-1; margin:2px 6px; }
+  .button.rail-week { min-height:45px; padding:7px; }
+  .rail-week .week-number { min-width:22px; font-size:.86rem; }
+  .rail-week .week-detail strong { font-size:.81rem; }
+  .route-chapter { padding:16px 13px; }
+  .route-stage { gap:7px; }
+  .index-tools { grid-template-columns:1fr; gap:9px; }
+  .week-drop { max-width:100%; }
+  .index-row { grid-template-columns:63px minmax(0,1fr); gap:6px; padding-inline:9px; }
+  .index-end { grid-column:2; justify-content:start; }
+  .index-row:has(.index-end .status) { padding-bottom:6px; }
+  .index-end:not(:has(.status)) { display:none; }
+  .focus-banner { align-items:flex-start; flex-direction:column; padding:16px 14px; gap:13px; }
+  .desk-row { grid-template-columns:minmax(0,1fr) 94px; padding-inline:0; gap:4px; }
+  .desk-progress { display:grid; gap:4px; }
+  .button.desk-week { padding-inline:6px; }
+  .desk-week .week-number { min-width:24px; font-size:.86rem; }
+  .desk-week .week-detail strong { font-size:.86rem; }
+  .view-header { display:grid; gap:11px; }
+  .view-practice .view-header { gap:7px; }
+  .view-practice .week-drop { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:9px; }
+  .view-practice .intro .subtitle { font-size:.88rem; margin-top:5px; }
+  .view-practice .screen { padding-top:18px; }
+  .view-practice .view-header { margin-bottom:12px; }
+  .view-practice h1,.view-results h1 { font-size:1.9rem; }
+  .practice-progress { padding:5px 5px 7px; grid-template-columns:minmax(0,1fr) auto; gap:2px; margin-bottom:7px; }
+  .practice-progress .question-map { grid-column:1/-1; grid-row:2; }
+  .practice-progress > .button { justify-self:end; }
+  .question-map { grid-template-columns:repeat(7,minmax(44px,1fr)); gap:1px; width:100%; }
+  .practice-progress strong { font-size:.82rem; }
+  .button.q-key { min-width:0; min-height:44px; }
+  .question-card { padding:11px 13px 14px; }
+  .choice { padding:9px 7px; gap:6px; grid-template-columns:19px 19px minmax(0,1fr); }
+  .question-card [lang="th"], .question-card:lang(th) .choice-copy { font-size:1rem; }
+  .question-actions .button, .question-nav .button { padding-inline:8px; font-size:.87rem; }
+  .coach { padding:12px; }
+  .worksheet-rail { position:static; }
+  .queue-list { padding:11px; }
+  .button.queue-toggle { display:inline-flex; width:100%; }
+  .queue-list:not(.open) #queue-content, .desk-practice .queue-list > h2 { display:none; }
+  .desk-practice #queue-content { max-height:290px; overflow:auto; }
+  .result-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+  .result-metrics > div { padding:10px; }
+  .result-group { padding:10px; }
+  .result-group li { grid-template-columns:29px minmax(0,1fr); gap:0 5px; }
+  .result-state { grid-column:2; justify-content:start; padding-bottom:6px; }
+  .result-actions .button { font-size:.82rem; padding-inline:8px; }
+  .comparison { padding-block:29px; }
+  .compare-grid { grid-template-columns:1fr; gap:13px; }
+}
+@media (max-width:395px) {
+  .worksheet-map { grid-template-columns:repeat(4,minmax(44px,1fr)); }
+}
+@media (prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto !important; transition:none !important; animation:none !important; } }
+</style>
+</head>
+<body>
+<header class="preview-bar" aria-label="Prototype controls">
+  <div class="preview-inner">
+    <a class="preview-home" href="?"><span class="draft-symbol" aria-hidden="true">◈</span> Design review</a>
+    <label>Draft <select id="draft-picker" aria-label="Preview draft">
+      <option value="a">A · Week library</option><option value="b">B · Study route</option>
+      <option value="c">C · Topic index</option><option value="d">D · Review desk</option>
+    </select></label>
+    <label>Screen <select id="screen-picker" aria-label="Preview screen">
+      <option value="outline">Course outline</option><option value="practice">Problem set</option><option value="results">Results &amp; review</option>
+    </select></label>
+    <button class="preview-reset" data-action="reset">Reset demo progress</button>
+  </div>
+</header>
+<div id="app"></div>
+<dialog id="lesson-dialog" aria-labelledby="lesson-heading"><div id="lesson-body"></div></dialog>
+<script id="course-data" type="application/json">[{"week":8,"slug":"week-08-naive-bayes","title":"Naive Bayes","slidesPdf":false,"built":true,"lessons":[{"id":"w08-title","title":"Naive Bayes","summary":""},{"id":"w08-c01","title":"Start with all 1,000 samples","summary":""},{"id":"w08-c02","title":"The condition selects the group","summary":""},{"id":"w08-c03","title":"A flag can arrive by two routes","summary":""},{"id":"w08-c04","title":"Change the base rate, keep the sensor","summary":""},{"id":"w08-c05","title":"Learn rates from labeled reports","summary":""},{"id":"w08-c06","title":"Multiply the evidence within each class","summary":""},{"id":"w08-c07","title":"Turn scores into probabilities","summary":""},{"id":"w08-c08","title":"One measurement can appear twice","summary":""},{"id":"w08-c09","title":"Give each training word a fixed column","summary":""},{"id":"w08-c10","title":"A bag of words loses word order","summary":""},{"id":"w08-c11","title":"A zero count can silence a class","summary":""},{"id":"w08-c12","title":"Follow one message through the classifier","summary":""},{"id":"w08-summary","title":"Keep track of what you condition on","summary":""}],"checks":[{"id":"w08-q01","answer":"C","revisit":"w08-c02","th":{"prompt":"มีตัวอย่าง 8 ตัวอย่างที่ทั้งถูกแจ้งเตือนและต้องตรวจซ้ำจริง ตัวเลข 80% กับ 7.5% ใช้กลุ่มใดเป็นตัวหารตามลำดับ","choices":{"A":"ตัวอย่างที่ถูกแจ้งเตือน 107 ตัวอย่าง แล้วจึงเป็นตัวอย่างที่ต้องตรวจซ้ำ 10 ตัวอย่าง","B":"ตัวอย่างที่ต้องตรวจซ้ำ 10 ตัวอย่างทั้งสองครั้ง","C":"ตัวอย่างที่ต้องตรวจซ้ำ 10 ตัวอย่าง แล้วจึงเป็นตัวอย่างที่ถูกแจ้งเตือน 107 ตัวอย่าง","D":"ตัวอย่างทั้งหมด 1,000 ตัวอย่างทั้งสองครั้ง"},"why":"ในกลุ่มตรวจซ้ำ 10 ตัวอย่าง มี 8 ตัวอย่างที่ถูกแจ้งเตือน (80%) ในกลุ่มที่ถูกแจ้งเตือน 107 ตัวอย่าง มี 8 ตัวอย่างที่ต้องตรวจซ้ำ (ประมาณ 7.5%)","feedback":{"A":"ลำดับสลับกัน 8/107 ให้ประมาณ 7.5% ส่วน 8/10 ให้ 80%","B":"ตัวหาร 10 ตอบคำถามภายในกลุ่มตรวจซ้ำ เมื่อทราบว่ามีสัญญาณเตือน ให้ใช้กลุ่มที่ถูกแจ้งเตือน 107 ตัวอย่าง","D":"8/1,000 ให้สัดส่วนของตัวอย่างที่มีทั้งสองเงื่อนไขในกลุ่มทั้งหมด"}},"en":{"prompt":"Eight samples were flagged and needed rechecking. Which groups are the denominators for 80% and 7.5%, in that order?","choices":{"A":"107 flagged samples, then 10 samples needing recheck","B":"10 samples needing recheck both times","C":"10 samples needing recheck, then 107 flagged samples","D":"All 1,000 samples both times"},"why":"Among 10 rechecks, 8 were flagged (80%). Among 107 flags, 8 were rechecks (about 7.5%).","feedback":{"A":"The order is reversed. 8/107 gives about 7.5% and 8/10 gives 80%.","B":"The denominator 10 answers a question within rechecks. Once the flag is given, use the 107 flagged samples.","D":"8/1,000 gives the overall share that meets both conditions."}}},{"id":"w08-q02","answer":"A","revisit":"w08-c04","th":{"prompt":"อัตราการแจ้งเตือนในกลุ่มตรวจซ้ำและกลุ่มปกติคงที่ เมื่อสัดส่วนตัวอย่างที่ต้องตรวจซ้ำเพิ่มจาก 1% เป็น 10% ทำไมตัวอย่างที่ถูกแจ้งเตือนจึงมีโอกาสต้องตรวจซ้ำสูงขึ้น","choices":{"A":"ตัวอย่างที่ต้องตรวจซ้ำจริงมีสัดส่วนสูงขึ้นในกลุ่มที่ถูกแจ้งเตือน","B":"เซนเซอร์แจ้งเตือนตัวอย่างที่ต้องตรวจซ้ำด้วยอัตราที่สูงขึ้น","C":"เซนเซอร์แจ้งเตือนตัวอย่างปกติด้วยอัตราที่ต่ำลง","D":"ทุกตัวอย่างที่ถูกแจ้งเตือนเป็นตัวอย่างที่ต้องตรวจซ้ำจริง"},"why":"จำนวนที่ถูกแจ้งเตือนในกลุ่มตรวจซ้ำเพิ่มจาก 8 เป็น 80 ส่วนในกลุ่มปกติลดจาก 99 เป็น 90 สัดส่วนตรวจซ้ำในกลุ่มแจ้งเตือนจึงเพิ่มจาก 8/107 เป็น 80/170","feedback":{"B":"อัตราแจ้งเตือนในกลุ่มตรวจซ้ำยังเป็น 80% จำนวนที่แจ้งเตือนเพิ่มขึ้นเพราะกลุ่มนี้ใหญ่ขึ้น","C":"อัตราแจ้งเตือนในกลุ่มปกติยังเป็น 10% จำนวนที่แจ้งเตือนลดลงเพราะกลุ่มนี้เล็กลง","D":"ตัวอย่างปกติยังถูกแจ้งเตือน 90 ตัวอย่าง จากสัญญาณเตือนทั้งหมด 170 ตัวอย่าง"}},"en":{"prompt":"The flag rate within each class stays fixed. Why does a flagged sample become more likely to need a recheck when the base rate goes from 1% to 10%?","choices":{"A":"True rechecks account for a larger share of flagged samples","B":"The sensor flags rechecks at a higher rate","C":"The sensor flags routine samples at a lower rate","D":"Every flagged sample needs rechecking"},"why":"Recheck flags rise from 8 to 80 and routine flags fall from 99 to 90. The share of rechecks among flags rises from 8/107 to 80/170.","feedback":{"B":"The flag rate within rechecks stays at 80%. More flags come from this class because it grew.","C":"The flag rate within routine samples stays at 10%. Fewer flags come from this class because it shrank.","D":"Routine samples still account for 90 of the 170 flags."}}},{"id":"w08-q03","answer":"D","revisit":"w08-c05","th":{"prompt":"บันทึกมีตัวอย่างตรวจซ้ำ 4 ตัวอย่างและตัวอย่างปกติ 4 ตัวอย่าง ในกลุ่มตรวจซ้ำมี 2 ตัวอย่างที่ถูกแจ้งเตือน เศษส่วน 4/8 และ 2/4 ประมาณค่าอะไรตามลำดับ","choices":{"A":"โอกาสแจ้งเตือนเมื่อเป็นกลุ่มตรวจซ้ำ แล้วจึงเป็น prior ของกลุ่มตรวจซ้ำ","B":"prior ของกลุ่มตรวจซ้ำ แล้วจึงเป็นโอกาสต้องตรวจซ้ำเมื่อถูกแจ้งเตือน","C":"โอกาสแจ้งเตือนในกลุ่มทั้งหมด แล้วจึงเป็นโอกาสแจ้งเตือนในกลุ่มปกติ","D":"prior ของกลุ่มตรวจซ้ำ แล้วจึงเป็นโอกาสแจ้งเตือนเมื่อเป็นกลุ่มตรวจซ้ำ"},"why":"4/8 ใช้บันทึกทั้งหมดเป็นตัวหาร ส่วน 2/4 ใช้เฉพาะกลุ่มตรวจซ้ำเป็นตัวหาร","feedback":{"A":"ตัวหาร 8 คือบันทึกทั้งหมด จึงใช้หาค่า prior ก่อน ส่วน likelihood นี้ใช้ตัวหาร 4","B":"โอกาสต้องตรวจซ้ำเมื่อถูกแจ้งเตือนต้องหารด้วยจำนวนที่ถูกแจ้งเตือนทั้งหมด","C":"ตัวเศษ 4 นับตัวอย่างตรวจซ้ำ ส่วน 2/4 มาจากกลุ่มตรวจซ้ำเช่นกัน"}},"en":{"prompt":"A log has four rechecks and four routine cases. Two of the rechecks were flagged. What do 4/8 and 2/4 estimate, in that order?","choices":{"A":"Flag likelihood within rechecks, then the recheck prior","B":"Recheck prior, then the probability of recheck given a flag","C":"Overall flag probability, then flag likelihood within routine cases","D":"Recheck prior, then flag likelihood within rechecks"},"why":"4/8 uses all reports as its denominator. 2/4 uses only rechecks.","feedback":{"A":"The denominator 8 is the whole log, so the prior comes first. This likelihood uses the denominator 4.","B":"The probability of recheck given a flag uses all flagged cases as its denominator.","C":"The numerator 4 counts rechecks. 2/4 also comes from the recheck class."}}},{"id":"w08-q04","answer":"B","revisit":"w08-c07","th":{"prompt":"คะแนนของกลุ่มตรวจซ้ำและกลุ่มปกติคือ 0.25 และ 0.125 ตามลำดับ ควรรายงานผลทำนายและความน่าจะเป็นตามแบบจำลองอย่างไร","choices":{"A":"ตรวจซ้ำ ด้วยความน่าจะเป็น 0.25","B":"ตรวจซ้ำ ด้วยความน่าจะเป็น 2/3","C":"ปกติ ด้วยความน่าจะเป็น 1/3","D":"ตรวจซ้ำ ด้วยความน่าจะเป็น 0.375"},"why":"เลือกตรวจซ้ำเพราะมีคะแนนสูงกว่า แล้วหารคะแนน 0.25 ด้วยผลรวม 0.375 ได้ 2/3","feedback":{"A":"0.25 เป็นคะแนนก่อน normalize ให้หารด้วยผลรวมของสองคะแนน","C":"1/3 เป็นความน่าจะเป็นของกลุ่มปกติ แต่กลุ่มตรวจซ้ำมีคะแนนสูงกว่า","D":"0.375 เป็นผลรวมคะแนน ใช้เป็นตัวหารเพื่อนำคะแนนของกลุ่มตรวจซ้ำมา normalize"}},"en":{"prompt":"Recheck and Routine score 0.25 and 0.125, respectively. Which class is predicted and what is its model probability?","choices":{"A":"Recheck, with probability 0.25","B":"Recheck, with probability 2/3","C":"Routine, with probability 1/3","D":"Recheck, with probability 0.375"},"why":"Recheck has the larger score. Divide 0.25 by the total, 0.375, to get 2/3.","feedback":{"A":"0.25 is the unnormalized score. Divide by the sum of both scores.","C":"1/3 is Routine’s probability, but Recheck has the larger score.","D":"0.375 is the score total. Use it as the denominator to normalize the Recheck score."}}},{"id":"w08-q05","answer":"A","revisit":"w08-c08","th":{"prompt":"ถ้าสัญญาณน้ำไหลบ่าคัดลอกมาจากสัญญาณฝนทุกครั้ง ทำไมการใช้ทั้งสองสัญญาณจึงอาจทำให้ Naive Bayes มั่นใจเกินไป","choices":{"A":"แบบจำลองคูณ likelihood ของข้อมูลเดิมซ้ำสองครั้ง","B":"สัญญาณที่สองทำให้ prior ของกลุ่มตรวจซ้ำเพิ่มขึ้น","C":"เมื่อทราบคลาสแล้ว สัญญาณทั้งสองจะเป็นอิสระต่อกัน","D":"การ normalize ทำให้คะแนนของทั้งสองกลุ่มเท่ากัน"},"why":"แม้ดูเฉพาะข้อมูลในคลาสเดียวกัน เมื่อรู้สัญญาณแรกก็รู้สัญญาณที่สองทันที การคูณทั้งสอง likelihood จึงนับข้อมูลเดิมซ้ำ","feedback":{"B":"prior คือความน่าจะเป็นก่อนเห็นสัญญาณ การคัดลอกมีผลต่อส่วน likelihood ของคะแนน","C":"ภายในคลาสเดียวกัน ค่าของสัญญาณแรกยังกำหนดค่าของสัญญาณที่คัดลอกมา","D":"การหารด้วยผลรวมเดียวกันคงอัตราส่วนระหว่างคะแนนทั้งสองกลุ่มไว้"}},"en":{"prompt":"The runoff flag exactly copies the rain flag. Why can using both make Naive Bayes overconfident?","choices":{"A":"The model multiplies in the likelihood of the same observation twice","B":"The second flag raises the prior for rechecks","C":"The two flags become independent when the class is known","D":"Normalization makes the class scores equal"},"why":"Even within one class, knowing the first flag determines the second. Multiplying both likelihoods counts the same evidence twice.","feedback":{"B":"The prior comes before either flag. The copy affects the likelihood part of the score.","C":"Within either class, the first flag still determines the copied flag.","D":"Dividing by the same total preserves the ratio of the two scores."}}},{"id":"w08-q06","answer":"D","revisit":"w08-c10","th":{"prompt":"เมื่อคอลัมน์เรียงเป็น [pump, leak, filter] ถ้าสลับคำใน “pump leak pump” แล้วเติม “filter” หนึ่งครั้ง เวกเตอร์หลังแต่ละขั้นเป็นอย่างไร","choices":{"A":"[1,2,0] แล้วเป็น [1,2,1]","B":"[2,1,0] แล้วเป็น [2,2,0]","C":"[2,1,0] แล้วเป็น [2,1,0]","D":"[2,1,0] แล้วเป็น [2,1,1]"},"why":"การสลับคำคงจำนวน pump และ leak ไว้ การเพิ่ม filter หนึ่งครั้งจึงเพิ่มเฉพาะคอลัมน์ที่สาม","feedback":{"A":"คอลัมน์ผูกกับคำแต่ละคำ จำนวน pump ยังเป็น 2 และ leak ยังเป็น 1 หลังสลับลำดับ","B":"คอลัมน์ที่สองนับ leak คำที่เพิ่มคือ filter ซึ่งอยู่คอลัมน์ที่สาม","C":"คำว่า filter อยู่ใน vocabulary แล้ว การเติมคำนี้เพิ่มคอลัมน์ที่สามจาก 0 เป็น 1"}},"en":{"prompt":"With columns [pump, leak, filter], reorder “pump leak pump” and then add one “filter.” What is the vector after each step?","choices":{"A":"[1,2,0], then [1,2,1]","B":"[2,1,0], then [2,2,0]","C":"[2,1,0], then [2,1,0]","D":"[2,1,0], then [2,1,1]"},"why":"Reordering keeps the pump and leak counts. Adding one filter increases only the third column.","feedback":{"A":"The columns are tied to words. There are still two pumps and one leak after reordering.","B":"The second column counts leak. The added word is filter, which belongs in column three.","C":"Filter is in the vocabulary. Adding it raises the third count from 0 to 1."}}},{"id":"w08-q07","answer":"C","revisit":"w08-c11","th":{"prompt":"คลาสหนึ่งมีจำนวนคำ [3,1,0] เมื่อใช้ add-one smoothing กับทั้งสามคำ เหตุใดความน่าจะเป็นของคำสุดท้ายจึงเป็น 1/7","choices":{"A":"บวกหนึ่งให้เฉพาะคำสุดท้าย แล้วหารด้วยจำนวนคำเดิม","B":"บวกหนึ่งให้ทุกคำ แต่หารด้วยขนาด vocabulary","C":"จำนวนใหม่เป็น [4,2,1] และรวมกันได้ 7","D":"เพิ่มผลรวมเป็น 7 โดยเก็บจำนวนของแต่ละคำไว้เท่าเดิม"},"why":"คำสุดท้ายมีจำนวนใหม่เป็น 1 และผลรวมเพิ่มจาก 4 เป็น 4 + 3 = 7 เพราะบวกหนึ่งให้ทุกคำ","feedback":{"A":"add-one smoothing แบบนี้บวกหนึ่งให้ทั้งสามคำ ตัวหารจึงต้องรวมส่วนที่เพิ่มทุกคำ","B":"ขนาด vocabulary คือจำนวนที่เพิ่มเข้าไป ให้รวมกับจำนวน token เดิมเป็น 4 + 3","D":"จำนวนของแต่ละคำต้องเพิ่มขึ้นด้วย คำสุดท้ายเปลี่ยนจาก 0 เป็น 1"}},"en":{"prompt":"A class has counts [3,1,0]. With add-one smoothing on all three words, why does the last word have probability 1/7?","choices":{"A":"Add one only to the last word, then divide by the original token total","B":"Add one to every count, then divide by the vocabulary size","C":"The new counts are [4,2,1], which sum to 7","D":"Increase the total to 7 while keeping every original count"},"why":"The last word’s new count is 1. Adding one to each word raises the total from 4 to 4 + 3 = 7.","feedback":{"A":"This add-one rule adds to all three words. Include all three additions in the denominator.","B":"The vocabulary size is the amount added. Combine it with the original token count to get 4 + 3.","D":"All the counts increase as well. The last count goes from 0 to 1."}}}],"terms":[{"en":"prior probability","heard":"—","th":"ความน่าจะเป็นก่อนเห็นหลักฐาน (prior)","explain":"สัดส่วนของคลาสก่อนทราบผลเซนเซอร์ เช่น 10/1,000","slide":"w08-c01"},{"en":"base rate","heard":"—","th":"อัตราฐาน","explain":"สัดส่วนของเหตุการณ์ในกลุ่มทั้งหมดก่อนนำหลักฐานมาพิจารณา","slide":"w08-c01"},{"en":"conditional probability","heard":"—","th":"ความน่าจะเป็นแบบมีเงื่อนไข","explain":"ความน่าจะเป็นเมื่อทราบข้อมูลหนึ่งแล้ว ใช้กลุ่มที่ตรงตามเงื่อนไขเป็นตัวหาร","slide":"w08-c02"},{"en":"likelihood","heard":"—","th":"ความน่าจะเป็นของหลักฐานเมื่อทราบคลาส (likelihood)","explain":"ความถี่ของข้อมูลที่สังเกตได้ภายในคลาส เช่น 8/10 ในกลุ่มตรวจซ้ำ","slide":"w08-c02"},{"en":"posterior probability","heard":"—","th":"ความน่าจะเป็นหลังเห็นหลักฐาน (posterior)","explain":"ความน่าจะเป็นของคลาสภายในกลุ่มที่พบหลักฐาน เช่น 8/107 ในกลุ่มที่ถูกแจ้งเตือน","slide":"w08-c02"},{"en":"Bayes’ rule","heard":"—","th":"กฎของเบย์","explain":"คูณ likelihood กับ prior แล้วหารด้วยความน่าจะเป็นรวมของหลักฐาน","slide":"w08-c03"},{"en":"labeled training data","heard":"—","th":"ข้อมูลฝึกที่มีป้ายกำกับ","explain":"ตัวอย่างฝึกที่ทราบคลาส ใช้นับสัดส่วนคลาสและความถี่ของหลักฐาน","slide":"w08-c05"},{"en":"Naive Bayes","heard":"—","th":"Naive Bayes","explain":"ตัวจำแนกที่คูณ prior กับ likelihood ของแต่ละคุณลักษณะภายในคลาส","slide":"w08-c06"},{"en":"class score","heard":"—","th":"คะแนนของคลาส","explain":"ผลคูณ prior และ likelihood ใช้เปรียบเทียบคลาสก่อน normalize","slide":"w08-c06"},{"en":"conditional independence","heard":"—","th":"ความเป็นอิสระแบบมีเงื่อนไข","explain":"สมมติฐานว่าภายในคลาสเดียวกัน การทราบค่าคุณลักษณะหนึ่งไม่เปลี่ยนความน่าจะเป็นของอีกคุณลักษณะ","slide":"w08-c06"},{"en":"normalization","heard":"—","th":"การปรับให้ผลรวมเป็นหนึ่ง","explain":"หารคะแนนของแต่ละคลาสด้วยผลรวมคะแนนเมื่อผลรวมมากกว่าศูนย์","slide":"w08-c07"},{"en":"training vocabulary","heard":"—","th":"ชุดคำศัพท์จากข้อมูลฝึก","explain":"รายการคำและลำดับคอลัมน์ที่ใช้ร่วมกันทั้งตอนฝึกและตอนทำนาย","slide":"w08-c09"},{"en":"bag of words","heard":"—","th":"ถุงคำ (bag of words)","explain":"เวกเตอร์ที่เก็บจำนวนคำแต่ละคำโดยไม่เก็บตำแหน่งของคำ","slide":"w08-c09"},{"en":"add-one smoothing","heard":"—","th":"การปรับจำนวนแบบบวกหนึ่ง","explain":"บวกหนึ่งให้ทุกคำใน vocabulary เพื่อให้คำที่ไม่พบมี likelihood มากกว่าศูนย์","slide":"w08-c11"},{"en":"TF–IDF","heard":"TF–IDF","th":"TF–IDF","explain":"น้ำหนักที่ใช้ความถี่ของคำในข้อความร่วมกับความแพร่หลายของคำนั้นในชุดฝึก","slide":"w08-c12"}]},{"week":9,"slug":"week-09-decision-tree","title":"Decision trees","slidesPdf":false,"built":true,"lessons":[{"id":"w09-title","title":"Decision trees","summary":""},{"id":"w09-c01","title":"A labeled report has inputs and an outcome","summary":""},{"id":"w09-c02","title":"Follow one report from root to leaf","summary":""},{"id":"w09-c03","title":"Two trees can fit the same records","summary":""},{"id":"w09-c04","title":"Entropy measures the mix of labels","summary":""},{"id":"w09-c05","title":"Compare what each split leaves behind","summary":""},{"id":"w09-c06","title":"Give the larger child its share","summary":""},{"id":"w09-c07","title":"Select the greatest reduction in entropy","summary":""},{"id":"w09-c08","title":"Grow only the branch that still needs work","summary":""},{"id":"w09-c09","title":"Gain ratio accounts for the number and sizes of branches","summary":""},{"id":"w09-c10","title":"Gini measures impurity on a different scale","summary":""},{"id":"w09-c11","title":"A larger tree can learn training quirks","summary":""},{"id":"w09-c12","title":"Read a fitted tree like a small program","summary":""},{"id":"w09-summary","title":"A tree makes two kinds of decisions","summary":""}],"checks":[{"id":"w09-q01","answer":"C","revisit":"w09-c02","th":{"prompt":"ต้นไม้ตัดสินใจต้นหนึ่งทดสอบที่ root ว่า “มีสัญญาณเตือนหรือไม่” (ใช่ → ตรวจซ้ำ) ถ้าไม่ใช่ จะทดสอบต่อว่า “ค่าที่อ่านได้ &gt; 5 หรือไม่” (ใช่ → ตรวจซ้ำ, ไม่ใช่ → ปกติ) ตัวอย่างที่ไม่มีสัญญาณเตือนและอ่านค่าได้ 5 พอดี จะไปถึง leaf ใด","choices":{"A":"ตรวจซ้ำ เพราะค่า 5 ถึงเกณฑ์ของการทดสอบ “ค่าที่อ่านได้ &gt; 5” แล้ว","B":"ตรวจซ้ำ เพราะตัวอย่างที่ไม่มีสัญญาณเตือนจะไปทางกิ่ง “ใช่” ของ root","C":"ปกติ เพราะทั้ง “มีสัญญาณเตือน” และ “ค่าที่อ่านได้ &gt; 5” เป็นเท็จ","D":"ไม่ถึง leaf ใดเลย เพราะค่าที่เท่ากับเกณฑ์ไม่มีกิ่งให้ไป"},"why":"ตัวอย่างไม่มีสัญญาณเตือน จึงไปทางกิ่ง “ไม่ใช่” ที่ root และเนื่องจาก 5 ไม่มากกว่า 5 จึงไปทาง “ไม่ใช่” อีกครั้งและถึง leaf “ปกติ”","feedback":{"A":"“&gt; 5” คือมากกว่าอย่างเดียว (strict) ค่า 5 ไม่มากกว่า 5 การทดสอบจึงเป็นเท็จ และตัวอย่างไปทางกิ่ง “ไม่ใช่”","B":"กิ่ง “ใช่” ของ root มีไว้สำหรับตัวอย่างที่มีสัญญาณเตือน ตัวอย่างนี้ไม่มี จึงไปทาง “ไม่ใช่” แล้วไปทดสอบค่าที่อ่านได้ต่อ","D":"ทุกการทดสอบมีผลลัพธ์สองทางเสมอ ทุกตัวอย่างจึงไปถึง leaf หนึ่งใบพอดี ค่าที่เท่ากับเกณฑ์ทำให้ “&gt; 5” เป็นเท็จ"}},"en":{"prompt":"A tree tests “Flag present?” at the root (Yes → Recheck). If No, it tests “Reading &gt; 5?” (Yes → Recheck, No → Routine). An unflagged sample reads exactly 5. Which leaf does it reach?","choices":{"A":"Recheck, because 5 meets the threshold of the “Reading &gt; 5” test","B":"Recheck, because an unflagged sample takes the root’s Yes branch","C":"Routine, because “Flag present” and “Reading &gt; 5” are both false","D":"It reaches no leaf, because a value equal to the threshold has no branch"},"why":"The sample has no flag, so it takes No at the root. 5 is not greater than 5, so it takes No again and reaches Routine.","feedback":{"A":"“&gt; 5” is a strict test. 5 is not greater than 5, so the test is false and the sample takes the No branch.","B":"The root’s Yes branch is for flagged samples. This sample is unflagged, so it goes to No and on to the reading test.","D":"Every test has two outcomes, so every sample reaches exactly one leaf. A value equal to the threshold makes “&gt; 5” false."}}},{"id":"w09-q02","answer":"A","revisit":"w09-c03","th":{"prompt":"ต้นไม้สองต้นทำนายรายงานในชุดฝึก (training set) ทั้งสี่ฉบับได้ถูกต้อง ต้นที่ 1 ใช้การทดสอบหนึ่งครั้งต่อรายงาน ส่วนต้นที่ 2 ใช้สองครั้ง ข้อใดถูกต้อง","choices":{"A":"ต้นที่ 1 เรียบง่ายและไล่ตามได้ง่ายกว่า แต่ทั้งสองต้นยังต้องทดสอบกับรายงานใหม่ที่ทราบคำตอบ","B":"ต้นที่ 1 รับประกันได้ว่าเป็นต้นไม้ที่เล็กที่สุดที่เป็นไปได้ จึงไม่ต้องตรวจสอบอะไรเพิ่ม","C":"ทั้งสองต้นจะทำงานกับรายงานใหม่ได้ดีเท่ากัน เพราะความแม่นยำบนชุดฝึกเท่ากัน","D":"ต้นที่ 2 จะทำนายรายงานใหม่ได้ดีกว่า เพราะการทดสอบที่มากกว่าเก็บข้อมูลได้มากกว่าเสมอ"},"why":"เมื่อทำนายชุดฝึกได้เหมือนกัน ต้นที่ใช้การทดสอบน้อยกว่าเรียบง่ายกว่าและน่าเลือกกว่า แต่ความแม่นยำบนชุดฝึกอย่างเดียวไม่ได้บอกว่าต้นไม้จะทำงานกับรายงานใหม่ได้ดีแค่ไหน","feedback":{"B":"การสร้างต้นไม้แบบ greedy เลือก split ที่ดี ณ แต่ละโหนด ไม่ได้รับประกันว่าจะได้ต้นที่เล็กที่สุด และต้นที่เล็กก็ยังต้องทดสอบกับข้อมูลใหม่","C":"ความแม่นยำบนชุดฝึกที่เท่ากันไม่ได้บอกอะไรเกี่ยวกับข้อมูลใหม่ ต้องใช้รายงานที่แยกไว้ (held-out) และทราบคำตอบจึงจะเห็นว่าต้นไม้ generalize ได้ดีแค่ไหน","D":"การทดสอบที่เพิ่มขึ้นอาจไปจำลักษณะเฉพาะของชุดฝึก (overfit) จึงไม่ได้ทำให้ทำนายข้อมูลใหม่ได้ดีขึ้นเสมอไป"}},"en":{"prompt":"Two trees predict all four training reports correctly. Tree 1 uses one test per report and Tree 2 uses two. Which statement is correct?","choices":{"A":"Tree 1 is simpler to trace, but both trees still need testing on new labeled reports","B":"Tree 1 is guaranteed to be the smallest possible tree, so no further check is needed","C":"Both trees will do equally well on new reports, because their training accuracy is equal","D":"Tree 2 will predict new reports better, because more tests always capture more information"},"why":"With the same training predictions, the tree with fewer tests is simpler and preferred. Training accuracy alone does not show how a tree will do on new reports.","feedback":{"B":"Greedy tree growing picks a good split at each node without guaranteeing the smallest tree, and a small tree still needs testing on new data.","C":"Equal training accuracy says nothing about new data. Only held-out reports with known labels show how well each tree generalizes.","D":"Extra tests can fit quirks of the training rows (overfitting), so they do not always improve predictions on new reports."}}},{"id":"w09-q03","answer":"B","revisit":"w09-c05","th":{"prompt":"รายงาน A–D มีสองฉบับที่ต้องตรวจซ้ำ (A, B) และสองฉบับที่ปกติ (C, D) การแบ่งตามสัญญาณเตือนได้กลุ่ม {A, B} และ {C, D} ส่วนการแบ่งตามกะเช้าได้ {A, C} และ {B, D} ทั้งสองแบบได้กลุ่มละสองฉบับ ทำไมการแบ่งตามสัญญาณเตือนจึงลดความไม่แน่นอนได้มากกว่า","choices":{"A":"การแบ่งตามสัญญาณเตือนได้กลุ่มที่ใหญ่กว่า entropy ของแต่ละกลุ่มจึงมีน้ำหนักมากกว่า","B":"แต่ละกลุ่มของสัญญาณเตือนมีคลาสเดียว ส่วนแต่ละกลุ่มของกะเช้ามีคลาสละหนึ่งฉบับ","C":"สัญญาณเตือนอยู่คอลัมน์แรกของตาราง จึงได้ information gain มากกว่าตามกฎ","D":"กะเช้าลดความไม่แน่นอนได้มากกว่า แต่เลือกสัญญาณเตือนเพราะวัดได้ง่ายกว่า"},"why":"กลุ่มของสัญญาณเตือนเป็นกลุ่มบริสุทธิ์ (pure) entropy ถ่วงน้ำหนักจึงเป็น 0 และได้ information gain 1 บิต ส่วนกลุ่มของกะเช้าผสมกัน 50–50 entropy ถ่วงน้ำหนักยังเป็น 1 บิต จึงได้ gain 0","feedback":{"A":"ทั้งสองแบบแบ่งเป็นกลุ่มละสองฉบับเท่ากัน ขนาดและน้ำหนักของกลุ่มจึงเท่ากัน สิ่งที่ต่างกันคือการผสมกันของคลาสในแต่ละกลุ่ม","C":"ลำดับคอลัมน์ไม่มีผล ต้นไม้เปรียบเทียบตัวเลือกจาก entropy ที่เหลือหลังแบ่ง ซึ่งเป็น 0 บิตสำหรับสัญญาณเตือนและ 1 บิตสำหรับกะเช้า","D":"การแบ่งตามกะเช้าทำให้แต่ละกลุ่มผสมกันเท่าๆ กัน entropy ถ่วงน้ำหนักเป็น 1 บิต information gain จึงเป็น 0 ส่วนสัญญาณเตือนได้ gain เต็ม 1 บิต"}},"en":{"prompt":"Reports A and B are Recheck, and C and D are Routine. Splitting on Flag gives {A, B} and {C, D}. Splitting on Morning gives {A, C} and {B, D}. Both make two groups of two. Why does Flag remove more uncertainty?","choices":{"A":"Flag makes larger groups, so each group’s entropy carries more weight","B":"Each Flag group holds one class, while each Morning group holds one report of each class","C":"Flag is the first column in the table, so it gets the larger information gain by rule","D":"Morning removes more uncertainty, but Flag is preferred because it is easier to measure"},"why":"Flag’s groups are pure, so their weighted entropy is 0 and the gain is 1 bit. Morning’s groups are 50–50, so their weighted entropy stays at 1 bit and the gain is 0.","feedback":{"A":"Both splits make two groups of two, so the group sizes and weights are identical. The difference is the mix of labels inside each group.","C":"Column order has no effect. A tree compares candidates by the entropy they leave: 0 bits for Flag and 1 bit for Morning.","D":"Morning leaves each group evenly mixed, with a weighted entropy of 1 bit, so its information gain is 0. Flag gains the full 1 bit."}}},{"id":"w09-q04","answer":"D","revisit":"w09-c06","th":{"prompt":"รายงานแปดฉบับแบ่งเป็นตรวจซ้ำสี่ฉบับและปกติสี่ฉบับ (entropy ของโหนดแม่ = 1 บิต) การแบ่งครั้งหนึ่งส่งตรวจซ้ำ 2 ฉบับไปทางซ้าย และส่งตรวจซ้ำ 2 ฉบับกับปกติ 4 ฉบับไปทางขวา entropy ของโหนดลูกขวาประมาณ 0.918 บิต information gain ของการแบ่งนี้เท่ากับเท่าใด","choices":{"A":"ประมาณ 0.541 บิต","B":"ประมาณ 0.689 บิต","C":"ประมาณ 0.082 บิต","D":"ประมาณ 0.311 บิต"},"why":"entropy ถ่วงน้ำหนักที่เหลือคือ (2/8) × 0 + (6/8) × 0.918 ≈ 0.689 บิต ดังนั้น information gain = 1 − 0.689 ≈ 0.311 บิต","feedback":{"A":"คำตอบนี้เฉลี่ยโหนดลูกสองโหนดเท่ากัน คือ 1 − (0 + 0.918)/2 ต้องถ่วงน้ำหนักแต่ละโหนดลูกตามสัดส่วนจำนวนรายงาน คือ 2/8 และ 6/8","B":"0.689 คือ entropy ถ่วงน้ำหนักที่เหลือหลังแบ่ง ต้องนำไปลบออกจาก 1 บิตของโหนดแม่ก่อนจึงได้ information gain","C":"คำตอบนี้ลบด้วย entropy ของโหนดลูกขวาโดยตรง คือ 1 − 0.918 โดยไม่คูณน้ำหนัก 6/8"}},"en":{"prompt":"Eight reports are four Recheck and four Routine (parent entropy 1 bit). A split sends 2 Recheck left, and 2 Recheck and 4 Routine right. The right child’s entropy is about 0.918 bits. What is the information gain?","choices":{"A":"About 0.541 bits","B":"About 0.689 bits","C":"About 0.082 bits","D":"About 0.311 bits"},"why":"The weighted remainder is (2/8) × 0 + (6/8) × 0.918 ≈ 0.689 bits, so the gain is 1 − 0.689 ≈ 0.311 bits.","feedback":{"A":"This averages the two children equally: 1 − (0 + 0.918)/2. Weight each child by its share of the reports, 2/8 and 6/8.","B":"0.689 is the weighted entropy left after the split. Subtract it from the parent’s 1 bit to get the information gain.","C":"This subtracts the right child’s entropy directly, 1 − 0.918, without its 6/8 weight."}}},{"id":"w09-q05","answer":"C","revisit":"w09-c09","th":{"prompt":"สำหรับรายงาน A–D การแบ่งตามสัญญาณเตือนได้สองกิ่ง กิ่งละสองฉบับ ส่วนการแบ่งตามรหัสตัวอย่าง (ID) ได้สี่กิ่ง กิ่งละหนึ่งฉบับ ทั้งสองแบบได้ information gain 1 บิต gain ratio ของทั้งสองแบบเท่ากับเท่าใด","choices":{"A":"สัญญาณเตือน ½ และ ID 1 เพราะทุกกิ่งของ ID เป็นกลุ่มบริสุทธิ์","B":"เท่ากับ 1 ทั้งคู่ เพราะ information gain เท่ากัน","C":"สัญญาณเตือน 1 และ ID ½ เพราะ entropy ของขนาดกิ่งของ ID เท่ากับ 2 บิต","D":"สัญญาณเตือน 1 และ ID 2 เพราะ ID สร้างกิ่งมากกว่าสองเท่า"},"why":"สัญญาณเตือนมีสองกิ่งขนาดเท่ากัน entropy ของขนาดกิ่ง (split information) จึงเป็น 1 บิต ได้ 1/1 = 1 ส่วน ID มีสี่กิ่ง กิ่งละหนึ่งฉบับ ได้ 2 บิต จึงได้ 1/2 = ½ gain ratio จึงลงโทษการแบ่งที่สร้างกิ่งเล็กๆ จำนวนมาก","feedback":{"A":"ค่าสลับกัน gain ratio หารด้วย entropy ของขนาดกิ่ง ซึ่งของ ID มากกว่า ID จึงได้ค่าน้อยกว่า","B":"gain ratio ต้องหารด้วย entropy ของขนาดกิ่งด้วย ซึ่งเป็น 1 บิตสำหรับสัญญาณเตือนและ 2 บิตสำหรับ ID gain ที่เท่ากันจึงให้ ratio ต่างกัน","D":"คำตอบนี้คูณด้วย entropy ของขนาดกิ่ง แต่ gain ratio ต้องหาร ID จึงได้ 1/2 = ½"}},"en":{"prompt":"On reports A–D, Flag makes two branches of two reports, and sample ID makes four branches of one. Both have an information gain of 1 bit. What are their gain ratios?","choices":{"A":"Flag ½ and ID 1, because every ID branch is pure","B":"Both 1, because their information gains are equal","C":"Flag 1 and ID ½, because ID’s branch-size entropy is 2 bits","D":"Flag 1 and ID 2, because ID creates twice as many branches"},"why":"Flag’s two equal branches have a branch-size entropy (split information) of 1 bit, so 1/1 = 1. ID’s four single-report branches have 2 bits, so 1/2 = ½. Gain ratio penalizes splits into many tiny branches.","feedback":{"A":"The values are swapped. Gain ratio divides by the branch-size entropy, which is larger for ID, so ID gets the smaller ratio.","B":"Gain ratio also divides by the branch-size entropy: 1 bit for Flag and 2 bits for ID. Equal gains therefore give different ratios.","D":"This multiplies by the branch-size entropy. Gain ratio divides by it, so ID gets 1/2 = ½."}}},{"id":"w09-q06","answer":"A","revisit":"w09-c10","th":{"prompt":"โหนดหนึ่งมีสองคลาส คือตรวจซ้ำและปกติ ในสัดส่วน 50–50 โหนดนี้มี entropy 1 บิต และ Gini impurity 0.5 ค่าทั้งสองบอกอะไร","choices":{"A":"ทั้งสองค่าเป็นค่าสูงสุดของเกณฑ์นั้น โหนดนี้จึงผสมกันมากที่สุดเท่าที่โหนดสองคลาสจะเป็นได้","B":"Gini มองว่าโหนดนี้ผสมกันเพียงครึ่งเดียวของที่ entropy มอง สองเกณฑ์จึงขัดแย้งกัน","C":"ค่า entropy ผิด เพราะเกณฑ์วัด impurity มีค่าเกิน 0.5 ไม่ได้","D":"โหนดนี้บริสุทธิ์ เพราะ entropy เท่ากับ 1 หมายถึงมีคลาสเดียวทั้งโหนด"},"why":"เมื่อมีสองคลาส entropy สูงสุดที่ 1 บิต และ Gini สูงสุดที่ 1 − (0.5² + 0.5²) = 0.5 ทั้งคู่เกิดที่สัดส่วน 50–50 เมื่อเปรียบเทียบ split ต่างๆ ให้ใช้เกณฑ์เดียวกันทั้งหมด เพราะสเกลต่างกัน","feedback":{"B":"entropy และ Gini ใช้สเกลต่างกัน คือ 0 ถึง 1 บิต และ 0 ถึง 0.5 ในกรณีนี้ทั้งสองบอกตรงกันว่าผสมกันมากที่สุด","C":"entropy ของสองคลาสมีค่าตั้งแต่ 0 ถึง 1 บิต ค่าสูงสุด 0.5 เป็นของ Gini เท่านั้น","D":"โหนดบริสุทธิ์มี entropy เท่ากับ 0 ไม่ใช่ 1 entropy 1 บิตหมายถึงสองคลาสผสมกันเท่าๆ กัน"}},"en":{"prompt":"A node holds Recheck and Routine reports 50–50. Its entropy is 1 bit and its Gini impurity is 0.5. What do these values show?","choices":{"A":"Both are the maximum of their own measure, so the node is as mixed as a two-class node can be","B":"Gini rates the node half as mixed as entropy does, so the two measures disagree","C":"The entropy is wrong, because impurity measures cannot be larger than 0.5","D":"The node is pure, because an entropy of 1 means a single class fills the node"},"why":"With two classes, entropy peaks at 1 bit and Gini at 1 − (0.5² + 0.5²) = 0.5, both at a 50–50 mix. Compare candidate splits with one criterion, because the scales differ.","feedback":{"B":"Entropy and Gini use different scales, 0 to 1 bit and 0 to 0.5. Here both say the same thing: the node is as mixed as possible.","C":"Two-class entropy runs from 0 to 1 bit. The maximum of 0.5 belongs to Gini only.","D":"A pure node has an entropy of 0, not 1. An entropy of 1 bit means the two classes are evenly mixed."}}},{"id":"w09-q07","answer":"B","revisit":"w09-c11","th":{"prompt":"ต้นไม้ลึก 4 ชั้นได้ความแม่นยำ 100% บนชุดฝึก แต่ได้ 65% บนชุดตรวจสอบ (validation set) ส่วนต้นไม้ลึก 2 ชั้นได้ 90% และ 85% ตามลำดับ ควรเลือกต้นไม้ต้นใด และ pre-pruning กับ post-pruning ต่างกันอย่างไร","choices":{"A":"ลึก 4 ชั้น เพราะทำนายชุดฝึกได้ถูกทั้งหมด การ pruning จำเป็นเฉพาะเมื่อความแม่นยำบนชุดฝึกต่ำ","B":"ลึก 2 ชั้น โดย pre-pruning จำกัดการเติบโตระหว่างสร้างต้นไม้ ส่วน post-pruning ตัดกิ่งออกหลังต้นไม้โตเต็มที่แล้ว","C":"ลึก 2 ชั้น โดย pre-pruning ตัดกิ่งออกหลังต้นไม้โตเต็มที่แล้ว ส่วน post-pruning จำกัดการเติบโตระหว่างสร้างต้นไม้","D":"ต้นใดก็ได้ เพราะความแม่นยำบนชุดตรวจสอบวัดสิ่งเดียวกับความแม่นยำบนชุดฝึก"},"why":"ต้นลึก 2 ชั้นทำได้ดีกว่าบนข้อมูลที่แยกไว้ (85% เทียบกับ 65%) จึงคาดว่าจะ generalize ได้ดีกว่า pre-pruning หยุดการเติบโตตั้งแต่ระหว่างสร้าง เช่น จำกัดความลึก ส่วน post-pruning ปล่อยให้ต้นไม้โตก่อนแล้วจึงตัดกิ่ง","feedback":{"A":"ความแม่นยำบนชุดฝึกที่สมบูรณ์แต่ความแม่นยำบนชุดตรวจสอบต่ำกว่า คือสัญญาณของ overfitting ซึ่งเป็นกรณีที่ pruning มีไว้แก้","C":"นิยามสลับกัน “pre” ทำงานก่อนหรือระหว่างการเติบโต เช่น จำกัดความลึก ส่วน “post” ตัดแต่งต้นไม้ที่โตเต็มที่แล้ว","D":"ชุดตรวจสอบไม่ได้ใช้ในการฝึก จึงใช้ประมาณประสิทธิภาพกับข้อมูลใหม่ได้ ความแม่นยำบนชุดฝึกบอก overfitting ไม่ได้"}},"en":{"prompt":"A depth-4 tree scores 100% on training reports but 65% on validation reports. A depth-2 tree scores 90% and 85%. Which tree should you keep, and how do pre-pruning and post-pruning differ?","choices":{"A":"Depth 4, because it fits every training report; pruning is needed only when training accuracy is low","B":"Depth 2; pre-pruning limits growth while the tree is built, and post-pruning removes branches after it is grown","C":"Depth 2; pre-pruning removes branches after the tree is grown, and post-pruning limits growth while it is built","D":"Either tree, because validation accuracy measures the same thing as training accuracy"},"why":"Depth 2 does better on held-out reports (85% against 65%), so it should generalize better. Pre-pruning stops growth early, for example with a depth cap. Post-pruning grows the tree first and then cuts branches.","feedback":{"A":"Perfect training accuracy with weaker validation accuracy is the sign of overfitting, which is exactly what pruning addresses.","C":"The definitions are swapped. “Pre” acts before or during growth, such as a depth cap. “Post” trims a fully grown tree.","D":"Validation reports were not used for training, so they estimate performance on new data. Training accuracy alone cannot reveal overfitting."}}}],"terms":[{"en":"decision tree","heard":"ต้นไม้ตัดสินใจ, decision tree","th":"ต้นไม้ตัดสินใจ","explain":"โมเดลที่ถามคำถามทีละข้อ แล้วส่งตัวอย่างไปตามกิ่งจนได้คำทำนาย","slide":"w09-c02"},{"en":"attribute, feature","heard":"แอตทริบิวต์, ฟีเจอร์","th":"คุณลักษณะ","explain":"ข้อมูลนำเข้าที่ใช้ทดสอบ เช่น สัญญาณเตือนหรือค่าที่อ่านได้","slide":"w09-c01"},{"en":"class","heard":"คลาส","th":"คลาส","explain":"คำตอบที่ต้นไม้ต้องทำนาย เช่น ตรวจซ้ำหรือปกติ","slide":"w09-c01"},{"en":"training data","heard":"เทรน, training","th":"ข้อมูลฝึก","explain":"ข้อมูลที่ทราบคำตอบและใช้สร้างต้นไม้","slide":"w09-c01"},{"en":"root node","heard":"รูทโหนด","th":"โหนดราก","explain":"โหนดแรกที่ทุกตัวอย่างต้องผ่าน","slide":"w09-c02"},{"en":"branch","heard":"กิ่ง","th":"กิ่ง","explain":"ผลลัพธ์หนึ่งทางของการทดสอบที่โหนด","slide":"w09-c02"},{"en":"leaf","heard":"leaf","th":"โหนดใบ","explain":"ปลายทางของเส้นทางที่ให้คำทำนาย","slide":"w09-c02"},{"en":"greedy","heard":"greedy","th":"ใช้คำภาษาอังกฤษ","explain":"เลือก split ที่ดีที่สุด ณ โหนดปัจจุบัน โดยไม่รับประกันว่าจะได้ต้นไม้ที่เล็กที่สุด","slide":"w09-c03"},{"en":"entropy","heard":"เอนโทรปี, entropy","th":"เอนโทรปี","explain":"ความไม่แน่นอนของคลาสในกลุ่ม หน่วยเป็นบิต กลุ่มบริสุทธิ์มีค่า 0","slide":"w09-c04"},{"en":"split","heard":"แบ่ง, split","th":"การแบ่ง","explain":"การแยกตัวอย่างตามผลการทดสอบหนึ่งครั้ง","slide":"w09-c05"},{"en":"pure","heard":"เพียว","th":"บริสุทธิ์","explain":"กลุ่มที่มีคลาสเดียว","slide":"w09-c05"},{"en":"information gain","heard":"information, เกน","th":"ใช้คำภาษาอังกฤษ","explain":"entropy ของโหนดแม่ลบด้วย entropy ถ่วงน้ำหนักของโหนดลูก","slide":"w09-c07"},{"en":"gain ratio","heard":"ratio","th":"ใช้คำภาษาอังกฤษ","explain":"information gain หารด้วย entropy ของขนาดกิ่ง (split information)","slide":"w09-c09"},{"en":"Gini impurity","heard":"จีนี่, impurity","th":"ใช้คำภาษาอังกฤษ","explain":"1 − Σp² มีค่า 0 เมื่อบริสุทธิ์ และสูงสุด 0.5 เมื่อสองคลาสผสมกันเท่าๆ กัน","slide":"w09-c10"},{"en":"overfitting","heard":"overfit, overfitting","th":"ใช้คำภาษาอังกฤษ","explain":"ต้นไม้จำรายละเอียดเฉพาะของข้อมูลฝึก จนทำนายข้อมูลใหม่ได้แย่ลง","slide":"w09-c11"},{"en":"validation set","heard":"validation","th":"ชุดข้อมูลตรวจสอบ","explain":"ข้อมูลที่ทราบคำตอบแต่ไม่ได้ใช้ฝึก ใช้เลือกขนาดของต้นไม้","slide":"w09-c11"},{"en":"pre-pruning, post-pruning","heard":"pruning","th":"ใช้คำภาษาอังกฤษ","explain":"pre-pruning หยุดการเติบโตระหว่างสร้าง ส่วน post-pruning ตัดกิ่งหลังต้นไม้โตแล้ว","slide":"w09-c11"}]},{"week":10,"slug":"week-10-unsupervised-learning-and-clustering","title":"Clustering and dimensionality reduction","slidesPdf":true,"built":true,"lessons":[{"id":"w10-title","title":"Clustering and dimensionality reduction","summary":""},{"id":"w10-c01","title":"One site can have a group and a coordinate","summary":""},{"id":"w10-c02","title":"Assign each site to its nearest center","summary":""},{"id":"w10-c03","title":"The mean moves between sites","summary":""},{"id":"w10-c04","title":"Units can change the nearest neighbor","summary":""},{"id":"w10-c05","title":"More centers make smaller groups possible","summary":""},{"id":"w10-c06","title":"Linkage defines the next merge","summary":""},{"id":"w10-c07","title":"A horizontal cut selects a grouping","summary":""},{"id":"w10-c08","title":"Rotate an axis to capture the most variation","summary":""},{"id":"w10-c09","title":"A direction has coefficients. A site has a score.","summary":""},{"id":"w10-c10","title":"Read the fraction of variance retained","summary":""},{"id":"w10-c11","title":"t-SNE maps local neighbors","summary":""},{"id":"w10-c12","title":"The field job determines what you need","summary":""},{"id":"w10-summary","title":"Choose the comparison, then check the readings","summary":""}],"checks":[{"id":"w10-q01","answer":"C","revisit":"w10-c01","th":{"prompt":"แผนที่สองฉบับใช้เลขกลุ่มต่างกัน แต่สถานีที่อยู่ด้วยกันในแผนที่หนึ่งยังอยู่ด้วยกันในอีกแผนที่ สิ่งใดเปลี่ยนไป","choices":{"A":"ค่าที่วัดได้ของแต่ละสถานี","B":"จำนวนสถานีในแต่ละกลุ่ม","C":"เลขที่ใช้เรียกแต่ละกลุ่ม","D":"คู่สถานีที่อยู่กลุ่มเดียวกัน"},"why":"เลขกลุ่มเป็นชื่อที่ใช้เรียกกลุ่ม การเปลี่ยนเลขโดยคงสมาชิกเดิมไว้ให้ผลการจัดกลุ่มเหมือนเดิม","feedback":{"A":"การเปลี่ยนเลขกลุ่มไม่เปลี่ยนค่าที่วัดได้ของสถานี","B":"ทุกกลุ่มยังมีสมาชิกชุดเดิม จึงมีจำนวนสถานีเท่าเดิม","D":"คู่สถานีที่อยู่ด้วยกันยังเหมือนเดิม เปลี่ยนเฉพาะชื่อกลุ่ม"}},"en":{"prompt":"Two maps use different group numbers, but the same sites stay together. What changed?","choices":{"A":"The measurements at each site","B":"The number of sites in each group","C":"The numbers used to name the groups","D":"Which pairs of sites share a group"},"why":"A group number is a label. Renaming the groups leaves the same sites together.","feedback":{"A":"Renaming a group leaves the site readings unchanged.","B":"Each group still contains the same sites and therefore has the same size.","D":"The same pairs remain together. The group labels changed."}}},{"id":"w10-q02","answer":"A","revisit":"w10-c03","th":{"prompt":"ใน K-Means สถานีมีค่าที่ 0 กับ 2 ทำไมจุดศูนย์กลางของกลุ่มจึงอยู่ที่ 1 ได้","choices":{"A":"ค่าเฉลี่ยของสมาชิกอยู่ที่ 1 และให้ผลรวมระยะทางกำลังสองต่ำสุด","B":"จุดศูนย์กลางต้องตรงกับสถานีหนึ่งแห่ง และ 1 คือค่าที่ปัดเศษแล้ว","C":"จุดศูนย์กลางคือผลรวมของสมาชิกหารด้วยจำนวนกลุ่มทั้งหมด","D":"จุดศูนย์กลางเลือกจากสถานีที่อยู่ไกลที่สุดจากกลุ่ม"},"why":"ค่าเฉลี่ยคือ (0 + 2)/2 = 1 เมื่ออยู่ที่ 1 ผลรวมระยะทางกำลังสองเป็น 1 + 1 = 2 เทียบกับ 4 เมื่ออยู่ที่ 0","feedback":{"B":"centroid เป็นค่าเฉลี่ยของพิกัด จึงอยู่ระหว่างตำแหน่งที่วัดได้","C":"ให้หารด้วยจำนวนสมาชิกในกลุ่มนั้น กลุ่มนี้มีสมาชิกสองสถานี","D":"การอัปเดต centroid ใช้ค่าเฉลี่ยของสมาชิกในกลุ่ม"}},"en":{"prompt":"In K-Means, sites are at 0 and 2. Why can their center sit at 1?","choices":{"A":"The member mean is 1 and minimizes the sum of squared distances","B":"The center must be a site, and 1 is the rounded reading","C":"The center is the sum of member values divided by the number of groups","D":"The center is the site farthest from the group"},"why":"The mean is (0 + 2)/2 = 1. The squared distances sum to 1 + 1 = 2 there, versus 4 at center 0.","feedback":{"B":"A centroid is an average of coordinates and can lie between measured values.","C":"Divide by the number of members in this group, which is two.","D":"A centroid update uses the mean of the sites assigned to its group."}}},{"id":"w10-q03","answer":"D","revisit":"w10-c04","th":{"prompt":"หลังปรับค่าการนำไฟฟ้าและอุณหภูมิให้เป็นมาตรฐาน สถานีที่ใกล้ที่สุดเปลี่ยนไป เพราะอะไร","choices":{"A":"การปรับมาตรฐานเปลี่ยนค่าที่เครื่องมือวัดจริง","B":"การปรับมาตรฐานคูณระยะทางทุกคู่ด้วยตัวเลขเดียวกัน","C":"การปรับมาตรฐานจัดกลุ่มสถานีตามชื่อก่อนวัดระยะทาง","D":"การหารแต่ละตัวแปรด้วย SD ของตัวเองเปลี่ยนส่วนที่ตัวแปรนั้นมีต่อระยะทาง"},"why":"ผลต่างแต่ละตัวแปรถูกหารด้วย SD ของตัวเอง ค่าที่วัดจริงคงเดิม แต่สัดส่วนที่ใช้คำนวณระยะเปลี่ยนได้","feedback":{"A":"ค่าที่วัดยังเหมือนเดิม ขั้นตอนนี้เปลี่ยนสเกลที่ใช้เปรียบเทียบ","B":"แต่ละตัวแปรใช้ SD ของตัวเอง คู่สถานีที่ต่างกันคนละตัวแปรจึงได้รับผลไม่เท่ากัน","C":"การคำนวณนี้ใช้ค่าการนำไฟฟ้าและอุณหภูมิ ชื่อสถานีใช้ระบุตัวอย่าง"}},"en":{"prompt":"After standardizing conductivity and temperature, the nearest site changes. Why can that happen?","choices":{"A":"Standardization changes the original instrument readings","B":"Standardization multiplies all distances by one common factor","C":"Standardization groups sites by name before measuring distance","D":"Dividing each feature by its own SD changes its contribution to distance"},"why":"Each feature difference is divided by its own SD. The original readings stay the same, but distance contributions can change.","feedback":{"A":"The observed readings stay the same. The comparison uses a different scale.","B":"The SD differs by feature, so pairs that differ on different features can be affected differently.","C":"The calculation uses conductivity and temperature. Site names identify the samples."}}},{"id":"w10-q04","answer":"B","revisit":"w10-c05","th":{"prompt":"สถานีสี่แห่งให้ inertia เป็น 0 เมื่อ k = 4 เหตุใดวิศวกรอาจเลือก k = 2","choices":{"A":"k = 2 ให้ inertia ต่ำกว่า k = 4","B":"k = 2 ลด inertia ได้มากและยังรวมสถานีให้ใช้แผนเก็บตัวอย่างร่วมกันได้","C":"k = 4 ใช้ไม่ได้เมื่อจำนวนกลุ่มเท่ากับจำนวนสถานี","D":"กราฟ elbow รับประกันว่า k = 2 เป็นค่าที่ดีที่สุดสำหรับทุกชุดข้อมูล"},"why":"inertia ลดจาก 68 ที่ k = 1 เป็น 4 ที่ k = 2 ส่วน k = 4 ให้ศูนย์ด้วยการให้ศูนย์กลางของตัวเองแก่ทุกสถานี","feedback":{"A":"ในตัวอย่างนี้ k = 2 ให้ 4 และ k = 4 ให้ 0","C":"ให้หนึ่งศูนย์กลางต่อสถานีได้ แต่จะไม่ได้กลุ่มที่มีสถานีอยู่ร่วมกัน","D":"elbow ช่วยชี้ค่าที่ควรลอง ผลขึ้นกับข้อมูลและงานที่ต้องทำ"}},"en":{"prompt":"Four sites give zero inertia at k = 4. Why might an engineer still choose k = 2?","choices":{"A":"k = 2 has lower inertia than k = 4","B":"k = 2 captures most of the drop and gives sites shared sampling groups","C":"k = 4 is invalid when the number of groups equals the number of sites","D":"An elbow chart guarantees k = 2 is best for every dataset"},"why":"Inertia falls from 68 at k = 1 to 4 at k = 2. At k = 4 it reaches zero by giving every site its own center.","feedback":{"A":"Here k = 2 gives 4 and k = 4 gives 0.","C":"One center per site is possible, but then no sites share a group.","D":"An elbow suggests a candidate. The choice depends on the data and the job."}}},{"id":"w10-q05","answer":"C","revisit":"w10-c06","related":"w10-c07","th":{"prompt":"สถานีที่มีค่า 0 กับ 2 รวมกลุ่มแล้ว เมื่อตัด dendrogram ที่ความสูง 7 ถ้าเปรียบเทียบ single กับ complete สถานีค่า 8 จะอยู่กลุ่มเดียวกันในวิธีใด","choices":{"A":"ทั้ง single และ complete","B":"เฉพาะ complete","C":"เฉพาะ single","D":"ทั้ง single และ complete ยังแยกสถานี 8 ไว้"},"why":"single ใช้ระยะที่ใกล้ที่สุดคือ 6 จึงรวมก่อนถึงรอยตัด ส่วน complete ใช้ระยะที่ไกลที่สุดคือ 8 จึงยังแยกอยู่","feedback":{"A":"complete รวมที่ 8 ซึ่งอยู่สูงกว่ารอยตัด","B":"single ใช้ 6 และ complete ใช้ 8 จึงมีเพียง single ที่อยู่ต่ำกว่ารอยตัด","D":"สำหรับ single จุด 8 อยู่ห่างจุด 2 เพียง 6 จึงรวมก่อนถึงรอยตัด"}},"en":{"prompt":"Sites 0 and 2 have merged. At cut height 7, which method joins site 8, single or complete linkage?","choices":{"A":"Both single and complete","B":"Complete only","C":"Single only","D":"Neither single nor complete"},"why":"Single uses the nearest distance, 6, which falls below the cut. Complete uses the farthest distance, 8, above the cut.","feedback":{"A":"Complete joins at 8, above the cut.","B":"Single uses 6 and complete uses 8. Only single falls below the cut.","D":"Under single linkage the gap from 8 to 2 is 6, so the merge occurs below the cut."}}},{"id":"w10-q06","answer":"A","revisit":"w10-c08","related":"w10-c10","th":{"prompt":"PCA สองแกนเก็บความแปรปรวนได้ 90% ตัวเลขนี้บอกอะไรเกี่ยวกับแหล่งมลพิษ","choices":{"A":"บอกสัดส่วนความแปรปรวนที่เก็บไว้ ส่วนแหล่งมลพิษต้องตรวจจากหลักฐานอื่น","B":"ยืนยันว่าแหล่งมลพิษสองแห่งเป็นสาเหตุของความแปรปรวน","C":"บอกว่า 90% ของสถานีอยู่ใกล้แหล่งมลพิษ","D":"บอกว่า PCA ระบุชนิดมลพิษได้ถูกต้อง 90%"},"why":"90% คือสัดส่วนความแปรปรวนของตัวแปรที่นำมาวิเคราะห์ซึ่งสองแกนเก็บไว้ การสรุปแหล่งมลพิษต้องใช้ข้อมูลภาคสนามเพิ่มเติม","feedback":{"B":"จำนวนองค์ประกอบหลักเป็นจำนวนทิศทางที่ใช้สรุปข้อมูล","C":"ตัวหารคือความแปรปรวนรวมของข้อมูล จึงไม่ได้คำนวณจากจำนวนสถานีใกล้แหล่งมลพิษ","D":"ค่านี้มาจากสัดส่วนความแปรปรวน ไม่มีการนับคำทำนายที่ถูกต้อง"}},"en":{"prompt":"Two PCA components retain 90% of variance. What does this tell us about pollution sources?","choices":{"A":"It measures retained spread. Identifying a source takes other evidence","B":"It confirms two pollution sources cause the spread","C":"It shows that 90% of sites are near a source","D":"It gives PCA 90% accuracy at identifying pollutant types"},"why":"90% is the fraction of the selected features’ variance preserved by the two axes. A source claim needs additional field evidence.","feedback":{"B":"The number of components counts the directions used to summarize the data.","C":"The denominator is the data’s total variance. It does not count stations near a source.","D":"This value comes from a variance ratio, with no count of correct predictions."}}},{"id":"w10-q07","answer":"D","revisit":"w10-c11","related":"w10-c12","th":{"prompt":"ในภาพ t-SNE สองภาพ สี่สถานียังเป็นเพื่อนบ้านกัน แต่ย้ายไปคนละมุม ควรตรวจข้อมูลอะไรต่อ","choices":{"A":"ระยะทางจริงจากกลุ่มหนึ่งไปยังอีกกลุ่มจากแกนในภาพ","B":"พื้นที่จริงของกลุ่มสถานีจากขนาดของกลุ่มจุด","C":"ทิศทางการไหลของน้ำจากมุมที่กลุ่มย้ายไป","D":"ค่าที่วัดได้จริงของทั้งสี่สถานีเพื่อดูว่าคล้ายกันด้านใด"},"why":"การเป็นเพื่อนบ้านกันซ้ำชี้ว่าควรกลับไปเปรียบเทียบค่าที่วัด ตำแหน่งและระยะบนแผนภาพไม่มีหน่วยทางกายภาพ","feedback":{"A":"ระยะระหว่างกลุ่มในภาพไม่มีหน่วยระยะทางจริง ให้ดูค่าที่วัดหรือพิกัดภาคสนาม","B":"ขนาดกลุ่มจุดไม่ใช่ขนาดพื้นที่ภาคสนาม จึงควรตรวจข้อมูลเดิม","C":"แกนของ t-SNE ไม่มีความหมายเป็นทิศทางการไหล"}},"en":{"prompt":"Four sites stay neighbors in two t-SNE views, but move to a different corner. What would you inspect next?","choices":{"A":"Physical distances between islands using the plot axes","B":"Physical footprint from the size of the plotted island","C":"Flow direction from the corner the island moved toward","D":"The four sites’ measured profiles to see how they are similar"},"why":"The recurring neighborhood suggests checking the measured profiles. Positions and distances on the map carry no physical units.","feedback":{"A":"Distances between islands have no physical units. Use readings or field coordinates for those comparisons.","B":"Island size does not measure the area covered by the sites. Check the underlying data.","C":"t-SNE axes do not represent flow direction."}}}],"terms":[{"en":"cluster","heard":"—","th":"กลุ่ม","explain":"ชุดสถานีที่ถูกจัดให้อยู่ด้วยกันตามเกณฑ์ความคล้าย","slide":"w10-c01"},{"en":"projection","heard":"—","th":"การฉายข้อมูล","explain":"การแทนข้อมูลด้วยพิกัดในปริภูมิใหม่","slide":"w10-c01"},{"en":"centroid","heard":"—","th":"จุดศูนย์กลางกลุ่ม","explain":"ค่าเฉลี่ยพิกัดของสมาชิกกลุ่มใน K-Means","slide":"w10-c02"},{"en":"Euclidean distance","heard":"—","th":"ระยะทางแบบยูคลิด","explain":"รากที่สองของผลรวมกำลังสองของผลต่างแต่ละพิกัด","slide":"w10-c02"},{"en":"inertia","heard":"—","th":"ผลรวมระยะทางกำลังสองภายในกลุ่ม","explain":"ผลรวมระยะทางกำลังสองจากแต่ละจุดถึง centroid ของกลุ่มตนเอง","slide":"w10-c03"},{"en":"standardization","heard":"—","th":"การปรับให้เป็นมาตรฐาน","explain":"ลบค่าเฉลี่ยและหารด้วยส่วนเบี่ยงเบนมาตรฐานแยกตามตัวแปร","slide":"w10-c04"},{"en":"elbow","heard":"—","th":"จุดศอก","explain":"ตำแหน่งบนกราฟที่การเพิ่ม k เริ่มลด inertia ได้น้อยลง","slide":"w10-c05"},{"en":"silhouette","heard":"—","th":"silhouette","explain":"คะแนนตั้งแต่ −1 ถึง 1 ที่เปรียบเทียบความแน่นภายในกลุ่มกับความแยกจากกลุ่มอื่น","slide":"w10-c05"},{"en":"adjusted Rand index (ARI)","heard":"—","th":"ดัชนี Rand แบบปรับแก้","explain":"เปรียบเทียบการจัดกลุ่มสองชุดโดยปรับการตรงกันที่อาจเกิดจากความบังเอิญ","slide":"w10-c05"},{"en":"linkage","heard":"—","th":"เกณฑ์วัดระยะระหว่างกลุ่ม","explain":"กติกาเลือกว่าจะใช้ระยะใดเมื่อรวมกลุ่มแบบลำดับชั้น","slide":"w10-c06"},{"en":"dendrogram","heard":"—","th":"แผนผังต้นไม้แสดงการรวมกลุ่ม","explain":"กิ่งและความสูงแสดงว่ากลุ่มใดรวมกันและรวมที่ระดับใด","slide":"w10-c07"},{"en":"principal component","heard":"—","th":"องค์ประกอบหลัก","explain":"ทิศทางที่ PCA เลือกเพื่อจับความแปรปรวนตามลำดับ","slide":"w10-c08"},{"en":"component score","heard":"—","th":"คะแนนบนองค์ประกอบหลัก","explain":"พิกัดมีเครื่องหมายของสถานีหลังฉายลงบนแกน PCA","slide":"w10-c09"},{"en":"explained variance ratio","heard":"—","th":"สัดส่วนความแปรปรวนที่อธิบายได้","explain":"ความแปรปรวนบนแกนที่เลือกหารด้วยความแปรปรวนรวม","slide":"w10-c10"},{"en":"t-SNE","heard":"—","th":"t-SNE","explain":"วิธีสร้างแผนภาพมิติต่ำเพื่อสำรวจเพื่อนบ้านจากข้อมูลเดิม","slide":"w10-c11"},{"en":"perplexity","heard":"—","th":"perplexity","explain":"ค่าที่ควบคุมขนาดเพื่อนบ้านโดยประมาณในข้อมูลเดิม","slide":"w10-c11"}]},{"week":11,"slug":"week-11-neural-networks","title":"Dense neural networks","slidesPdf":true,"built":true,"lessons":[{"id":"w11-title","title":"Dense neural networks","summary":""},{"id":"w11-c01","title":"Learn a pattern that survives new readings","summary":""},{"id":"w11-c02","title":"Multiply, add the bias, then activate","summary":""},{"id":"w11-c03","title":"Count one bias per output neuron","summary":""},{"id":"w11-c04","title":"A hidden activation can bend a boundary","summary":""},{"id":"w11-c05","title":"Softmax turns scores into class probabilities","summary":""},{"id":"w11-c06","title":"Cross-entropy follows the true class","summary":""},{"id":"w11-c07","title":"A numeric reading needs a numeric error","summary":""},{"id":"w11-c08","title":"Backpropagation computes the gradient","summary":""},{"id":"w11-c09","title":"The learning rate sets the step size","summary":""},{"id":"w11-c10","title":"One epoch uses all training examples","summary":""},{"id":"w11-c11","title":"Regularization changes how the network learns","summary":""},{"id":"w11-c12","title":"Use validation to select a checkpoint","summary":""},{"id":"w11-summary","title":"Trace the prediction, then trace the learning","summary":""}],"checks":[{"id":"w11-q01","answer":"B","revisit":"w11-c03","th":{"prompt":"ชั้น dense ที่มี 3 อินพุตและ 2 นิวรอน (มี bias) รับข้อมูลอากาศพร้อมกันสี่รายการ ชั้นนี้ต้องเรียนรู้พารามิเตอร์กี่ตัว","choices":{"A":"6 ตัว เพราะเรียนรู้เฉพาะน้ำหนัก ส่วน bias คงที่","B":"8 ตัว เพราะนิวรอนทั้งสองมีน้ำหนัก 3 ตัวและ bias 1 ตัว","C":"32 ตัว เพราะต้องเก็บพารามิเตอร์ 8 ตัวซ้ำสำหรับข้อมูลแต่ละรายการ","D":"24 ตัว เพราะข้อมูลแต่ละรายการต้องมีน้ำหนัก 3×2 ของตัวเอง"},"why":"แต่ละนิวรอนมีน้ำหนัก 3 ตัวและ bias 1 ตัว จึงได้ (3 + 1) × 2 = 8 ข้อมูลทั้งสี่รายการใช้พารามิเตอร์ 8 ตัวชุดเดียวกัน ขนาด batch เปลี่ยนแค่จำนวนเอาต์พุต (รายการละ 2 ค่า)","feedback":{"A":"bias ก็ต้องเรียนรู้เช่นกัน นับ bias หนึ่งตัวต่อนิวรอนเอาต์พุต: น้ำหนัก 6 + bias 2 = 8","C":"ขนาด batch ไม่ได้คูณจำนวนพารามิเตอร์ ข้อมูลทุกรายการใช้ค่า 8 ตัวชุดเดิม","D":"ข้อมูลทั้งสี่รายการใช้เมทริกซ์น้ำหนักร่วมกัน ขนาด batch เปลี่ยนจำนวนเอาต์พุต ไม่ได้เปลี่ยนจำนวนน้ำหนัก"}},"en":{"prompt":"A 3→2 dense layer with biases receives four weather records at once. How many parameters does it learn?","choices":{"A":"6, because only the weights are learned and the biases stay fixed","B":"8, because each of the two neurons has three weights and one bias","C":"32, because the eight parameters are stored again for each of the four records","D":"24, because each of the four records needs its own 3×2 weights"},"why":"Each neuron has 3 weights and 1 bias, so (3 + 1) × 2 = 8. All four records share those same 8 values; the batch only changes how many outputs are computed (2 per record).","feedback":{"A":"Biases are learned too. Count one bias per output neuron: 6 weights + 2 biases = 8.","C":"The batch size does not multiply the parameters. Every record reuses the same 8 values.","D":"The four records share one weight matrix. Batch size changes the number of outputs, not the number of weights."}}},{"id":"w11-q02","answer":"D","revisit":"w11-c04","th":{"prompt":"ชั้น dense สองชั้นต่อกัน แต่ละชั้นคำนวณเพียงผลรวมถ่วงน้ำหนักกับ bias และไม่มี activation คั่นระหว่างชั้น เส้นแบ่งกลุ่มที่ได้เป็นแบบใด","choices":{"A":"เส้นโค้ง เพราะการมีสองชั้นเพิ่มความยืดหยุ่นเสมอ","B":"เส้นที่หักมุมหนึ่งครั้ง เพราะแต่ละชั้นเพิ่มมุมหนึ่งมุม","C":"เส้นแบบใดก็ได้ ถ้าแต่ละชั้นมีนิวรอนมากพอ","D":"เส้นตรงเท่านั้น เพราะสองชั้นรวมกันเป็นผลรวมถ่วงน้ำหนักกับ bias ชุดเดียว"},"why":"แทนชั้นแรกลงในชั้นที่สองจะได้ W₂(W₁x + b₁) + b₂ = (W₂W₁)x + (W₂b₁ + b₂) ซึ่งเป็น affine map เดียว ต้องมี activation ที่ไม่เป็นเชิงเส้นอย่าง ReLU เส้นแบ่งจึงจะหักได้","feedback":{"A":"เมื่อไม่มี activation ชั้นที่เพิ่มไม่ได้เพิ่มความยืดหยุ่น เพราะสองชั้นคูณรวมกันเป็นชั้นเดียว","B":"มุมหักเกิดจาก activation ที่ไม่เป็นเชิงเส้นอย่าง ReLU ไม่ได้เกิดจากการซ้อนผลรวมถ่วงน้ำหนัก","C":"ถึงจะเพิ่มนิวรอน ชั้นที่เป็น affine ล้วนก็ยังรวมเป็น affine map เดียว เส้นแบ่งจึงยังเป็นเส้นตรง"}},"en":{"prompt":"Two stacked dense layers use only weighted sums and biases, with no activation between them. What kind of boundary can they draw?","choices":{"A":"A curved boundary, because two layers always add flexibility","B":"A boundary with one bend, because each layer adds one corner","C":"Any boundary, given enough neurons in each layer","D":"Only a straight boundary, because the two layers combine into one weighted sum plus bias"},"why":"Substituting the first layer into the second gives W₂(W₁x + b₁) + b₂ = (W₂W₁)x + (W₂b₁ + b₂), one affine map. A nonlinear hidden activation such as ReLU is what lets the boundary bend.","feedback":{"A":"Without an activation the extra layer adds no flexibility: the two maps multiply into one.","B":"Corners come from a nonlinear activation such as ReLU, not from stacking weighted sums.","C":"More neurons in purely affine layers still give one affine map overall, so the boundary stays straight."}}},{"id":"w11-q03","answer":"A","revisit":"w11-c06","th":{"prompt":"โมเดลจำแนกระดับคุณภาพอากาศทายถูกทั้งสองครั้ง ครั้งแรกให้ความน่าจะเป็นของระดับที่ถูก 0.6 ครั้งที่สองให้ 0.9 ครั้งใดมี cross-entropy loss ต่ำกว่า","choices":{"A":"ครั้งที่ให้ 0.9 เพราะ −ln 0.9 ≈ 0.105 เทียบกับ −ln 0.6 ≈ 0.511","B":"ครั้งที่ให้ 0.6 เพราะ −ln 0.6 ≈ 0.511 เป็น loss ที่น้อยกว่า","C":"เท่ากัน เพราะทั้งสองครั้งทายระดับที่ถูก","D":"ครั้งที่ให้ 0.9 เพราะ loss เท่ากับ 1 − 0.9 = 0.1"},"why":"cross-entropy ของคลาสจริงหนึ่งคลาสคือ −ln(p_true) ซึ่งลดลงเมื่อความน่าจะเป็นของคลาสที่ถูกเพิ่มขึ้น: −ln 0.9 ≈ 0.105 และ −ln 0.6 ≈ 0.511","feedback":{"B":"0.511 เป็นค่าที่มากกว่า ยิ่งมั่นใจในคลาสที่ถูกมาก loss ยิ่งต่ำ","C":"ความแม่นยำเท่ากัน แต่ cross-entropy ให้รางวัลกับความมั่นใจในคลาสที่ถูกด้วย loss จึงต่างกัน","D":"loss คือ −ln(p_true) ไม่ใช่ 1 − p ในข้อนี้ −ln 0.9 ≈ 0.105"}},"en":{"prompt":"A classifier picks the correct band twice, giving it probability 0.6 one time and 0.9 the other. Which prediction has the lower cross-entropy loss?","choices":{"A":"The 0.9 prediction: −ln 0.9 ≈ 0.105, against −ln 0.6 ≈ 0.511","B":"The 0.6 prediction, because −ln 0.6 ≈ 0.511 is the smaller loss","C":"They are equal, because both predictions pick the correct band","D":"The 0.9 prediction, because its loss is 1 − 0.9 = 0.1"},"why":"Cross-entropy for one true class is −ln(p_true). It falls as the probability of the true class rises: −ln 0.9 ≈ 0.105 and −ln 0.6 ≈ 0.511.","feedback":{"B":"0.511 is the larger number. More confidence in the true class means a lower loss.","C":"Accuracy is equal, but cross-entropy also rewards confidence in the true class, so the losses differ.","D":"The loss is −ln(p_true), not 1 − p. Here −ln 0.9 ≈ 0.105."}}},{"id":"w11-q04","answer":"C","revisit":"w11-c07","th":{"prompt":"รายงานสองฉบับใช้ค่าความคลาดเคลื่อนกำลังสองชุดเดียวกัน คือ 4, 1 และ 9 ฉบับหนึ่งรายงาน loss เท่ากับ 14 อีกฉบับรายงานประมาณ 4.67 เพราะอะไร","choices":{"A":"ฉบับหนึ่งยกกำลังสองค่าความคลาดเคลื่อนซ้ำสองครั้ง","B":"ฉบับหนึ่งใช้ค่าสัมบูรณ์ของความคลาดเคลื่อนแทนกำลังสอง","C":"ฉบับแรกใช้ผลรวม (SSE) ส่วนฉบับที่สองใช้ค่าเฉลี่ย (MSE = 14 ÷ 3)","D":"ฉบับที่สองรวม bias เข้าไปจึงทำให้ loss ลดลง"},"why":"4 + 1 + 9 = 14 คือผลรวมความคลาดเคลื่อนกำลังสอง (SSE) เมื่อหารด้วยจำนวน 3 ค่าจะได้ค่าเฉลี่ย (MSE) 14/3 ≈ 4.67 จึงต้องดูวิธีรวมและจำนวนค่าก่อนเปรียบเทียบ loss","feedback":{"A":"ถ้ายกกำลังสองซ้ำจะได้ 16, 1 และ 81 ทั้งสองฉบับใช้ค่ากำลังสองชุดเดียวกัน ต่างกันแค่วิธีรวม","B":"ค่าสัมบูรณ์ 2, 1 และ 3 รวมกันได้ 6 ซึ่งไม่ตรงกับทั้งสองค่า ทั้งสองฉบับใช้ค่ากำลังสอง","D":"bias เป็นส่วนของโมเดล ไม่ใช่ส่วนของ loss ความต่างอยู่ที่การใช้ผลรวมกับค่าเฉลี่ย"}},"en":{"prompt":"Two reports use the same squared errors, 4, 1 and 9. One reports a loss of 14 and the other about 4.67. Why?","choices":{"A":"One report squared the errors twice","B":"One report used absolute errors instead of squared errors","C":"The first sums the terms (SSE); the second averages them (MSE = 14 ÷ 3)","D":"The second report included a bias term that lowers the loss"},"why":"4 + 1 + 9 = 14 is the sum of squared errors. Dividing by the 3 terms gives the mean squared error, 14/3 ≈ 4.67. Check the reduction and the number of terms before comparing losses.","feedback":{"A":"Squaring twice would give 16, 1 and 81. Both reports use the same squared errors; only the reduction differs.","B":"The absolute errors 2, 1 and 3 sum to 6, which is neither value. Both reports use squared errors.","D":"A bias belongs to the model, not to the loss. The difference is sum versus mean."}}},{"id":"w11-q05","answer":"B","revisit":"w11-c08","th":{"prompt":"เมื่อทำ backpropagation น้ำหนักที่มีค่า 2 ได้เกรเดียนต์ +3 และอัตราการเรียนรู้ (learning rate) เท่ากับ 0.1 ขั้นตอนใดเปลี่ยนค่าน้ำหนัก และได้ค่าใหม่เท่าใด","choices":{"A":"backpropagation เปลี่ยนน้ำหนักเองเป็น 2 + 0.1 × 3 = 2.3","B":"ขั้นตอน gradient descent ของ optimizer: 2 − 0.1 × 3 = 1.7","C":"ขั้นตอนของ optimizer: 2 − 3 = −1 เพราะใช้เกรเดียนต์เต็มค่า","D":"forward pass ทำให้น้ำหนักเป็น 2 × 0.1 = 0.2"},"why":"backpropagation คำนวณเกรเดียนต์เท่านั้น จากนั้น optimizer ปรับน้ำหนักในทิศตรงข้ามกับเกรเดียนต์: w ใหม่ = w − learning rate × เกรเดียนต์ = 2 − 0.1 × 3 = 1.7","feedback":{"A":"backpropagation คำนวณความชันแต่ไม่ได้เปลี่ยนน้ำหนัก และ gradient descent ต้องลบ ไม่ใช่บวก","C":"learning rate ย่อขนาดก้าว: 0.1 × 3 = 0.3 ไม่ใช่ 3 เต็ม","D":"forward pass ใช้น้ำหนักปัจจุบันคำนวณคำทำนายและ loss ไม่ได้ปรับน้ำหนัก"}},"en":{"prompt":"Backpropagation gives a weight of 2 a gradient of +3. The learning rate is 0.1. Which step changes the weight, and what is the new value?","choices":{"A":"Backpropagation itself changes the weight to 2 + 0.1 × 3 = 2.3","B":"The optimizer’s gradient-descent step: 2 − 0.1 × 3 = 1.7","C":"The optimizer’s step: 2 − 3 = −1, because the gradient is applied in full","D":"The forward pass, which makes the weight 2 × 0.1 = 0.2"},"why":"Backpropagation only computes the gradient. The optimizer then moves against it: new w = w − learning rate × gradient = 2 − 0.1 × 3 = 1.7.","feedback":{"A":"Backpropagation computes the slope but does not change the weight, and gradient descent subtracts the step instead of adding it.","C":"The learning rate scales the step: 0.1 × 3 = 0.3, not the full 3.","D":"The forward pass uses the current weight to compute a prediction and a loss; it does not update the weight."}}},{"id":"w11-q06","answer":"D","revisit":"w11-c11","th":{"prompt":"dropout ปิดนิวรอนในชั้นซ่อนหนึ่งตัวในการฝึกหนึ่งรอบ น้ำหนักของนิวรอนนั้นเป็นอย่างไร และตอนประเมินผลใช้นิวรอนนี้หรือไม่","choices":{"A":"น้ำหนักถูกลบทิ้ง และตอนประเมินใช้เครือข่ายที่เล็กลง","B":"น้ำหนักถูกตั้งเป็นศูนย์ แล้วตอนประเมินจึงใช้นิวรอนนี้อีกครั้ง","C":"น้ำหนักยังอยู่ แต่ตอนประเมินใช้หน้ากากสุ่มชุดเดิม","D":"เอาต์พุตของนิวรอนถูกปิดเฉพาะรอบนั้น น้ำหนักยังอยู่ และตอนประเมินใช้เครือข่ายครบทุกนิวรอน"},"why":"dropout ปิดค่าเอาต์พุตของนิวรอนเฉพาะในรอบฝึกนั้น น้ำหนักยังเป็นส่วนของโมเดล และตอนประเมินตามปกติจะปิด dropout แล้วใช้นิวรอนครบทุกตัว","feedback":{"A":"dropout ไม่ได้ลบน้ำหนัก หน้ากากมีผลแค่รอบฝึกเดียว","B":"น้ำหนักยังคงค่าเดิม มีเพียงเอาต์พุตของนิวรอนที่เป็นศูนย์ในรอบนั้น","C":"ตอนประเมินไม่ใช้หน้ากากสุ่ม จะปิด dropout และใช้เครือข่ายเต็ม"}},"en":{"prompt":"Dropout switches off a hidden unit in one training step. What happens to that unit’s weights, and is the unit used at evaluation?","choices":{"A":"Its weights are deleted, and evaluation uses the smaller network","B":"Its weights are reset to zero, and evaluation uses the unit again","C":"Its weights stay, but evaluation keeps the same random mask","D":"Its output is masked for that step only; its weights stay, and evaluation uses the full network"},"why":"Dropout masks the unit’s activation in that training step. Its weights remain part of the model, and standard evaluation turns dropout off and uses every unit.","feedback":{"A":"Dropout does not delete weights. The mask lasts for one training step only.","B":"The weights keep their values; only the unit’s output is set to zero for that step.","C":"Evaluation does not use a random mask. Dropout is switched off and the full network is used."}}},{"id":"w11-q07","answer":"A","revisit":"w11-c12","th":{"prompt":"loss ของชุดฝึกลดลงทั้งสามรอบ (epoch) แต่ loss ของชุดตรวจสอบเป็น 0.9, 0.7 และ 0.85 ควรเก็บโมเดลจากรอบใด และควรใช้ข้อมูลช่วงทดสอบเมื่อใด","choices":{"A":"รอบที่ 2 ที่ loss ของชุดตรวจสอบต่ำที่สุด และใช้ช่วงทดสอบหลังเลือกโมเดลแล้วเท่านั้น","B":"รอบที่ 3 ที่ loss ของชุดฝึกต่ำที่สุด และใช้ช่วงทดสอบเพื่อเลือกระหว่างรอบต่างๆ","C":"รอบที่ 1 เพราะ loss ของชุดตรวจสอบสูงที่สุด โมเดลจึง overfit น้อยที่สุด","D":"รอบที่ 2 แล้วปรับแต่งต่อบนช่วงทดสอบจนกว่า loss จะต่ำที่สุด"},"why":"loss ของชุดตรวจสอบต่ำที่สุดในรอบที่ 2 (0.7) จึงเก็บโมเดลรอบนั้น ส่วนข้อมูลช่วงทดสอบที่แยกไว้ใช้ประเมินโมเดลที่เลือกแล้วเพียงครั้งเดียว","feedback":{"B":"loss ของชุดฝึกที่ลดลงอย่างเดียวบอก overfitting ไม่ได้ และห้ามใช้ช่วงทดสอบในการเลือกโมเดล งานนั้นเป็นหน้าที่ของชุดตรวจสอบ","C":"loss ของชุดตรวจสอบที่สูงที่สุดคือรอบที่แย่ที่สุด ไม่ใช่รอบที่ปลอดภัยที่สุด ให้เลือกรอบที่ loss ของชุดตรวจสอบต่ำที่สุด","D":"การปรับแต่งบนช่วงทดสอบทำให้ช่วงทดสอบกลายเป็นชุดตรวจสอบ จึงไม่ใช่การประเมินสุดท้ายที่เป็นกลางอีกต่อไป"}},"en":{"prompt":"Training loss falls for three epochs, but validation loss is 0.9, 0.7, then 0.85. Which checkpoint would you keep, and when would you use the test period?","choices":{"A":"Epoch 2, with the lowest validation loss; use the test period only after choosing it","B":"Epoch 3, with the lowest training loss; use the test period to choose between epochs","C":"Epoch 1, because its validation loss is highest and the model is least overfitted","D":"Epoch 2, then keep tuning on the test period until its loss is lowest"},"why":"Validation loss is lowest at epoch 2 (0.7), so keep that checkpoint. The held-out test period evaluates the chosen model once, after selection.","feedback":{"B":"Falling training loss alone cannot show overfitting, and the test period must not be used for choosing; that is the job of the validation data.","C":"The highest validation loss marks the worst checkpoint, not the safest. Choose the lowest validation loss.","D":"Tuning on the test period turns it into validation data, so it no longer gives an unbiased final estimate."}}}],"terms":[{"en":"overfitting","heard":"โอเวอร์ฟิต","th":"ใช้คำภาษาอังกฤษ","explain":"โมเดลจำรายละเอียดของข้อมูลฝึกจนทำนายข้อมูลใหม่ได้แย่ลง","slide":"w11-c01"},{"en":"dense (fully connected) layer","heard":"เลเยอร์","th":"ใช้คำภาษาอังกฤษ","explain":"ชั้นที่ทุกอินพุตเชื่อมกับทุกนิวรอนเอาต์พุต","slide":"w11-c02"},{"en":"neuron","heard":"นิวร่อน","th":"นิวรอน","explain":"หน่วยที่คำนวณผลรวมถ่วงน้ำหนักบวก bias แล้วผ่าน activation","slide":"w11-c02"},{"en":"weight","heard":"เวท, เวต","th":"น้ำหนัก","explain":"ค่าที่คูณกับอินพุตแต่ละตัว และเรียนรู้ระหว่างฝึก","slide":"w11-c02"},{"en":"bias","heard":"—","th":"ใช้คำภาษาอังกฤษ","explain":"ค่าคงที่ที่บวกเพิ่มในแต่ละนิวรอน เรียนรู้เช่นเดียวกับน้ำหนัก","slide":"w11-c02"},{"en":"activation function","heard":"แอคติเวชัน","th":"ฟังก์ชันกระตุ้น","explain":"ฟังก์ชันหลังผลรวมถ่วงน้ำหนัก เช่น ReLU, sigmoid และ tanh","slide":"w11-c02"},{"en":"ReLU, sigmoid, tanh","heard":"ซิกมอย, แทนเอช","th":"ใช้คำภาษาอังกฤษ","explain":"ReLU = max(0, z); sigmoid บีบค่าเป็น 0 ถึง 1; tanh บีบค่าเป็น −1 ถึง 1","slide":"w11-c02"},{"en":"parameter","heard":"พารามิเตอร์","th":"พารามิเตอร์","explain":"น้ำหนักและ bias ที่โมเดลเรียนรู้ ชั้น 3→2 มี (3 + 1) × 2 = 8 ตัว","slide":"w11-c03"},{"en":"hidden layer","heard":"—","th":"ชั้นซ่อน","explain":"ชั้นระหว่างอินพุตกับเอาต์พุตที่เรียนรู้คุณลักษณะขั้นกลาง","slide":"w11-c04"},{"en":"softmax, logit","heard":"ซอฟต์แม็กซ์","th":"ใช้คำภาษาอังกฤษ","explain":"แปลงคะแนนดิบ (logit) เป็นความน่าจะเป็นที่รวมกันได้ 1","slide":"w11-c05"},{"en":"loss","heard":"ลอส","th":"ใช้คำภาษาอังกฤษ","explain":"ค่าที่วัดว่าคำทำนายพลาดจากค่าจริงเท่าใด","slide":"w11-c06"},{"en":"cross-entropy","heard":"—","th":"ใช้คำภาษาอังกฤษ","explain":"−ln(p_true) ลดลงเมื่อความน่าจะเป็นของคลาสที่ถูกเพิ่มขึ้น","slide":"w11-c06"},{"en":"squared error (SSE, MSE)","heard":"สแควร์เออเร่อ","th":"ความคลาดเคลื่อนกำลังสอง","explain":"SSE คือผลรวม ส่วน MSE คือค่าเฉลี่ยของความคลาดเคลื่อนกำลังสอง","slide":"w11-c07"},{"en":"gradient","heard":"เกรเดียน","th":"เกรเดียนต์","explain":"ความชันของ loss เทียบกับพารามิเตอร์แต่ละตัว","slide":"w11-c08"},{"en":"backpropagation","heard":"แบ็กพร็อพ","th":"ใช้คำภาษาอังกฤษ","explain":"การคำนวณเกรเดียนต์ย้อนกลับผ่านชั้นต่างๆ ด้วยกฎลูกโซ่","slide":"w11-c08"},{"en":"learning rate","heard":"เลิร์นนิ่งเรท","th":"อัตราการเรียนรู้","explain":"ตัวคูณที่กำหนดขนาดก้าวในการปรับน้ำหนัก","slide":"w11-c09"},{"en":"epoch, mini-batch","heard":"อีป็อก, มินิแบด","th":"ใช้คำภาษาอังกฤษ","explain":"หนึ่ง epoch ใช้ข้อมูลฝึกครบทุกตัว แบ่งเป็น mini-batch ซึ่งแต่ละชุดให้การปรับหนึ่งครั้ง","slide":"w11-c10"},{"en":"regularization (L1, L2)","heard":"—","th":"ใช้คำภาษาอังกฤษ","explain":"บทลงโทษที่บวกเพิ่มใน loss: L1 ใช้ผลรวมค่าสัมบูรณ์ L2 ใช้ผลรวมกำลังสองของน้ำหนัก","slide":"w11-c11"},{"en":"dropout","heard":"ดรอปเอาท์","th":"ใช้คำภาษาอังกฤษ","explain":"ปิดเอาต์พุตของนิวรอนแบบสุ่มระหว่างฝึก และใช้ครบทุกตัวตอนประเมิน","slide":"w11-c11"},{"en":"validation set, test set","heard":"เทสต์","th":"ชุดข้อมูลตรวจสอบ, ชุดข้อมูลทดสอบ","explain":"ชุดตรวจสอบใช้เลือก checkpoint ส่วนชุดทดสอบใช้ประเมินครั้งสุดท้าย","slide":"w11-c12"}]},{"week":12,"slug":"week-12-cnn","title":"Convolutional neural networks","slidesPdf":true,"built":true,"lessons":[{"id":"w12-title","title":"Convolutional neural networks","summary":""},{"id":"w12-c01","title":"Slide the same detector along the bank","summary":""},{"id":"w12-c02","title":"One patch produces one score","summary":""},{"id":"w12-c03","title":"Count the places a window fits","summary":""},{"id":"w12-c04","title":"Each filter writes a whole map","summary":""},{"id":"w12-c05","title":"Pool each channel separately","summary":""},{"id":"w12-c06","title":"Trace one output back to the original image","summary":""},{"id":"w12-c07","title":"Turn a stack of maps into a decision","summary":""},{"id":"w12-c08","title":"Batch normalization changes the scale of activations","summary":""},{"id":"w12-c09","title":"A 1 × 1 filter reads all channels at one pixel","summary":""},{"id":"w12-c10","title":"Recognize the architecture from its paths","summary":""},{"id":"w12-c11","title":"A residual block adds its shortcut","summary":""},{"id":"w12-c12","title":"Reuse an image model for canal inspection","summary":""},{"id":"w12-summary","title":"Read a CNN from window to decision","summary":""}],"checks":[{"id":"w12-q01","answer":"A","revisit":"w12-c01","th":{"prompt":"ในภาพโดรนของคลอง ขอบที่มีค่าพิกเซลเหมือนเดิมทุกประการปรากฏอีกครั้งไกลออกไปตามแนวตลิ่ง ทำไม filter ตัวเดียวจึงตอบสนองต่อทั้งสองบริเวณได้","choices":{"A":"filter เลื่อนไปทั่วภาพโดยใช้น้ำหนักชุดเดิมทุกตำแหน่ง หน้าต่างที่เหมือนกันจึงได้คะแนนเท่ากัน และถูกบันทึกไว้คนละตำแหน่งบน feature map","B":"โมเดลเรียนรู้ filter แยกหนึ่งชุดสำหรับแต่ละตำแหน่ง และบังเอิญที่สองชุดนั้นมีค่าเท่ากัน","C":"pooling ย้ายขอบที่สองกลับมาที่ตำแหน่งแรกก่อนที่ filter จะอ่าน","D":"filter อ่านทั้งภาพพร้อมกันและให้คะแนนเดียว จึงไม่สนใจว่าขอบอยู่ที่ใด"},"why":"convolution ใช้ filter ชุดเดียว (น้ำหนัก 9 ค่าและ bias 1 ค่า) ซ้ำทุกตำแหน่ง หน้าต่างสองบริเวณที่มีค่าพิกเซลเหมือนกันจึงให้ผลคูณแล้วบวกเท่ากัน ผลทั้งสองถูกเขียนลงคนละช่องของ feature map แผนที่จึงยังบอกได้ว่าขอบอยู่ที่ใด","feedback":{"B":"ตำแหน่งต่าง ๆ ไม่ได้มีน้ำหนักของตัวเอง การใช้น้ำหนักร่วมกัน (weight sharing) คือเหตุผลที่จำนวนพารามิเตอร์ไม่เพิ่มตามขนาดภาพ","C":"pooling สรุปค่าในหน้าต่างเล็ก ๆ ของ feature map หลัง convolution ไม่ได้ย้ายวัตถุในภาพก่อนที่ filter จะอ่าน","D":"filter อ่านทีละหน้าต่างขนาด 3×3 และให้คะแนนหนึ่งค่าต่อหนึ่งตำแหน่ง ผลลัพธ์จึงเป็นแผนที่ ไม่ใช่คะแนนเดียว"}},"en":{"prompt":"In a canal drone image, an edge with exactly the same pixel values appears again farther along the bank. Why can one filter respond to both places?","choices":{"A":"The filter slides across the image with the same weights at every position, so identical patches score the same, at different places in the feature map","B":"The model learns a separate filter for each position, and those two copies happen to be equal","C":"Pooling moves the second edge back to the first position before the filter reads it","D":"The filter reads the whole image at once and gives a single score, so where the edge sits does not matter"},"why":"Convolution reuses one filter (nine weights and one bias) at every position. Two patches with the same pixel values give the same multiply-and-sum, written to different cells of the feature map, so the map still shows where each edge is.","feedback":{"B":"Positions do not get their own weights. Sharing one set of weights is why the parameter count does not grow with the image size.","C":"Pooling summarizes small windows of a feature map after convolution. It does not move objects in the image before the filter reads it.","D":"The filter reads one 3×3 window at a time and gives one score per position, so the result is a map, not a single score."}}},{"id":"w12-q02","answer":"C","revisit":"w12-c03","th":{"prompt":"แถวพิกเซลยาว 5 ช่องเติม padding ข้างละ 1 ช่อง จึงมี 7 ช่อง หมายเลข 0–6 หน้าต่างกว้าง 3 ช่องเลื่อนด้วย stride 2 แถวนี้ให้เอาต์พุตกี่ค่า","choices":{"A":"2 ค่า เพราะหน้าต่างเริ่มที่ช่อง padding ไม่ได้","B":"4 ค่า เริ่มที่ช่อง 0, 2, 4 และ 6","C":"3 ค่า เริ่มที่ช่อง 0, 2 และ 4 ถ้าเริ่มที่ช่อง 6 ต้องใช้ช่อง 7 และ 8 ซึ่งไม่มีอยู่","D":"7 ค่า หนึ่งค่าต่อหนึ่งช่องหลังเติม padding"},"why":"floor((D + 2P − K)/s) + 1 = floor((5 + 2 − 3)/2) + 1 = 3 หน้าต่างที่เริ่มที่ 0, 2 และ 4 อยู่ในแถวครบทั้งสามช่อง จุดเริ่มถัดไปคือ 6 ต้องใช้ช่อง 6–8 จึงเกินขอบแถว","feedback":{"A":"ช่อง padding เป็นส่วนหนึ่งของแถวที่หน้าต่างวางทับได้ หน้าต่างแรกเริ่มที่ช่อง 0 ซึ่งเป็น padding คำตอบ 2 ค่าเป็นกรณีที่ไม่เติม padding (P = 0)","B":"หน้าต่างที่เริ่มที่ช่อง 6 ต้องใช้ช่อง 6, 7 และ 8 แต่แถวมีถึงช่อง 6 เท่านั้น นับเฉพาะหน้าต่างที่วางได้ครบ","D":"stride 2 ทำให้หน้าต่างข้ามทีละ 2 ช่อง และหน้าต่างกว้าง 3 ช่อง จำนวนเอาต์พุตจึงไม่เท่ากับจำนวนช่อง"}},"en":{"prompt":"A 5-pixel row with padding 1 on each side has seven cells, numbered 0–6. A width-3 window moves with stride 2. How many outputs does this row give?","choices":{"A":"2, because a window cannot start on a padding cell","B":"4, starting at cells 0, 2, 4 and 6","C":"3, starting at cells 0, 2 and 4; a start at 6 would need cells 7 and 8, which do not exist","D":"7, one for each cell after padding"},"why":"floor((D + 2P − K)/s) + 1 = floor((5 + 2 − 3)/2) + 1 = 3. Windows starting at 0, 2 and 4 fit inside the row; the next start, 6, would need cells 6–8 and runs past the end.","feedback":{"A":"Padding cells are part of the row the window can cover; the first window starts on padding cell 0. Two outputs is the answer without padding (P = 0).","B":"A window starting at 6 needs cells 6, 7 and 8, but the row ends at 6. Count only windows that fit completely.","D":"With stride 2 the window jumps two cells at a time, and it is three cells wide, so the outputs do not match the number of cells."}}},{"id":"w12-q03","answer":"B","revisit":"w12-c04","th":{"prompt":"ภาพ 5×5×1 ผ่าน filter ขนาด 3×3 สองตัว (stride 2, padding 1, bias ตัวละ 1 ค่า) ได้เอาต์พุต 3×3×2 = 18 ค่า ชั้นนี้มีพารามิเตอร์ที่เรียนรู้กี่ค่า","choices":{"A":"18 ค่า หนึ่งค่าต่อหนึ่งเอาต์พุต","B":"20 ค่า เพราะแต่ละ filter มีน้ำหนัก 3×3×1 = 9 ค่าและ bias 1 ค่า รวม 2 × 10","C":"180 ค่า เพราะเอาต์พุตแต่ละค่าใช้พารามิเตอร์ 10 ค่าของตัวเอง","D":"56 ค่า เพราะแต่ละ filter มีน้ำหนัก 3×3×3 = 27 ค่าและ bias 1 ค่า"},"why":"นับพารามิเตอร์ต่อ filter: น้ำหนัก K × K × C_in = 3 × 3 × 1 = 9 ค่า บวก bias 1 ค่า เป็น 10 ค่า filter สองตัวจึงมี 2 × (9 + 1) = 20 ค่า แต่ละ filter ใช้ 10 ค่าชุดเดิมซ้ำทั้ง 9 ตำแหน่งบนแผนที่ของตน","feedback":{"A":"18 คือจำนวนค่าเอาต์พุต (3×3×2) ไม่ใช่จำนวนค่าที่เรียนรู้ ค่าที่เรียนรู้คือน้ำหนักและ bias ของ filter","C":"ทุกตำแหน่งใช้ filter ร่วมกัน (weight sharing) จึงนับน้ำหนักแต่ละค่าเพียงครั้งเดียว ไม่นับซ้ำตามจำนวนเอาต์พุต","D":"27 ค่าใช้กับภาพสามช่องสัญญาณ เช่น RGB ภาพนี้มีช่องสัญญาณเดียว แต่ละ filter จึงลึก 1 และมีน้ำหนัก 9 ค่า"}},"en":{"prompt":"A 5×5×1 image goes through two 3×3 filters (stride 2, padding 1, one bias each), giving 3×3×2 = 18 outputs. How many learned parameters does the layer have?","choices":{"A":"18, one per output value","B":"20, because each filter has 3×3×1 = 9 weights and one bias: 2 × 10","C":"180, because each of the 18 outputs uses its own 10 parameters","D":"56, because each filter has 3×3×3 = 27 weights and one bias"},"why":"Count per filter: K × K × C_in = 3 × 3 × 1 = 9 weights plus one bias makes 10. Two filters give 2 × (9 + 1) = 20, and each filter reuses its 10 values at all nine positions of its map.","feedback":{"A":"18 is the number of output values (3×3×2), not of learned values. The learned values are the filters’ weights and biases.","C":"All positions share each filter’s weights, so each weight is counted once, not once per output.","D":"27 weights fit a three-channel input such as RGB. This image has one channel, so each filter is one deep, with 9 weights."}}},{"id":"w12-q04","answer":"D","revisit":"w12-c05","th":{"prompt":"หน้าต่าง 2×2 บน feature map มีค่า [0, 0; 0, 8] ข้อใดอธิบาย max pooling และ average pooling ของหน้าต่างนี้ได้ถูกต้อง","choices":{"A":"max pooling ให้ 2 และ average pooling ให้ 8","B":"ทั้งสองแบบให้ 8 เพราะ pooling เก็บค่าที่แรงที่สุดเสมอ","C":"max pooling ให้ 8 และ average pooling ให้ 2 โดยทั้งสองแบบมีน้ำหนักที่เรียนรู้ระหว่างฝึก","D":"max pooling ให้ 8 และ average pooling ให้ 8 ÷ 4 = 2 โดยไม่มีน้ำหนักที่ต้องเรียนรู้"},"why":"max pooling คืนค่าที่มากที่สุด คือ 8 จึงเก็บความสูงของยอดไว้ average pooling นำผลรวม 8 หารด้วย 4 ช่อง ได้ 2 ทั้งสองแบบเป็นกฎที่กำหนดไว้ตายตัว จึงไม่เพิ่มพารามิเตอร์","feedback":{"A":"สลับกัน ค่ามากที่สุดคือ 8 ส่วนค่าเฉลี่ยคือ (0 + 0 + 0 + 8) ÷ 4 = 2","B":"เฉพาะ max pooling ที่เก็บค่าที่มากที่สุด average pooling เฉลี่ยค่าทั้งสี่ช่อง จึงได้ 2","C":"ค่าถูกต้องแล้ว แต่ pooling ไม่มีน้ำหนักที่เรียนรู้ ทั้ง max และ average เป็นการคำนวณที่กำหนดไว้แล้ว"}},"en":{"prompt":"A 2×2 window of a feature map holds [0, 0; 0, 8]. Which statement about max pooling and average pooling of this window is correct?","choices":{"A":"Max pooling gives 2 and average pooling gives 8","B":"Both give 8, because pooling always keeps the strongest value","C":"Max pooling gives 8 and average pooling gives 2, and both have weights learned in training","D":"Max pooling gives 8 and average pooling gives 8 ÷ 4 = 2, with no weights to learn"},"why":"Max pooling returns the largest value, 8, so it keeps the peak’s height. Average pooling divides the total 8 by four cells, giving 2. Both are fixed rules, so they add no parameters.","feedback":{"A":"These are swapped. The largest value is 8; the mean is (0 + 0 + 0 + 8) ÷ 4 = 2.","B":"Only max pooling keeps the largest value. Average pooling averages all four cells, giving 2.","C":"The values are right, but pooling learns no weights. Max and average are both fixed calculations."}}},{"id":"w12-q05","answer":"A","revisit":"w12-c06","th":{"prompt":"ชั้น convolution 3×3 สองชั้นที่ใช้ stride 1 ทั้งคู่ ทำให้เอาต์พุตกลางภาพหนึ่งค่ามี receptive field 5×5 ถ้าเปลี่ยนเฉพาะ stride ของชั้นแรกเป็น 2 receptive field จะเป็นเท่าไร","choices":{"A":"7×7 เพราะชั้นที่สองอ่านสามช่องของชั้นแรก ซึ่งมีศูนย์กลางห่างกัน 2 พิกเซลในภาพต้นฉบับ: 3 + 2 + 2 = 7","B":"5×5 เท่าเดิม เพราะ stride เปลี่ยนแค่ขนาดเอาต์พุต","C":"10×10 เพราะ stride 2 ทำให้ receptive field เป็นสองเท่า","D":"9×9 เพราะแต่ละชั้นคูณความกว้างด้วยขนาด kernel คือ 3"},"why":"ในแต่ละแกน เอาต์พุตของชั้นที่สองอ่านสามช่องติดกันของชั้นแรก เมื่อชั้นแรกใช้ stride 2 ศูนย์กลางของสามช่องนั้นห่างกัน 2 พิกเซลในภาพต้นฉบับ หน้าต่างกว้าง 3 พิกเซลสามหน้าต่างจึงครอบคลุม 3 + 2 + 2 = 7 พิกเซล หรือใช้ r ← r + (K − 1) × j: 1 → 3 (แล้ว j = 2) → 3 + 2 × 2 = 7","feedback":{"B":"stride ของชั้นแรกทำให้ช่องที่อยู่ติดกันในชั้นแรกห่างกันมากขึ้นในภาพต้นฉบับ ชั้นที่สองจึงมองเห็นบริเวณที่กว้างขึ้นด้วย","C":"receptive field ไม่ได้เพิ่มเป็นสองเท่าทั้งหมด ระยะห่างที่เพิ่มขึ้นมีผลเฉพาะการเลื่อนของชั้นที่สอง: 3 + 2 × 2 = 7","D":"receptive field เพิ่มแบบบวก ไม่ใช่แบบคูณ แต่ละชั้นเพิ่ม (K − 1) × ระยะห่างของศูนย์กลางในขณะนั้น"}},"en":{"prompt":"Two 3×3 convolution layers, both stride 1, give an interior output a 5×5 receptive field. If only the first layer’s stride changes to 2, what is the receptive field?","choices":{"A":"7×7, because the second layer reads three first-layer cells whose centers are 2 input pixels apart: 3 + 2 + 2 = 7","B":"Still 5×5, because stride changes only the output size","C":"10×10, because stride 2 doubles the receptive field","D":"9×9, because each layer multiplies the span by the kernel size, 3"},"why":"Along each axis, a second-layer output reads three neighboring first-layer cells. With first stride 2 their centers sit 2 input pixels apart, so three width-3 windows cover 3 + 2 + 2 = 7 pixels. With r ← r + (K − 1) × j: 1 → 3 (then j = 2) → 3 + 2 × 2 = 7.","feedback":{"B":"The first stride also spreads neighboring first-layer cells farther apart in the input, so the second layer sees a wider area.","C":"The field does not simply double. The wider spacing affects only the second layer’s steps: 3 + 2 × 2 = 7.","D":"Receptive fields grow by addition, not multiplication. Each layer adds (K − 1) × the current center spacing."}}},{"id":"w12-q06","answer":"C","revisit":"w12-c08","th":{"prompt":"ช่องสัญญาณหนึ่งใน batch มีค่า [2, 2, 6, 6] (ค่าเฉลี่ย 4 ส่วนเบี่ยงเบนมาตรฐาน 2) หลัง BatchNorm ปรับให้เป็นค่ามาตรฐานแล้ว ข้อใดถูกต้อง","choices":{"A":"ค่าจะกระจายเป็นรูประฆัง (Gaussian) เสมอ เพราะ BatchNorm ทำให้ activation มีการแจกแจงแบบปกติ","B":"ค่าเป็น [−1, −1, 1, 1] และหลังใช้ scale 2 กับ shift 1 ที่เรียนรู้ จะกลายเป็นรูประฆัง","C":"ค่าเป็น [−1, −1, 1, 1] มีค่าเฉลี่ย 0 และส่วนเบี่ยงเบนมาตรฐาน 1 แต่ยังมีสองระดับเหมือนเดิม จึงไม่จำเป็นต้องเป็นรูประฆัง","D":"ค่าเป็น [−2, −2, 2, 2] เพราะ BatchNorm ลบค่าเฉลี่ยแต่ไม่หารด้วยส่วนเบี่ยงเบนมาตรฐาน"},"why":"(x − 4) ÷ 2 ให้ [−1, −1, 1, 1] ค่าเฉลี่ยเป็น 0 และส่วนเบี่ยงเบนมาตรฐานเป็น 1 แต่ยังมีสองยอดเหมือนข้อมูลเดิม BatchNorm กำหนดค่าเฉลี่ยและสเกล ไม่ได้กำหนดรูปร่างของการแจกแจง (ตัวอย่างนี้ไม่คิดค่า ε เล็ก ๆ ที่ใช้กันการหารด้วยศูนย์)","feedback":{"A":"คำว่า Gaussian ในสไลด์หน้า 25 กว้างเกินไป การลบค่าเฉลี่ยและหารด้วยส่วนเบี่ยงเบนมาตรฐานไม่เปลี่ยนรูปร่าง ข้อมูลสองระดับยังคงเป็นสองระดับ","B":"scale 2 และ shift 1 ให้ 2 × [−1, −1, 1, 1] + 1 = [−1, −1, 3, 3] ยังเป็นสองระดับ เพียงแต่ย้ายตำแหน่งและเปลี่ยนสเกล","D":"การปรับให้เป็นค่ามาตรฐานต้องหารด้วยส่วนเบี่ยงเบนมาตรฐานด้วย (x − 4) ÷ 2 จึงได้ ±1 ไม่ใช่ ±2"}},"en":{"prompt":"One channel in a batch holds [2, 2, 6, 6] (mean 4, standard deviation 2). After BatchNorm standardizes them, which statement is correct?","choices":{"A":"The values always form a bell curve, because BatchNorm makes activations Gaussian","B":"The values become [−1, −1, 1, 1], and the learned scale 2 and shift 1 then make them bell-shaped","C":"The values become [−1, −1, 1, 1]: mean 0 and standard deviation 1, but still two levels, so they need not form a bell curve","D":"The values become [−2, −2, 2, 2], because BatchNorm subtracts the mean but does not divide by the standard deviation"},"why":"(x − 4) ÷ 2 gives [−1, −1, 1, 1]: mean 0 and standard deviation 1, but still two peaks like the raw values. BatchNorm sets the mean and scale, not the shape of the distribution. (This toy example ignores the tiny ε that prevents division by zero.)","feedback":{"A":"Page 25’s Gaussian wording is too broad. Subtracting the mean and dividing by the standard deviation keep the shape; two levels stay two levels.","B":"Scale 2 and shift 1 give 2 × [−1, −1, 1, 1] + 1 = [−1, −1, 3, 3]: still two levels, only moved and rescaled.","D":"Standardizing also divides by the standard deviation: (x − 4) ÷ 2 gives ±1, not ±2."}}},{"id":"w12-q07","answer":"B","revisit":"w12-c12","th":{"prompt":"โมเดลจำแนกภาพที่ฝึกไว้แล้ว (pretrained) มีเอาต์พุต 1,000 คลาส ถ้าต้องการจำแนกภาพคลองเป็นสองคลาส คือ “ตรวจสอบ” และ “ปกติ” ควรปรับโมเดลและตรวจว่าการถ่ายโอนช่วยได้อย่างไร","choices":{"A":"ใช้ส่วนหัว 1,000 คลาสเดิม แล้วจับคู่ชื่อคลาสเดิมกับสองคลาสใหม่ โดยไม่ต้องฝึกเพิ่ม","B":"เปลี่ยนส่วนหัวเป็นเอาต์พุต 2 คลาส ฝึกด้วยภาพคลองที่มีป้ายกำกับ แล้วเทียบกับโมเดลที่ฝึกจากศูนย์บนภาพคลองชุดเดียวกันที่กันไว้ประเมิน","C":"สุ่มน้ำหนักใหม่ทั้งหมดแล้วฝึกทั้งเครือข่ายด้วยภาพคลอง เพราะน้ำหนักเดิมใช้ได้เฉพาะกับคลาสเดิม","D":"เปลี่ยนส่วนหัวเป็น 2 คลาส แล้ววัดผลด้วยความแม่นยำบนภาพคลองชุดที่ใช้ฝึก"},"why":"ส่วนหัว 1,000 คลาสไม่ตรงกับงานใหม่ จึงเปลี่ยนเป็นเอาต์พุต 2 คลาสแล้วฝึกด้วยภาพคลอง การเทียบกับโมเดลที่ฝึกจากศูนย์บนชุดประเมินเดียวกัน (เช่น 13 เทียบกับ 15 หรือ 17 จาก 20 ภาพในตัวอย่างสมมติ) บอกได้ว่าการถ่ายโอนช่วยหรือไม่ และอาจเทียบการตรึง backbone กับการ fine-tune เพิ่มเติม","feedback":{"A":"คลาสเดิมไม่มีคลาส “ตรวจสอบ” หรือ “ปกติ” สำหรับคลอง ส่วนหัวต้องเปลี่ยนใหม่และฝึกด้วยข้อมูลของงานใหม่","C":"การสุ่มน้ำหนักใหม่ทั้งหมดคือการฝึกจากศูนย์ ซึ่งทิ้งฟีเจอร์ภาพทั่วไป เช่น ขอบและพื้นผิว ที่ backbone เรียนรู้มาแล้ว","D":"ความแม่นยำบนข้อมูลที่ใช้ฝึกไม่บอกว่าโมเดลทำงานกับภาพใหม่ได้ดีแค่ไหน ต้องประเมินบนภาพคลองที่กันไว้และไม่ได้ใช้ฝึก"}},"en":{"prompt":"A pretrained image classifier has 1,000 output classes. To label canal images as “inspect” or “clear,” how should you adapt it and check that the transfer helps?","choices":{"A":"Keep the 1,000-class head and match its class names to the two canal labels, with no further training","B":"Replace the head with a two-class output, train on labeled canal images, and compare with a model trained from scratch on the same held-out canal images","C":"Re-initialize every weight and train the whole network on canal images, because the old weights only suit the old classes","D":"Replace the head with two classes, then judge it by accuracy on the canal images used for training"},"why":"The 1,000-class head does not match the new task, so replace it with two outputs and train on canal images. Comparing with a from-scratch model on the same held-out images (13 against 15 or 17 of 20 in the toy example) shows whether the transfer helps; freezing versus fine-tuning the backbone is a second comparison.","feedback":{"A":"The original classes contain no “inspect” or “clear” for canals. The head must be replaced and trained on the new task’s data.","C":"Re-initializing everything is training from scratch. It throws away the general image features, such as edges and textures, that the backbone has already learned.","D":"Accuracy on the training images does not show how the model does on new images. Evaluate on held-out canal images that were not used for training."}}}],"terms":[{"en":"convolutional neural network (CNN)","heard":"คอนโวลูชั่นเนเวอร์เน็ตเวิร์ดส์","th":"ใช้คำภาษาอังกฤษ","explain":"เครือข่ายที่เลื่อน filter ขนาดเล็กไปทั่วภาพเพื่อหารูปแบบเฉพาะที่","slide":"w12-c01"},{"en":"convolution layer","heard":"คอนโวลูชั่นเลเยอร์","th":"ใช้คำภาษาอังกฤษ","explain":"ชั้นที่ใช้ filter ชุดเดิมคูณแล้วบวกกับทุกหน้าต่างของอินพุต","slide":"w12-c01"},{"en":"filter (kernel)","heard":"ฟิลเตอร์","th":"ใช้คำภาษาอังกฤษ","explain":"ชุดน้ำหนักขนาดเล็ก เช่น 3×3 ที่เลื่อนไปทั่วอินพุต","slide":"w12-c01"},{"en":"weight sharing","heard":"—","th":"การใช้น้ำหนักร่วมกัน","explain":"ใช้น้ำหนักชุดเดียวกันที่ทุกตำแหน่งของภาพ","slide":"w12-c01"},{"en":"feature map","heard":"แผ่น","th":"ใช้คำภาษาอังกฤษ","explain":"ผลลัพธ์ของ filter หนึ่งตัว มีหนึ่งค่าต่อหนึ่งตำแหน่ง","slide":"w12-c02"},{"en":"bias","heard":"ไบแอส","th":"ใช้คำภาษาอังกฤษ","explain":"ค่าคงที่หนึ่งค่าต่อ filter ที่บวกเข้ากับผลคูณแล้วบวก","slide":"w12-c02"},{"en":"stride","heard":"สไตรค์, สไตล์","th":"ใช้คำภาษาอังกฤษ","explain":"ระยะที่หน้าต่างเลื่อนในแต่ละครั้ง","slide":"w12-c03"},{"en":"padding","heard":"แพทดดิ้ง, แพต","th":"ใช้คำภาษาอังกฤษ","explain":"การเติมขอบรอบภาพ มักเติมด้วยศูนย์","slide":"w12-c03"},{"en":"channel","heard":"แชนแนล, ชาแนล","th":"ช่องสัญญาณ","explain":"ข้อมูลแต่ละแผ่น เช่น สีแดง เขียว น้ำเงิน หรือ feature map หนึ่งแผ่น","slide":"w12-c04"},{"en":"parameter","heard":"พารามิเตอร์","th":"พารามิเตอร์","explain":"ค่าที่เรียนรู้ระหว่างฝึก ได้แก่ น้ำหนักและ bias","slide":"w12-c04"},{"en":"max pooling","heard":"แม็กซ์","th":"ใช้คำภาษาอังกฤษ","explain":"เลือกค่ามากที่สุดในแต่ละหน้าต่าง","slide":"w12-c05"},{"en":"average pooling","heard":"เอเวอเรจพูล","th":"ใช้คำภาษาอังกฤษ","explain":"ใช้ค่าเฉลี่ยของแต่ละหน้าต่าง","slide":"w12-c05"},{"en":"receptive field","heard":"รีเซปทิฟฟิลด์","th":"ใช้คำภาษาอังกฤษ","explain":"บริเวณของภาพต้นฉบับที่มีผลต่อเอาต์พุตหนึ่งค่า","slide":"w12-c06"},{"en":"ReLU","heard":"—","th":"ใช้คำภาษาอังกฤษ","explain":"activation ที่เปลี่ยนค่าลบเป็น 0 และคงค่าบวกไว้","slide":"w12-c07"},{"en":"flatten","heard":"—","th":"ใช้คำภาษาอังกฤษ","explain":"จัดเรียงค่าใหม่เป็นเวกเตอร์ยาวหนึ่งเส้น โดยไม่เพิ่มน้ำหนัก","slide":"w12-c07"},{"en":"fully connected (dense) layer","heard":"ฟูลลี่คอนเนคเตอร์","th":"ใช้คำภาษาอังกฤษ","explain":"ชั้นที่ทุกอินพุตเชื่อมกับทุกเอาต์พุต ใช้เป็นส่วนหัวจำแนก","slide":"w12-c07"},{"en":"batch normalization (BatchNorm)","heard":"แบตช์นอร์ม, แบชนอม","th":"ใช้คำภาษาอังกฤษ","explain":"ปรับ activation ด้วยค่าเฉลี่ยและส่วนเบี่ยงเบนมาตรฐานของ batch แล้วใช้ scale และ shift ที่เรียนรู้","slide":"w12-c08"},{"en":"1×1 convolution","heard":"หนึ่งคูณหนึ่งคอนโวลูชั่น","th":"ใช้คำภาษาอังกฤษ","explain":"filter ขนาด 1×1 ที่ผสมทุกช่องสัญญาณ ณ ตำแหน่งเดียว","slide":"w12-c09"},{"en":"VGG","heard":"วีจีจี","th":"ใช้คำภาษาอังกฤษ","explain":"สถาปัตยกรรมที่ซ้อนชั้น 3×3 ต่อกันเป็นลำดับ","slide":"w12-c10"},{"en":"Inception","heard":"อินเซปชัน","th":"ใช้คำภาษาอังกฤษ","explain":"บล็อกที่มี filter หลายขนาดทำงานขนานกัน แล้วต่อผลลัพธ์ตามช่องสัญญาณ","slide":"w12-c10"},{"en":"ResNet","heard":"เรสต์เน็ต, เลสเน็ต","th":"ใช้คำภาษาอังกฤษ","explain":"สถาปัตยกรรมที่ใช้ residual connection ในทุกบล็อก","slide":"w12-c10"},{"en":"residual (skip) connection","heard":"เรสซิเดลคอนเน็กชัน, สกิปคอนเนคชั่น","th":"ใช้คำภาษาอังกฤษ","explain":"ทางลัดที่นำอินพุตของบล็อกมาบวกกับผลลัพธ์ของบล็อก","slide":"w12-c11"},{"en":"transfer learning","heard":"ทรานส์เฟอร์เลิร์นนิ่ง","th":"การเรียนรู้แบบถ่ายโอน","explain":"นำโมเดลที่ฝึกกับงานหนึ่งมาปรับใช้กับอีกงานหนึ่ง","slide":"w12-c12"},{"en":"pretrained model","heard":"พรีเทรนโมเดล","th":"โมเดลที่ฝึกไว้แล้ว","explain":"โมเดลที่มีน้ำหนักจากการฝึกบนข้อมูลชุดใหญ่มาก่อน","slide":"w12-c12"},{"en":"fine-tuning","heard":"—","th":"ใช้คำภาษาอังกฤษ","explain":"ฝึกน้ำหนักของ backbone ต่อด้วยข้อมูลของงานใหม่","slide":"w12-c12"},{"en":"freezing the backbone","heard":"—","th":"การตรึงน้ำหนัก","explain":"ไม่ปรับน้ำหนักของ backbone และฝึกเฉพาะส่วนหัวใหม่","slide":"w12-c12"}]},{"week":13,"slug":"week-13-sequence-model","title":"Sequence models","slidesPdf":true,"built":true,"lessons":[{"id":"w13-title","title":"A river gauge remembers the order","summary":""},{"id":"w13-c01","title":"Keep the time stamps on the measurements","summary":""},{"id":"w13-c02","title":"Carry one state through the rain sequence","summary":""},{"id":"w13-c03","title":"Put each output where it is needed","summary":""},{"id":"w13-c04","title":"Trace the training signal back four steps","summary":""},{"id":"w13-c05","title":"An LSTM can keep memory and control its use","summary":""},{"id":"w13-c06","title":"Keep, add, then expose","summary":""},{"id":"w13-c07","title":"Encode a pump log, then decode its labels","summary":""},{"id":"w13-c08","title":"Teacher forcing changes the next decoder input","summary":""},{"id":"w13-c09","title":"A Transformer decoder reads two contexts","summary":""},{"id":"w13-c10","title":"Match keys, then mix their values","summary":""},{"id":"w13-c11","title":"Positions tell when. A mask limits access.","summary":""},{"id":"w13-c12","title":"Different heads can attend to different times","summary":""},{"id":"w13-summary","title":"Follow the information to the next label","summary":""}],"checks":[{"id":"w13-q01","answer":"C","revisit":"w13-c02","th":{"prompt":"เมื่อข้อมูลชุดเดิมเข้ามาในลำดับกลับกัน ทำไมโมเดลแบบวงกลับจึงอาจได้สถานะสุดท้ายต่างกันแม้ใช้ค่าน้ำหนักชุดเดิม?","choices":{"A":"ทุกขั้นเริ่มที่ศูนย์และใช้เฉพาะค่าที่อ่านได้ในขั้นนั้น","B":"การกลับลำดับทำให้ค่าน้ำหนักเปลี่ยน แม้จะใช้กฎเดิม","C":"แต่ละขั้นใช้ค่าปัจจุบันร่วมกับสถานะที่ได้จากขั้นก่อนหน้า","D":"สถานะขึ้นกับผลรวมของค่าที่อ่านได้เพียงอย่างเดียว"},"why":"แต่ละขั้นใช้ทั้งค่าที่อ่านได้ตอนนั้นและสถานะที่สะสมจากขั้นก่อนหน้า เมื่อเริ่มที่ศูนย์และใช้ h←2h+x ลำดับ [1,2,3] จบที่ 11 ส่วน [3,2,1] จบที่ 17","feedback":{"A":"เริ่มที่ศูนย์แค่ก่อนอ่านค่าแรก จากนั้นส่งต่อ h ของขั้นก่อนหน้า","B":"ตัวคูณของ h ยังเป็น 2 ทุกขั้น สิ่งที่เปลี่ยนคือลำดับของ x","D":"ผลรวมเป็น 6 ทั้งคู่ แต่ค่าที่เข้าก่อนถูกส่งผ่านการอัปเดตหลายครั้งกว่า"}},"en":{"prompt":"The same readings arrive in reverse order. Why can a recurrent model end in a different state even when it reuses its weights?","choices":{"A":"Each step restarts at zero and uses only the current reading","B":"Reversing the readings changes the weights despite using the same rule","C":"Each step uses the current reading and the state from the previous step","D":"The state depends only on the sum of the readings"},"why":"Each step uses the current reading and the state left by the preceding steps. With h←2h+x from zero, [1,2,3] ends at 11 and [3,2,1] ends at 17.","feedback":{"A":"Start at zero before the first reading. Each later step receives the previous h.","B":"The multiplier on h remains 2 at every step. The order of x changes.","D":"Both sums are 6, but earlier readings pass through more updates."}}},{"id":"w13-q02","answer":"A","revisit":"w13-c04","th":{"prompt":"ถ้าเกรเดียนต์ลดลงครึ่งหนึ่งทุกครั้งที่ย้อนกลับหนึ่งขั้น ทำไม RNN พื้นฐานจึงอาจเรียนรู้ผลของพายุเมื่อหลายชั่วโมงก่อนได้ยาก?","choices":{"A":"การคูณ 0.5 ซ้ำทำให้เกรเดียนต์ที่ถึงขั้นต้น ๆ เล็กลง","B":"การลดครึ่งหนึ่งทำให้เกรเดียนต์ทุกขั้นมีขนาดเท่ากัน","C":"การย้อนขั้นเพิ่ม 0.5 เข้าไปในเกรเดียนต์แต่ละครั้ง","D":"การลดครึ่งหนึ่งทำให้เกรเดียนต์ของขั้นต้น ๆ ใหญ่ขึ้น"},"why":"การคูณซ้ำทำให้เกรเดียนต์ที่ไปถึงขั้นต้น ๆ เล็กลง หากเริ่มที่ 1 เมื่อย้อนสี่ขั้นจะเหลือ 1/16 สัญญาณที่ใช้เรียนรู้ผลของข้อมูลช่วงต้นผ่านเส้นทางนี้จึงอ่อนลง","feedback":{"B":"จาก 1 ย้อนสองขั้นได้ 0.5 แล้วเป็น 0.25 ขนาดจึงเปลี่ยนทุกขั้น","C":"การลดครึ่งหนึ่งคือการคูณด้วย 0.5 ในแต่ละขั้น","D":"ตัวคูณ 0.5 ทำให้ขนาดลดลงทุกครั้ง หลังสี่ขั้นจะเหลือ 0.0625"}},"en":{"prompt":"Why can a basic RNN struggle to learn the effect of a storm many hours earlier if each backward step halves the gradient?","choices":{"A":"Repeated multiplication by 0.5 shrinks the gradient reaching earlier steps","B":"Halving the gradient makes its magnitude equal at every step","C":"Each backward step adds 0.5 to the gradient","D":"Halving makes the gradient larger at earlier steps"},"why":"Repeated multiplication shrinks the gradient reaching the early steps. Starting at 1, four steps leave 1/16, so early observations supply a weak training signal along this path.","feedback":{"B":"From 1, two backward steps give 0.5 and then 0.25, so the magnitude changes each time.","C":"Halving means multiplying by 0.5 at each step.","D":"A factor of 0.5 reduces the magnitude at every step. Four steps leave 0.0625."}}},{"id":"w13-q03","answer":"D","revisit":"w13-c06","th":{"prompt":"หลังอัปเดต LSTM เก็บสถานะเซลล์ c=2.4 ถ้าปิดประตูเอาต์พุต ค่าที่ส่งออกเป็นสถานะซ่อนและค่าที่เก็บในเซลล์จะเป็นอย่างไร?","choices":{"A":"h เท่ากับ 0 และ c เท่ากับ 0","B":"h เท่ากับ tanh(2.4) และ c เท่ากับ 0","C":"h เท่ากับ 2.4 และ c ยังเท่ากับ 2.4","D":"h เท่ากับ 0 และ c ยังเท่ากับ 2.4"},"why":"เมื่อถือว่าประตูมีค่าเป็น 0 จะได้ h=0×tanh(2.4)=0 ประตูนี้ควบคุมการส่งค่าออก ส่วนเซลล์ยังเก็บค่า 2.4 ไว้สำหรับการอัปเดตครั้งถัดไป","feedback":{"A":"output gate คูณเฉพาะค่าที่ใช้คำนวณ h ส่วน c ถูกอัปเดตแล้ว","B":"เมื่อตั้ง o เป็น 0 จะได้ h = 0 × tanh(2.4) ส่วน c ยังคงเดิม","C":"h ใช้ค่า tanh(c) คูณกับ o เมื่อ o เป็น 0 จึงได้ h เป็น 0"}},"en":{"prompt":"An LSTM stores c=2.4 after an update. If its output gate closes, what happens to the current hidden output and stored memory?","choices":{"A":"h is 0 and c is 0","B":"h is tanh(2.4) and c is 0","C":"h is 2.4 and c stays at 2.4","D":"h is 0 and c stays at 2.4"},"why":"At the idealized gate value 0, h=0×tanh(2.4)=0. The output gate controls exposure. The cell still holds 2.4 for the next update.","feedback":{"A":"The output gate multiplies the term used for h. The cell state c has already been updated.","B":"At o = 0, h = 0 × tanh(2.4), and c is unchanged.","C":"The hidden output uses tanh(c) multiplied by o. With o at 0, h is 0."}}},{"id":"w13-q04","answer":"B","revisit":"w13-c08","th":{"prompt":"ตัวถอดรหัสทำนายป้ายแรกเป็น “Dry” แต่ป้ายจริงคือ “Rain” ขั้นที่สองจะรับป้ายใดเมื่อฝึกแบบ teacher forcing และเมื่อสร้างผลลัพธ์จริง?","choices":{"A":"ตอนฝึกใช้ Dry ตอนสร้างใช้ Rain","B":"ตอนฝึกใช้ Rain ตอนสร้างใช้ Dry","C":"ทั้งสองกรณีใช้คำว่า Rain","D":"ทั้งสองกรณีใช้คำว่า Dry"},"why":"ตอนฝึกจะป้อนป้ายจริงของขั้นก่อนหน้าคือ “Rain” ตอนสร้างผลลัพธ์จะป้อนโทเคนที่โมเดลเพิ่งสร้างคือ “Dry” ความผิดพลาดครั้งแรกจึงอาจส่งผลต่อการทำนายครั้งถัดไป","feedback":{"A":"ลำดับสลับกัน ตอนฝึกแบบ teacher forcing ใช้ป้ายจริง Rain","C":"ตอนสร้างผลลัพธ์จะใช้คำที่เพิ่งทำนายคือ Dry","D":"ตอนฝึกแบบ teacher forcing ใช้ Rain ซึ่งเป็นป้ายจริงของขั้นก่อนหน้า"}},"en":{"prompt":"The decoder predicted “Dry,” but the first true label is “Rain.” Which label does step two consume in teacher-forced training and in generation?","choices":{"A":"Train with Dry. Generate with Rain.","B":"Train with Rain. Generate with Dry.","C":"Use Rain in both modes.","D":"Use Dry in both modes."},"why":"Training feeds the previous true target “Rain.” Generation feeds the previous generated token “Dry,” so the first error can influence the next prediction.","feedback":{"A":"The order is reversed. Teacher forcing uses the true label Rain.","C":"In generation, the next step uses the just-predicted token Dry.","D":"In teacher-forced training, the next input is Rain, the previous true label."}}},{"id":"w13-q05","answer":"C","revisit":"w13-c09","th":{"prompt":"ระหว่างถอดรหัสป้ายสถานะปั๊ม query, key และ value ที่ใช้ใน cross-attention มาจากส่วนใด?","choices":{"A":"Q, K และ V มาจากตัวถอดรหัสทั้งหมด","B":"Q มาจากตัวเข้ารหัส ส่วน K และ V มาจากตัวถอดรหัส","C":"Q มาจากตัวถอดรหัส ส่วน K และ V มาจากตำแหน่งต่าง ๆ ของเอาต์พุตตัวเข้ารหัส","D":"Q, K และ V มาจากสถานะสุดท้ายของตัวเข้ารหัสทั้งหมด"},"why":"Q มาจากตัวแทนข้อมูลของตัวถอดรหัสที่ตำแหน่งปัจจุบัน ส่วนเอาต์พุตของตัวเข้ารหัสแต่ละตำแหน่งให้ K และ V ตัวถอดรหัสจึงเลือกให้น้ำหนักและผสมข้อมูลจากหลายตำแหน่งของลำดับต้นทางได้","feedback":{"A":"ตัวแทนฝั่งตัวถอดรหัสให้ Q, K และ V ใน decoder self-attention","B":"ตัวถอดรหัสส่ง Q ไปเปรียบเทียบกับ K จากตัวเข้ารหัส แล้วผสม V จากตัวเข้ารหัส","D":"cross-attention ใช้ Q ของตัวถอดรหัสกับ K และ V จากหลายตำแหน่งของตัวเข้ารหัส"}},"en":{"prompt":"While decoding a pump label, where do the query, keys and values for cross-attention come from?","choices":{"A":"Q, K, and V all come from the decoder","B":"Q comes from the encoder, and K and V come from the decoder","C":"Q comes from the decoder, and K and V come from encoder output positions","D":"Q, K, and V all come from the encoder’s final state"},"why":"The current decoder representation supplies Q. Each encoder output supplies a K and V for its source position. The decoder can select and mix information across source readings.","feedback":{"A":"Decoder self-attention takes all three from decoder representations.","B":"The decoder supplies Q, compares it with encoder keys, and mixes encoder values.","D":"Cross-attention uses a decoder query and key–value pairs from multiple encoder positions."}}},{"id":"w13-q06","answer":"A","revisit":"w13-c10","th":{"prompt":"หากน้ำหนัก attention เป็น 0.75 และ 0.25 สำหรับค่า 6 และ 2 ตามลำดับ แล้วสลับเฉพาะค่าทั้งสอง ผลจะเปลี่ยนอย่างไร เพราะอะไร?","choices":{"A":"ผลผสมเปลี่ยนจาก 5 เป็น 3 แต่น้ำหนักคงเดิม","B":"ผลผสมคงเป็น 5 แต่น้ำหนักสลับตำแหน่งตาม value","C":"ผลผสมเปลี่ยนจาก 5 เป็น 4 เพราะทั้งสอง value มีน้ำหนักเท่ากัน","D":"ผลผสมเปลี่ยนจาก 5 เป็น 3 เพราะคะแนนจาก Q และ K เปลี่ยน"},"why":"ผลรวมถ่วงน้ำหนักเปลี่ยนจาก 0.75×6+0.25×2=5 เป็น 0.75×2+0.25×6=3 เนื่องจาก query และ key คงเดิม คะแนนความสอดคล้องและน้ำหนักจึงคงเดิม","feedback":{"B":"น้ำหนักผูกกับคะแนนจาก Q และ K เมื่อสลับแค่ V น้ำหนักยังอยู่ตำแหน่งเดิม","C":"น้ำหนักยังเป็น 0.75 กับ 0.25 จึงได้ 0.75×2 + 0.25×6 = 3","D":"Q และ K คงเดิม คะแนนจึงคงเดิม ผลต่างเกิดจากการจับคู่น้ำหนักเดิมกับ V ที่สลับกัน"}},"en":{"prompt":"With attention weights 0.75 and 0.25 on values 6 and 2, what changes if only the values swap? Why?","choices":{"A":"The mix goes from 5 to 3, while the weights stay the same","B":"The mix stays at 5 because the weights swap with the values","C":"The mix goes from 5 to 4 because the two values get equal weight","D":"The mix goes from 5 to 3 because the Q–K scores change"},"why":"The mix changes from 0.75×6+0.25×2=5 to 0.75×2+0.25×6=3. The query and keys are fixed, so the matching scores and weights stay the same.","feedback":{"B":"The weights follow the Q–K scores. Swapping V alone leaves each weight in place.","C":"The weights are still 0.75 and 0.25, so the result is 0.75×2 + 0.25×6 = 3.","D":"Q and K stay fixed, so the scores stay fixed. The difference comes from mixing swapped values."}}},{"id":"w13-q07","answer":"D","revisit":"w13-c11","th":{"prompt":"ตัวถอดรหัสมีข้อมูลตำแหน่งอยู่แล้ว ทำไมยังต้องใช้ causal mask เมื่อฝึกด้วยลำดับเป้าหมายที่มีข้อมูลครบทุกตำแหน่ง?","choices":{"A":"causal mask ใช้ใส่เลขตำแหน่งหลังคำนวณ Softmax","B":"ข้อมูลตำแหน่งทำให้น้ำหนักของตำแหน่งอนาคตเป็นศูนย์อยู่แล้ว","C":"causal mask ตัดตำแหน่งก่อนหน้าเพื่อให้โมเดลอ่านเฉพาะอนาคต","D":"causal mask ตัดตำแหน่งอนาคตก่อน Softmax ขณะที่ข้อมูลตำแหน่งบอกลำดับ"},"why":"ข้อมูลตำแหน่งบอกว่าแต่ละโทเคนอยู่ที่ใด ส่วน mask ตัดตำแหน่งในอนาคตออกจากการคำนวณ Softmax ของแต่ละ query จึงทำนายโดยอาศัยเฉพาะส่วนต้นที่อนุญาตของลำดับเป้าหมายที่เลื่อนสำหรับเป็นอินพุตแล้ว","feedback":{"A":"ข้อมูลตำแหน่งระบุลำดับ ส่วน mask กำหนดว่า Softmax ใช้ตำแหน่งใดได้","B":"การรู้เลขตำแหน่งอย่างเดียวไม่ได้ห้าม query อ่านอนาคต ต้องกำหนด mask แยก","C":"mask เปิดให้แต่ละ query อ่านตำแหน่งของตนเองและตำแหน่งก่อนหน้า"}},"en":{"prompt":"A decoder already has position tags. Why does it still need a causal mask when training on a complete target sequence?","choices":{"A":"The causal mask adds position numbers after Softmax","B":"Position information already makes future positions get zero weight","C":"The causal mask blocks earlier positions so the model reads only future ones","D":"The causal mask excludes future positions before Softmax, while position information gives the order"},"why":"Tags tell the model where each token sits. The mask excludes future positions from each query’s Softmax, so a prediction can use only the allowed prefix of shifted target inputs.","feedback":{"A":"Position information gives the order. The mask determines which positions enter Softmax.","B":"Knowing a position number does not block a query from reading the future. The mask supplies that restriction.","C":"The mask allows a query to read its own position and earlier positions."}}}],"terms":[{"en":"recurrent state","heard":"—","th":"สถานะที่ส่งต่อ","explain":"ค่าที่สะสมข้อมูลจากขั้นก่อนหน้าและใช้คำนวณขั้นถัดไป","slide":"w13-c02"},{"en":"unrolling","heard":"—","th":"การคลี่ตามเวลา","explain":"แสดงการคำนวณของเซลล์เดียวกันแยกตามแต่ละขั้น โดยใช้พารามิเตอร์ร่วมกัน","slide":"w13-c02"},{"en":"vanishing gradient","heard":"—","th":"เกรเดียนต์หดเล็กลง","explain":"สัญญาณการเรียนรู้ลดลงมากเมื่อส่งย้อนหลายขั้น","slide":"w13-c04"},{"en":"exploding gradient","heard":"—","th":"เกรเดียนต์โตเกินไป","explain":"สัญญาณการเรียนรู้ขยายมากเมื่อส่งย้อนหลายขั้น","slide":"w13-c04"},{"en":"cell state","heard":"—","th":"สถานะเซลล์","explain":"หน่วยความจำ c ที่ LSTM ส่งต่อไปยังขั้นถัดไป","slide":"w13-c05"},{"en":"hidden state","heard":"—","th":"สถานะซ่อน","explain":"สัญญาณ h ที่เซลล์ส่งออก ใน LSTM คำนวณจาก c และ output gate","slide":"w13-c05"},{"en":"forget gate","heard":"—","th":"ประตูลืม","explain":"กำหนดว่าจะเก็บสถานะเซลล์เดิมไว้มากเท่าใด","slide":"w13-c05"},{"en":"input gate","heard":"—","th":"ประตูอินพุต","explain":"กำหนดว่าจะเพิ่มค่าที่เสนอใหม่เข้าไปในเซลล์มากเท่าใด","slide":"w13-c05"},{"en":"output gate","heard":"—","th":"ประตูเอาต์พุต","explain":"กำหนดว่าจะส่งสัญญาณจากเนื้อหาเซลล์ออกเป็น h มากเท่าใด","slide":"w13-c05"},{"en":"encoder","heard":"—","th":"ตัวเข้ารหัส","explain":"แปลงลำดับข้อมูลเข้าเป็นตัวแทนที่ตัวถอดรหัสใช้","slide":"w13-c07"},{"en":"decoder","heard":"—","th":"ตัวถอดรหัส","explain":"ใช้ตัวแทนข้อมูลและโทเคนก่อนหน้าเพื่อสร้างลำดับผลลัพธ์","slide":"w13-c07"},{"en":"teacher forcing","heard":"—","th":"teacher forcing","explain":"ตอนฝึก ป้อนโทเคนเป้าหมายจริงของขั้นก่อนหน้าเป็นอินพุตขั้นถัดไป","slide":"w13-c08"},{"en":"query","heard":"—","th":"คิวรี","explain":"เวกเตอร์ Q ที่ใช้ระบุว่าตำแหน่งหนึ่งกำลังค้นหาข้อมูลแบบใด","slide":"w13-c09"},{"en":"key","heard":"—","th":"คีย์","explain":"เวกเตอร์ K ที่นำไปเทียบกับ query เพื่อคำนวณคะแนน","slide":"w13-c09"},{"en":"value","heard":"—","th":"ค่า","explain":"ข้อมูล V ที่นำมารวมโดยใช้น้ำหนักจาก attention","slide":"w13-c09"},{"en":"self-attention","heard":"—","th":"self-attention","explain":"Q, K, V มาจากลำดับตัวแทนข้อมูลชุดเดียวกัน","slide":"w13-c09"},{"en":"cross-attention","heard":"—","th":"cross-attention","explain":"ตัวถอดรหัสให้ Q และตำแหน่งฝั่งตัวเข้ารหัสให้ K กับ V","slide":"w13-c09"},{"en":"positional information","heard":"—","th":"ข้อมูลตำแหน่ง","explain":"บอกลำดับหรือตำแหน่งของโทเคนในลำดับข้อมูล","slide":"w13-c11"},{"en":"causal mask","heard":"—","th":"causal mask","explain":"กันตำแหน่งอนาคตออกก่อนคำนวณ Softmax ของ query แต่ละตำแหน่ง","slide":"w13-c11"},{"en":"attention head","heard":"—","th":"หัว attention","explain":"ชุดการฉายและคำนวณ attention หนึ่งชุดที่สร้างผลลัพธ์ของตัวเอง","slide":"w13-c12"}]}]</script>
+<script>const course = JSON.parse(document.querySelector('#course-data').textContent);
+const app = document.querySelector('#app');
+const dialog = document.querySelector('#lesson-dialog');
+const letters = ['A', 'B', 'C', 'D'];
+const modes = {
+  a: { name: 'Week library', line: 'See all six weeks, then expand one to study.', fit: 'Best for browsing the course', paper: 'violet' },
+  b: { name: 'Study route', line: 'Follow lessons, recap and practice in order.', fit: 'Best for a guided study session', paper: 'teal' },
+  c: { name: 'Topic index', line: 'Find a concept fast and work across a whole set.', fit: 'Best for targeted exam prep', paper: 'blue' },
+  d: { name: 'Review desk', line: 'Pick up unfinished work and revisit difficult ideas.', fit: 'Best for repeat revision', paper: 'plum' },
+};
+const themes = {
+  8: 'Conditional probability and classification',
+  9: 'Splits, predictions and validation',
+  10: 'Groups, distances and lower dimensions',
+  11: 'Layers, learning and regularization',
+  12: 'Filters, feature maps and image models',
+  13: 'Ordered inputs, memory and attention',
+};
+const lang = {
+  en: { check:'Check answer', mark:'Mark for review', marked:'Marked for review', selected:'Your answer', correct:'Correct answer', right:'Correct', wrong:'Try reviewing this idea', why:'Why this answer works', feedback:'About your choice', lesson:'Review this lesson', related:'Related lesson', first:'First answer still counts', answer:'Answer choices', toggle:'ภาษาไทย', show:'Read explanation', status:'Question', skip:'Next question', prev:'Previous', results:'Results' },
+  th: { check:'ตรวจคำตอบ', mark:'ทำเครื่องหมายไว้ทบทวน', marked:'ทำเครื่องหมายแล้ว', selected:'คำตอบที่เลือก', correct:'คำตอบที่ถูก', right:'ตอบถูก', wrong:'ลองทบทวนข้อนี้', why:'เหตุผลของคำตอบที่ถูก', feedback:'คำอธิบายคำตอบที่เลือก', lesson:'ทบทวนบทเรียน', related:'บทเรียนที่เกี่ยวข้อง', first:'นับคะแนนจากคำตอบแรก', answer:'ตัวเลือก', toggle:'English', show:'อ่านคำอธิบาย', status:'ข้อ', skip:'ข้อถัดไป', prev:'ข้อก่อนหน้า', results:'ผลการทำแบบฝึกหัด' },
+};
+const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const plain = value => {
+  const el = document.createElement('template');
+  el.innerHTML = value;
+  return el.content.textContent;
+};
+const readURL = () => new URLSearchParams(location.search);
+const initial = readURL();
+const initialDraft = initial.get('draft');
+let mode = Object.hasOwn(modes, initialDraft) ? initialDraft : 'a';
+let view = Object.hasOwn(modes, initialDraft) ? (initial.get('view') || 'outline') : 'compare';
+if (!['compare','outline','practice','results'].includes(view)) view = 'outline';
+let week = course.some(w => w.week === Number(initial.get('week'))) ? Number(initial.get('week')) : 9;
+let current = Math.max(0, Math.min(6, Number(initial.get('q') || (mode==='c'?1:4)) - 1 || 0));
+let comparisonScreen = 'outline';
+let queue = 'all';
+let activeQueue = null;
+let indexType = 'lessons';
+let search = '';
+let expanded = !initial.has('overview');
+let mobileQueueOpen = false;
+let score = {};
+let shownLanguage = {};
+let picked = {};
+let explained = {};
+let lastLessonTrigger = null;
+let fromQuickOutline = false;
+
+function seed() {
+  score = {}; shownLanguage = {}; picked = {}; explained = {};
+  const sample = course.find(w => w.week === 9);
+  sample.checks.slice(0, 3).forEach((q, i) => {
+    const first = i === 1 ? letters.find(letter => letter !== q.answer) : q.answer;
+    score[q.id] = { first, latest: first, marked: i === 1 };
+  });
+  score[sample.checks[4].id] = { marked: true };
+}
+seed();
+
+const info = () => course.find(entry => entry.week === week);
+const entry = q => score[q.id] || {};
+const prefix = w => 'w' + String(w).padStart(2, '0');
+const topic = (q, data=info()) => data.lessons.find(s => s.id === q.revisit)?.title || 'Related lesson';
+const number = q => Number(q.id.slice(-2));
+const status = q => !entry(q).first ? 'unanswered' : entry(q).first === q.answer ? 'correct' : 'missed';
+const states = { unanswered:'Unanswered', correct:'Correct first try', missed:'Missed first try', marked:'Marked' };
+const symbols = { unanswered:'○', correct:'✓', missed:'×', marked:'⚑' };
+const matches = (q, filter) => filter === 'all' || (filter === 'marked' ? !!entry(q).marked : status(q) === filter);
+const questions = () => info().checks.filter(q => activeQueue ? activeQueue.includes(q.id) : matches(q, queue));
+function setQueue(filter, lock=false) {
+  queue = filter;
+  activeQueue = lock && filter !== 'all' ? info().checks.filter(q=>matches(q,filter)).map(q=>q.id) : null;
+}
+const currentQuestion = () => info().checks[current];
+const progress = w => {
+  const answered = w.checks.filter(q => entry(q).first).length;
+  return { answered, correct:w.checks.filter(q => status(q)==='correct').length, marked:w.checks.filter(q => entry(q).marked).length, total:w.checks.length, left:w.checks.length-answered };
+};
+const demoURL = (d, screen = 'outline') => `?draft=${d}&amp;view=${screen}`;
+const hrefLesson = id => `../../../deck/dist/deck.html#${id}`;
+const btn = (label, action, cls='', props='') => `<button type="button" class="button ${cls}" data-action="${action}" ${props}>${label}</button>`;
+const indicator = (q, full=true) => `<span class="status ${status(q)}"><span aria-hidden="true">${symbols[status(q)]}</span>${full? ' '+states[status(q)] : ''}</span>${entry(q).marked && full ? '<span class="status marked">⚑ Marked</span>' : ''}`;
+const shortCount = (w=info()) => { const p=progress(w); return `${p.answered} / ${p.total} answered`; };
+const meter = (w=info()) => { const p=progress(w); return `<progress max="${p.total}" value="${p.answered}" aria-label="${p.answered} of ${p.total} answered"></progress>`; };
+const sectionTitle = (label,title,description) => `<header class="intro"><p class="kicker">${label}</p><h1 id="view-title" tabindex="-1">${title}</h1><p class="subtitle">${description}</p></header>`;
+
+function frame(content) {
+  return `<div class="prototype theme-${modes[mode].paper} mode-${mode} view-${view}">
+    <header class="course-header"><div class="wrap course-nav">
+      <a class="course-name" href="${demoURL(mode)}" data-action="outline"><span class="course-icon" aria-hidden="true">AI</span><span>Introduction to AI<small>2100201 · Final review</small></span></a>
+      <nav aria-label="Course screens">
+        ${['outline','practice','results'].map((s,i)=>btn(['Outline','Practice','Review'][i],s==='outline'&&view!=='outline'?'quick-outline':s,'nav-link',view===s?'aria-current="page"':s==='outline'?'aria-haspopup="dialog"':'')).join('')}
+      </nav>
+    </div></header>
+    <main class="wrap screen">${content}</main>
+    <footer class="wrap footer"><span>Teaching weeks 8–13</span><span>Design draft ${mode.toUpperCase()} · ${modes[mode].name}</span></footer>
+  </div>`;
+}
+
+function comparison() {
+  const screens = {outline:'Course outline',practice:'Problem set',results:'Results'};
+  return `<main class="wrap comparison"><header class="comparison-heading"><p class="kicker">2100201 design exploration</p><h1 id="view-title" tabindex="-1">Course outline and problem set</h1><p class="subtitle">Four ways to browse the course, practice, and decide what to review.</p></header>
+  <div class="segmented compare-tabs" aria-label="Compare screen layouts">${Object.entries(screens).map(([id,label])=>btn(label,'compare-screen','',`data-screen="${id}" aria-pressed="${comparisonScreen===id}"`)).join('')}</div>
+  <div class="compare-grid">${Object.entries(modes).map(([id,m])=>`<article class="compare-card theme-${m.paper}">
+    <a href="${demoURL(id,comparisonScreen)}"><img alt="Draft ${id.toUpperCase()} ${screens[comparisonScreen].toLowerCase()}" src="previews/${id}-${comparisonScreen}.png" width="1440" height="960"></a>
+    <div class="compare-copy"><p class="kicker">Draft ${id.toUpperCase()} · ${m.fit}</p><h2><a href="${demoURL(id,comparisonScreen)}">${m.name}</a></h2><p>${m.line}</p><div class="compare-actions"><a class="button primary" href="${demoURL(id,comparisonScreen)}">Try ${screens[comparisonScreen].toLowerCase()}</a></div></div>
+  </article>`).join('')}</div>
+  <p class="comparison-note">All drafts use the real lessons and questions. Demo progress starts with a few answered and marked items. Try checking an answer, changing languages, or reviewing a lesson.</p>
+  </main>`;
+}
+
+function weekSelector(w, cls='') {
+  return btn(`<span class="week-number">${w.week}</span><span class="week-detail"><strong>${esc(w.title)}</strong><small>${esc(themes[w.week])}</small></span>${cls==='tile'? '<span class="chev" aria-hidden="true">›</span>':''}`, 'week',cls,`data-week="${w.week}" aria-pressed="${w.week===week}"`);
+}
+function weekDrop() {
+  return `<label class="week-drop"><span>Week</span><select id="week-picker" aria-label="Teaching week">${course.map(w=>`<option value="${w.week}" ${w.week===week?'selected':''}>${w.week} · ${esc(w.title)}</option>`).join('')}</select></label>`;
+}
+function lessonButton(s, label) {
+  return btn(label || esc(s.title),'lesson','lesson-link',`data-lesson="${s.id}"`);
+}
+function lessonList(list=info().lessons.filter(s=>s.id.includes('-c'))) {
+  return `<ol class="lesson-list">${list.map(s=>`<li><span class="lesson-number">${s.id.slice(-2)}</span>${lessonButton(s)}</li>`).join('')}</ol>`;
+}
+function launch(label='Start practice', pick='next', cls='primary') {
+  return btn(label,'launch',cls,`data-filter="${pick}"`);
+}
+function chapter() {
+  const w = info();
+  const title = w.lessons.find(s=>s.id.endsWith('-title'));
+  const recap = w.lessons.find(s=>s.id.endsWith('-summary'));
+  return `<section id="chapter" class="chapter" aria-label="Selected week">
+    <div class="chapter-head"><div><p class="kicker">Week ${week}</p><h2>${esc(w.title)}</h2><p class="muted">12 lessons · 1 recap · 7 questions</p></div><div class="actions">${lessonButton(title,'Week introduction')}${launch('Open problem set')}</div></div>
+    ${lessonList()}
+    <div class="chapter-end">${lessonButton(recap,'Open week recap')}<span class="muted">${shortCount(w)}</span></div>
+  </section>`;
+}
+function library() {
+  return sectionTitle('Course outline','Choose a week','Open a chapter to find its lessons, recap and practice set.') +
+    `<div class="library-grid" aria-label="Teaching weeks">${course.map(w=>weekSelector(w,'tile')).join('')}</div>` +
+    (expanded?chapter():'');
+}
+function routeOutline() {
+  const w = info();
+  const title = w.lessons.find(s=>s.id.endsWith('-title'));
+  const recap = w.lessons.find(s=>s.id.endsWith('-summary'));
+  return sectionTitle('Course outline','Follow your study route','Work through a chapter at your own pace, or jump straight to the part you need.') +
+    `<div class="route-layout"><aside class="week-rail" aria-label="Teaching weeks"><h2>Teaching weeks</h2>${course.map(w=>weekSelector(w,'rail-week')).join('')}</aside>
+      <section id="chapter" class="route-chapter"><header><p class="kicker">Week ${week}</p><h2>${esc(w.title)}</h2><p class="muted">${esc(themes[week])}</p></header>
+      <div class="route-stage"><span class="step-number">1</span><div><h3>Learn the ideas</h3><p>${lessonButton(title,'Week introduction')} · 12 lessons</p><details><summary>Browse lessons</summary>${lessonList()}</details></div></div>
+      <div class="route-stage"><span class="step-number">2</span><div><h3>Connect what you learned</h3><p>${lessonButton(recap,'Read the recap')}</p></div></div>
+      <div class="route-stage"><span class="step-number">3</span><div><h3>Practice this week</h3><p>${shortCount()} · Work at your own pace</p>${launch('Continue practice')}</div></div></section></div>`;
+}
+function indexResults() {
+  const term = search.trim().toLocaleLowerCase();
+  let rows = [];
+  for (const w of course) {
+    if (!term && w.week!==week) continue;
+    if (indexType==='lessons') {
+      for (const s of w.lessons.filter(s=>s.id.includes('-c'))) {
+        const tags = w.terms.filter(t=>t.slide===s.id).map(t=>plain(t.en)+' '+plain(t.th)+' '+plain(t.heard)).join(' ');
+        if (!term || `${s.title} ${s.summary} ${tags} ${w.title}`.toLocaleLowerCase().includes(term)) rows.push({w,s});
+      }
+    } else {
+      for (const q of w.checks) {
+        if (!term || `${topic(q,w)} ${plain(q.en.prompt)} ${plain(q.th.prompt)} ${w.title}`.toLocaleLowerCase().includes(term)) rows.push({w,q});
+      }
+    }
+  }
+  return `<p class="index-count" role="status">${rows.length} ${indexType==='lessons'?'lessons':'questions'} ${term?'across all six weeks':`in Week ${week}`}</p>
+    ${rows.length ? `<div class="index-table">${rows.map(({w,s,q})=>`<div class="index-row"><span class="index-meta">W${w.week} · ${s?'L'+s.id.slice(-2):'Q'+String(number(q)).padStart(2,'0')}</span>
+    ${s?lessonButton(s):btn(esc(topic(q,w)),'question','lesson-link',`data-week="${w.week}" data-q="${number(q)}"`)}
+    <span class="index-end">${q?indicator(q):'<span aria-hidden="true">↗</span>'}</span></div>`).join('')}</div>` :
+    `<div class="empty"><h3>No matches</h3><p>Try a shorter phrase or a related term.</p>${btn('Clear search','clear-search','secondary')}</div>`}`;
+}
+function topicIndex() {
+  return sectionTitle('Course outline','Find a concept','Search lessons and problem prompts across all six weeks. Use English or a Thai term.') +
+    `<div class="index-tools"><label class="search"><span>Search the course</span><input id="topic-search" type="search" value="${esc(search)}" placeholder="Try entropy, convolution, or ค่าความน่าจะเป็น"></label>${weekDrop()}</div>
+    <div class="index-bar"><div class="segmented" aria-label="Result type">${btn('Lessons','index-type','',`data-type="lessons" aria-pressed="${indexType==='lessons'}"`)}${btn('Questions','index-type','',`data-type="questions" aria-pressed="${indexType==='questions'}"`)}</div><div class="actions">${lessonButton(info().lessons.find(s=>s.id.endsWith('-title')),'Week introduction')}${lessonButton(info().lessons.find(s=>s.id.endsWith('-summary')),'Week recap')}${launch('Open worksheet')}</div></div>
+    <section id="index-results" aria-label="Search results">${indexResults()}</section>`;
+}
+function reviewDesk() {
+  const w = info(), p = progress(w);
+  return sectionTitle('Course outline','Pick up where you left off','Choose a week and go directly to what needs your attention.') +
+    `<section class="focus-banner"><div><p class="kicker">Week ${week}</p><h2>${esc(w.title)}</h2><p>${p.left} unanswered · ${p.marked} marked for review</p>${meter(w)}</div><div class="actions">${launch(p.left?'Continue unanswered':'Open practice',p.left?'unanswered':'all')}${btn('See review list','results','secondary')}</div></section>
+    <section class="desk-weeks"><div class="section-head"><h2>All weeks</h2><span>Practice progress</span></div>${course.map(w=>`<div class="desk-row">${weekSelector(w,'desk-week')}<div class="desk-progress">${meter(w)}<span>${shortCount(w)}</span></div></div>`).join('')}</section>
+    ${chapter()}`;
+}
+
+function questionMap(layout='map') {
+  return `<nav aria-label="Questions" class="question-map ${layout}">${info().checks.map((q,i)=>btn(`<span class="map-number">${i+1}</span><span class="map-state ${status(q)}" aria-hidden="true">${symbols[status(q)]}${entry(q).marked?' ⚑':''}</span>`,'question','q-key',`data-q="${i+1}" aria-label="Question ${i+1}, ${states[status(q)]}${entry(q).marked?', marked':''}" ${current===i?'aria-current="step"':''}`)).join('')}</nav>`;
+}
+function feedback(q, l) {
+  const t = lang[l], copy = q[l], state = entry(q);
+  if (!state.latest) return '';
+  const ok = state.latest === q.answer;
+  const details = `<div class="feedback-copy">
+    ${!ok ? `<h4>${t.feedback} · ${state.latest}</h4><p>${copy.feedback[state.latest]}</p>` : ''}
+    <h4>${t.why} · ${q.answer}</h4><p>${copy.why}</p>
+    ${state.first!==state.latest?`<p class="first-note">${t.first} (${state.first})</p>`:''}
+    <div class="actions">${lessonButton({id:q.revisit},t.lesson)}${q.related?lessonButton({id:q.related},t.related):''}</div>
+  </div>`;
+  return `<section id="fb-${q.id}" class="feedback ${ok?'positive':'negative'}" tabindex="-1">
+    <h3><span aria-hidden="true">${ok?'✓':'×'}</span> ${ok?t.right:t.wrong}</h3>
+    ${mode==='d'?`<details ${explained[q.id]?'open':''}><summary>${t.show}</summary>${details}</details>`:details}
+  </section>`;
+}
+function nextControls(q,l) {
+  const group = questions();
+  const i = group.findIndex(item=>item.id===q.id);
+  const t = lang[l];
+  return `<div class="question-nav">${i>0?btn(t.prev,'question','secondary',`data-q="${number(group[i-1])}" data-in-queue`):''}
+    ${i>=0&&i<group.length-1?btn(t.skip,'question','secondary',`data-q="${number(group[i+1])}" data-in-queue`):btn(t.results,'results','secondary')}</div>`;
+}
+function questionCard(q, inline=true) {
+  const l = shownLanguage[q.id] || 'th', t = lang[l], state=entry(q);
+  const copy=q[l], selection=picked[q.id] || state.latest;
+  return `<article class="question-card" id="${q.id}" lang="${l}" aria-labelledby="h-${q.id}">
+    <header class="question-head"><span>${t.status} ${number(q)} / ${info().checks.length}</span>${btn(t.toggle,'language','text',`data-id="${q.id}" lang="${l==='th'?'en':'th'}" aria-label="${l==='th'?'Show this question in English':'แสดงคำถามข้อนี้เป็นภาษาไทย'}"`)}</header>
+    <h2 id="h-${q.id}" class="prompt" tabindex="-1">${copy.prompt}</h2>
+    <fieldset class="choices"><legend class="sr-only">${t.answer}</legend>${letters.map(k=>{
+      const right = state.latest && k===q.answer;
+      const wrong = state.latest===k && k!==q.answer;
+      return `<label class="choice ${right?'right':''} ${wrong?'wrong':''}"><input type="radio" name="answer-${q.id}" value="${k}" data-id="${q.id}" ${selection===k?'checked':''}><span class="letter">${k}</span><span class="choice-copy">${copy.choices[k]}${right||wrong?`<small>${right?t.correct:t.selected}</small>`:''}</span></label>`;
+    }).join('')}</fieldset>
+    <div class="question-actions">${btn(t.check,'check','primary',`data-id="${q.id}" ${selection?'':'disabled'}`)}
+     ${btn((state.marked?'⚑ ':'')+(state.marked?t.marked:t.mark),'mark','text',`data-id="${q.id}" aria-pressed="${!!state.marked}"`)}</div>
+    ${inline?feedback(q,l):''}
+    ${mode==='c'||mode==='b'?'':nextControls(q,l)}</article>`;
+}
+function worksheet() {
+  return `<div class="worksheet-layout"><aside class="worksheet-rail"><h2>Jump to a question</h2>${questionMap('worksheet-map')}<p class="muted">${shortCount()}</p>${btn('See results','results','secondary')}</aside><div class="worksheet">${info().checks.map(q=>questionCard(q)).join('')}${btn('See results','results','primary')}</div></div>`;
+}
+function mapLegend() {
+  return `<div class="map-legend">${['correct','missed','unanswered','marked'].map(s=>`<span class="status ${s}">${symbols[s]} ${states[s]}</span>`).join('')}</div>`;
+}
+function queueButtons() {
+  return `<div class="segmented filters" aria-label="Question filter">${['all','missed','marked','unanswered'].map(f=>btn(f==='all'?'All':states[f],'filter','',`data-filter="${f}" aria-pressed="${queue===f}"`)).join('')}</div>`;
+}
+function practice() {
+  const w = info(), q = currentQuestion();
+  const head = `<div class="view-header">${sectionTitle(`Week ${week} · Problem set`,esc(w.title),mode==='c'?'Work through the questions in any order. Check each answer as you go.':'Check your reasoning. Your first checked answer counts.')}${weekDrop()}</div>`;
+  if (mode==='c') return head + worksheet();
+  if (mode==='d') return head + `<div class="desk-practice">
+    <aside class="queue-list ${mobileQueueOpen?'open':''}"><h2>Question queue</h2>${btn((mobileQueueOpen?'Hide':'Show')+' question queue · '+questions().length,'queue-toggle','secondary queue-toggle',`aria-expanded="${mobileQueueOpen}" aria-controls="queue-content"`)}<div id="queue-content">${queueButtons()}<p class="muted" role="status">${questions().length} of ${w.checks.length} shown</p>
+    ${questions().map(item=>btn(`<strong>Q${number(item)} · ${esc(topic(item))}</strong><span class="status ${status(item)}">${states[status(item)]}${entry(item).marked?' · ⚑':''}</span>`,'question','queue-entry',`data-q="${number(item)}" ${q.id===item.id?'aria-current="step"':''}`)).join('')}
+    ${questions().length?'':'<p class="muted">No questions match this filter.</p>'}${btn('See results','results','text')}</div></aside>
+    <div>${questions().length?questionCard(q):'<div class="empty"><h2>Nothing to review here</h2><p>Choose another filter to keep practicing.</p></div>'}</div></div>`;
+  if (mode==='b') {
+    const l = shownLanguage[q.id] || 'th';
+    return head + `<div class="practice-progress"><div><strong>${shortCount()}</strong>${meter()}</div>${questionMap()}${btn('See results','results','text')}</div>${mapLegend()}<div class="coach-layout">${questionCard(q,false)}<aside class="coach" lang="${l}">${entry(q).latest?feedback(q,l):`<p class="kicker" lang="en">Study companion</p><h2>${l==='th'?'ทบทวนแนวคิด':'Review the idea'}</h2><p>${l==='th'?'เปิดบทเรียนได้ทุกเมื่อ คำอธิบายคำตอบจะแสดงเมื่อตรวจคำตอบ':'Open the lesson any time. Answer feedback appears after you check your choice.'}</p>${lessonButton({id:q.revisit},lang[l].lesson)}`}</aside></div><div class="coach-next" lang="${l}">${nextControls(q,l)}</div>`;
+  }
+  return head + `<div class="practice-progress"><div><strong>${shortCount()}</strong>${meter()}</div>${questionMap()}${btn('See results','results','text')}</div>${mapLegend()}<div class="focus-question">${questionCard(q)}</div>`;
+}
+function summaryCounts() {
+  const p = progress(info());
+  return `<dl class="result-metrics"><div><dt>First try correct</dt><dd>${p.correct} <small>/ ${p.total}</small></dd></div><div><dt>Answered</dt><dd>${p.answered}</dd></div><div><dt>Unanswered</dt><dd>${p.left}</dd></div><div><dt>Marked</dt><dd>${p.marked}</dd></div></dl>`;
+}
+function resultRow(q) {
+  return `<li><span class="result-num">Q${number(q)}</span>${btn(esc(topic(q)),'question','lesson-link',`data-q="${number(q)}"`)}<div class="result-state">${indicator(q)}</div></li>`;
+}
+function results() {
+  const groups = mode==='b'?['missed','unanswered','correct']:['all'];
+  return `<div class="view-header">${sectionTitle(`Week ${week} · Practice review`,mode==='d'?'Your review queue':'See what to review',`${esc(info().title)} · Your score uses your first checked answer for each question.`)}${weekDrop()}</div>
+    ${summaryCounts()}
+    <div class="result-actions">${launch('Review missed','missed','secondary')}${launch('Continue unanswered','unanswered')}${launch('Open marked','marked','secondary')}</div>
+    ${mode==='d'||mode==='c'?queueButtons():''}
+    <section class="results-list" aria-label="Question results">${groups.map(f=>{
+      const group=info().checks.filter(q=>matches(q,f==='all'?queue:f));
+      if (!group.length && f!=='all') return '';
+      return `<div class="result-group"><h2>${f==='all'?'Questions':states[f]}</h2>${group.length?`<ol>${group.map(resultRow).join('')}</ol>`:'<p class="empty">No questions match this filter.</p>'}</div>`;
+    }).join('')}</section>`;
+}
+function show(target, updateURL=true) {
+  view = target;
+  document.querySelector('#draft-picker').value = mode;
+  document.querySelector('#screen-picker').value = view==='compare'?'outline':view;
+  document.body.dataset.view = view;
+  document.body.dataset.mode = mode;
+  if (updateURL && view!=='compare') {
+    history.replaceState(null,'',`?draft=${mode}&view=${view}&week=${week}&q=${current+1}`);
+  }
+  if (view==='compare') app.innerHTML = comparison();
+  else if (view==='practice') app.innerHTML=frame(practice());
+  else if (view==='results') app.innerHTML=frame(results());
+  else app.innerHTML=frame(({a:library,b:routeOutline,c:topicIndex,d:reviewDesk})[mode]());
+}
+function focusTo(selector, scroll=false) {
+  const node = document.querySelector(selector);
+  if (!node) return;
+  node.focus({preventScroll:true});
+  if (scroll) node.scrollIntoView({block:'start'});
+}
+function go(target, focus='#view-title') {
+  show(target);
+  window.scrollTo(0,0);
+  focusTo(focus, focus!=='#view-title');
+}
+function pickQuestion(index, retainQueue=false) {
+  current = index;
+  if (!retainQueue || !questions().includes(currentQuestion())) setQueue('all');
+  const id=currentQuestion().id;
+  if (view==='practice' && mode==='c' && document.getElementById(id)) {
+    history.replaceState(null,'',`?draft=${mode}&view=practice&week=${week}&q=${current+1}`);
+    document.querySelectorAll('.q-key').forEach(key=>{
+      if (Number(key.dataset.q)===current+1) key.setAttribute('aria-current','step');
+      else key.removeAttribute('aria-current');
+    });
+    focusTo('#h-'+id,true);
+  } else go('practice','#h-'+id);
+}
+function openLesson(id, trigger) {
+  const w=course.find(w=>w.week===Number(id.slice(1,3)));
+  const s=w.lessons.find(s=>s.id===id);
+  fromQuickOutline=dialog.open;
+  if (!fromQuickOutline) lastLessonTrigger=trigger;
+  const label=id.endsWith('title')?'Week introduction':id.endsWith('summary')?'Recap':`Lesson ${Number(id.slice(-2))}`;
+  document.querySelector('#lesson-body').innerHTML=`<button class="button text close" data-action="close">Close</button><p class="kicker">Week ${w.week} · ${label}</p><h2 id="lesson-heading" tabindex="-1">${esc(s.title)}</h2>${s.summary?`<p>${esc(s.summary)}</p>`:''}<div class="actions"><a class="button primary" href="${hrefLesson(id)}" target="_blank" rel="noopener">Open original slide ↗</a>${btn(fromQuickOutline?'Back to quick outline':view==='practice'?'Back to question':'Back to outline',fromQuickOutline?'quick-outline':'close','secondary')}</div>`;
+  if (!dialog.open) dialog.showModal();
+  focusTo('#lesson-heading');
+}
+function quickOutline(trigger) {
+  if (!dialog.open) lastLessonTrigger=trigger;
+  const w=info();
+  const unt = w.lessons.find(s=>s.id.endsWith('-title'));
+  const rec = w.lessons.find(s=>s.id.endsWith('-summary'));
+  const note = {a:'See every week in the full outline.',b:'Use the full outline to switch study routes.',c:'Search across all weeks in the full outline.',d:'See progress for every week in the full outline.'};
+  document.querySelector('#lesson-body').innerHTML=`<button class="button text close" data-action="close">Close</button><p class="kicker">Quick outline · Week ${week}</p><h2 id="lesson-heading" tabindex="-1">${esc(w.title)}</h2><p>${note[mode]}</p><div class="actions">${btn('Open full outline','full-outline','primary')}${lessonButton(unt,'Introduction')}${lessonButton(rec,'Recap')}</div><div class="peek-lessons">${lessonList()}</div>`;
+  if (!dialog.open) dialog.showModal();
+  dialog.scrollTop=0;
+  focusTo('#lesson-heading');
+}
+dialog.addEventListener('close',()=>lastLessonTrigger?.focus());
+
+document.addEventListener('click', event=>{
+  const control=event.target.closest('[data-action]');
+  if (!control) return;
+  if (control.tagName==='A') event.preventDefault();
+  const {action,id,filter,type}=control.dataset;
+  if (action==='compare-screen') {
+    comparisonScreen=control.dataset.screen;
+    show('compare');
+    focusTo(`[data-screen="${comparisonScreen}"]`);
+    return;
+  }
+  if (action==='close') { dialog.close(); return; }
+  if (action==='quick-outline') { quickOutline(control); return; }
+  if (action==='full-outline') { lastLessonTrigger=null; dialog.close(); setQueue('all'); go('outline'); return; }
+  if (action==='queue-toggle') {
+    mobileQueueOpen=!mobileQueueOpen;
+    document.querySelector('.queue-list').classList.toggle('open',mobileQueueOpen);
+    control.setAttribute('aria-expanded',mobileQueueOpen);
+    control.textContent=(mobileQueueOpen?'Hide':'Show')+' question queue · '+questions().length;
+    return;
+  }
+  if (action==='lesson') { openLesson(control.dataset.lesson,control); return; }
+  if (action==='reset') { seed(); setQueue('all'); current=3; show(view); return; }
+  if (action==='outline'||action==='practice'||action==='results') { setQueue('all'); go(action); return; }
+  if (action==='week') {
+    week=Number(control.dataset.week); current=0; setQueue('all'); expanded=true;
+    show('outline'); focusTo(`[data-action="week"][data-week="${week}"]`); return;
+  }
+  if (action==='launch') {
+    setQueue(filter==='next'?'all':filter,true);
+    const next=info().checks.find(q=>matches(q,filter==='next'?'unanswered':queue));
+    if (!next && filter!=='next' && mode!=='d') {
+      const result=control.closest('.result-actions');
+      if (result) {
+        result.querySelector('[role="status"]')?.remove();
+        const message=document.createElement('p');
+        message.setAttribute('role','status');
+        message.textContent='No questions match that review group.';
+        result.appendChild(message);
+      }
+      return;
+    }
+    if (mode==='c') setQueue('all');
+    current=next?number(next)-1:0;
+    go('practice','#h-'+currentQuestion().id); return;
+  }
+  if (action==='question') {
+    const nextWeek=control.dataset.week?Number(control.dataset.week):week;
+    if (nextWeek!==week) {week=nextWeek; setQueue('all');}
+    pickQuestion(Number(control.dataset.q)-1,mode==='d'||control.hasAttribute('data-in-queue')); return;
+  }
+  if (action==='filter') {
+    setQueue(filter,view==='practice');
+    if(view==='practice' && !matches(currentQuestion(),queue) && questions().length) current=number(questions()[0])-1;
+    show(view); focusTo(`[data-action="filter"][data-filter="${queue}"]`); return;
+  }
+  if (action==='clear-search') {
+    search=''; show(view); focusTo('#topic-search'); return;
+  }
+  if (action==='index-type') {
+    indexType=type; show(view); focusTo(`[data-action="index-type"][data-type="${type}"]`); return;
+  }
+  const q=info().checks.find(q=>q.id===id);
+  if (!q) return;
+  const prior=window.scrollY;
+  if(action==='language') shownLanguage[id]=(shownLanguage[id]||'th')==='th'?'en':'th';
+  if(action==='mark') score[id]={...entry(q),marked:!entry(q).marked};
+  if(action==='check' && (picked[id]||entry(q).latest)) {
+    const latest=picked[id]||entry(q).latest;
+    score[id]={...entry(q),latest,first:entry(q).first||latest};
+    explained[id]=true;
+  }
+  show(view);
+  window.scrollTo(0,prior);
+  if(action==='check') focusTo('#fb-'+id,true);
+  else focusTo(`[data-action="${action}"][data-id="${id}"]`);
+});
+document.addEventListener('change',event=>{
+  const node=event.target;
+  if (node.matches('input[type=radio][data-id]')) {
+    picked[node.dataset.id]=node.value;
+    document.querySelector(`[data-action="check"][data-id="${node.dataset.id}"]`).disabled=false;
+  }
+  if (node.id==='week-picker') {
+    week=Number(node.value); current=0; setQueue('all');
+    show(view); focusTo('#week-picker');
+  }
+  if (node.id==='draft-picker') {
+    mode=node.value; setQueue('all'); go(view==='compare'?'outline':view);
+  }
+  if (node.id==='screen-picker') { setQueue('all'); go(node.value); }
+});
+document.addEventListener('input',event=>{
+  if(event.target.id!=='topic-search') return;
+  search=event.target.value;
+  document.querySelector('#index-results').innerHTML=indexResults();
+});
+show(view,false);
+</script>
+</body>
+</html>
