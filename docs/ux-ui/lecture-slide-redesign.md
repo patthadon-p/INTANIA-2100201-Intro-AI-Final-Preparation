@@ -3,7 +3,8 @@
 Date: 28 November 2026  
 Status: **Selection complete: Draft C — Worked example, chosen by the user on 28 November 2026.**  
 Scope: design and disposable visual prototypes. No changes to the production deck.  
-Implemented: Week 9 and the shared shell on 28 November 2026, then Weeks 8 and 10–13 (desktop) by 29 November 2026. See the selected design for the current scope.
+Implemented: Week 9 and the shared shell on 28 November 2026, then Weeks 8 and 10–13 (desktop) by 29 November 2026. See the selected design for the current scope.  
+Later changes: the twelve-routes-per-week rule and the twelve-lesson preservation map below describe the deck at the time of this brief. Week 10 was later redesigned to fifteen lessons and Week 9 expanded to nineteen, and the outline, problem set and results moved to the [Draft B study route](outline-practice-redesign.md).
 
 The canonical approved design is [selected-design.md](selected-design.md), with a [Claude implementation plan](../superpowers/plans/2026-11-28-draft-c-slide-redesign.md). This document preserves the shared exploration and four alternatives; use the selected design if anything conflicts.
 

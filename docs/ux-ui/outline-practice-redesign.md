@@ -1,13 +1,13 @@
 # Course outline and problem set redesign
 
-**Approved direction: Draft B — Study route.** The user selected B on 29 November 2026 for both the course outline and problem set. **Implemented** on branch `codex/study-route-migration` for all six weeks ([screenshots](implemented-b/)). This document is the production design brief for those surfaces. The interactive previews cover the [outline](outline-practice-drafts/index.html?draft=b&view=outline), [problem set](outline-practice-drafts/index.html?draft=b&view=practice), and [results](outline-practice-drafts/index.html?draft=b&view=results).
+**Approved direction: Draft B — Study route.** The user selected B on 29 November 2026 for both the course outline and problem set. **Implemented** for all six weeks on branch `codex/study-route-migration` and merged into `main` on 29 November 2026 (merge `af13c2f`; [screenshots](implemented-b/)). This document is the production design brief for those surfaces. The interactive previews cover the [outline](outline-practice-drafts/index.html?draft=b&view=outline), [problem set](outline-practice-drafts/index.html?draft=b&view=practice), and [results](outline-practice-drafts/index.html?draft=b&view=results).
 
 ## What to build
 
 ### Full and quick outline
 
 - Keep all six weeks visible in a compact rail on desktop. Use the active or most recently visited week as the initial selection when available. On phone, put a compact week chooser above the selected week. Choosing another week updates the content in place.
-- Present the active week in three stages, **Learn → Recap → Practice**. Learn includes the week introduction and an expandable list of twelve real lesson titles. Recap links to the existing summary. Practice shows the answered count and opens the first unanswered question. If every question has been checked, offer the week's results and let learners return to any question.
+- Present the active week in three stages, **Learn → Recap → Practice**. Learn includes the week introduction and an expandable list of the week's real lesson titles in teaching order (twelve in most weeks, nineteen in Week 9 and fifteen in Week 10). Recap links to the existing summary. Practice shows the answered count and opens the first unanswered question. If every question has been checked, offer the week's results and let learners return to any question.
 - Treat the stages as suggestions. A learner can open the recap, practice, or any lesson directly. Keep **Resume last slide** and the existing confirmed **Reset progress** in the full outline.
 - The quick outline opens from a lesson or question. It gives the current week's introduction, lesson, recap, and practice links using the same three groups, plus an **Open full outline** link. Escape or Close returns focus to the trigger. Choosing a destination uses the actual deck route.
 
@@ -43,9 +43,9 @@
 - Verify the grouped results with no answers, partial answers, and all answers checked. Counts and review actions agree with actual stored state.
 - Run `npm --prefix deck test` and `npm --prefix deck run e2e`. Verify the rebuilt combined file directly offline. Review desktop and phone screenshots of the full outline, quick outline, unanswered and checked questions, grouped results, and a long Thai prompt.
 
-## What the current deck makes difficult
+## What the deck made difficult before the migration
 
-The prototype review used `fbb996c`, where all six weeks were built. In that combined deck, one expanded week occupied about 558 CSS px on a 1440 × 900 viewport. Opening an early week pushed later weeks down. The standalone outline and the outline drawer used the same nested link groups. Start the migration from the latest local `main` and inspect the current shared shell before editing.
+This section describes the deck as it was before the study route replaced its outline and problem set. The prototype review used `fbb996c`, where all six weeks were built. In that combined deck, one expanded week occupied about 558 CSS px on a 1440 × 900 viewport. Opening an early week pushed later weeks down. The standalone outline and the outline drawer used the same nested link groups. Start the migration from the latest local `main` and inspect the current shared shell before editing.
 
 A practice question currently tells you its position and lets you move forward or back. An unanswered or marked question elsewhere in the set requires sequential navigation or a trip through the outline. The results screen lists “Check 1,” “Check 2,” and so on, so finding the concept you missed requires opening those rows. Full answer feedback lives behind a separate explanation action. On the largest screens the question uses a very wide text measure, which makes dense Thai prompts harder to track.
 
@@ -69,7 +69,7 @@ The redesign puts finding a relevant lesson, choosing where to practice, underst
 | C | [Open](outline-practice-drafts/index.html?draft=c&view=outline) | [Try](outline-practice-drafts/index.html?draft=c&view=practice) | [See](outline-practice-drafts/index.html?draft=c&view=results) |
 | D | [Open](outline-practice-drafts/index.html?draft=d&view=outline) | [Try](outline-practice-drafts/index.html?draft=d&view=practice) | [See](outline-practice-drafts/index.html?draft=d&view=results) |
 
-The gallery contains all six built weeks, 72 lesson headings and 42 real Thai/English questions. Use the three comparison tabs to see each screen family across all four drafts. It starts with sample Week 9 progress so missed and marked states are available immediately. The draft selector keeps demo answers in the current page session. Reloading starts from the sample again, and Reset demo progress restores that sample. An original-slide link opens the local built file from the lesson preview in a separate tab.
+The gallery is a snapshot of the deck at `fbb996c`: all six built weeks, 72 lesson headings (twelve per week at that time) and 42 real Thai/English questions. Use the three comparison tabs to see each screen family across all four drafts. It starts with sample Week 9 progress so missed and marked states are available immediately. The draft selector keeps demo answers in the current page session. Reloading starts from the sample again, and Reset demo progress restores that sample. An original-slide link opens the local built file from the lesson preview in a separate tab.
 
 To compare the feedback flows, start with Week 9, Question 4. Choose A and check it, then choose D and check again. Open the linked lesson and close it to return to the answer. Open Review and see that the first attempt still counts. This route demonstrates the experience without adding or changing a practice question.
 
@@ -82,4 +82,4 @@ To compare the feedback flows, start with Week 9, Question 4. Choose A and check
 - [Draft A practice](outline-practice-drafts/previews/a-practice.png) · [Draft B practice](outline-practice-drafts/previews/b-practice.png) · [Draft C practice](outline-practice-drafts/previews/c-practice.png) · [Draft D practice](outline-practice-drafts/previews/d-practice.png)
 - [Draft A phone](outline-practice-drafts/previews/a-practice-phone.png) · [Draft B phone](outline-practice-drafts/previews/b-practice-phone.png) · [Draft C phone](outline-practice-drafts/previews/c-practice-phone.png) · [Draft D phone](outline-practice-drafts/previews/d-practice-phone.png)
 
-Run `python docs/ux-ui/outline-practice-drafts/build.py` from the repo root to rebuild the gallery from source. Run `node docs/ux-ui/outline-practice-drafts/review.mjs` to regenerate the screenshots and exercise the prototypes in installed Chrome.
+The gallery was built with `python docs/ux-ui/outline-practice-drafts/build.py` from the repo root, and `node docs/ux-ui/outline-practice-drafts/review.mjs` regenerated the screenshots and exercised the prototypes in installed Chrome. `build.py` expects twelve lessons in every week, so it now stops at Week 9, which has nineteen (Week 10 has fifteen), and no longer rebuilds the gallery from the current deck. The committed `index.html` and screenshots remain the record of the drafts.

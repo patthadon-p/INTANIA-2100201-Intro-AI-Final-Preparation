@@ -3,7 +3,7 @@
 **Status: approved visual direction.**  
 **Selected by the user:** “Okay, final decision. ‘Draft C’” — 28 November 2026.  
 **Implementation plan:** [Draft C plan](../superpowers/plans/2026-11-28-draft-c-slide-redesign.md).  
-**Implemented:** the shared shell and Week 9 on 28 November 2026 ([screenshots](implemented-c/)), then Weeks 8 and 10–13 at 1600 × 900 by 29 November 2026. All six weeks now use this design.  
+**Implemented:** the shared shell and Week 9 on 28 November 2026 ([screenshots](implemented-c/)), then Weeks 8 and 10–13 at 1600 × 900 by 29 November 2026. All six weeks now use this design, including the lessons added later (Week 10's redesign to fifteen lessons and Week 9's expansion to nineteen).  
 **Study pages:** the outline, problem set and results now follow the [Draft B study route](outline-practice-redesign.md), which supersedes the Outline, Question, Checked question and Results rows below; lessons, recaps, Notes, Terms and Sources keep this design.  
 **Scope update (user decision, 28 November 2026):** the remaining weeks were built desktop-first at 1600 × 900. The phone and portrait requirements below are deferred to a later polish phase, together with detailed design perfection and full layout testing. Week 9 keeps the phone layout it already has; Weeks 8 and 10–13 do not have one yet.
 
@@ -106,8 +106,8 @@ All teaching slides, controls, captions and results stay English; questions open
 
 ## Content and interaction invariants
 
-- Keep twelve content lessons (fifteen in Week 10) and seven checks per week, plus title and recap. All six weeks are built, each from its own storyboard.
-- Keep `#outline`, `#wNN-title`, `#wNN-c01`…`#wNN-c12`, `#wNN-summary`, `#wNN-q01`…`#wNN-q07`. Results remain a state of question 7, not a new route.
+- Keep twelve content lessons (nineteen in Week 9, fifteen in Week 10) and seven checks per week, plus title and recap. All six weeks are built, each from its own storyboard.
+- Keep `#outline`, `#wNN-title`, `#wNN-c01`…`#wNN-c12` (to `c19` in Week 9 and `c15` in Week 10), `#wNN-summary`, `#wNN-q01`…`#wNN-q07`. Lessons added later keep new route numbers and take their teaching position from the order of the sections in `slides.html`. Results remain a state of question 7, not a new route.
 - Preserve Previous/Next, browser Back/Forward, resume, locally saved progress and operation when browser storage is blocked. Preserve the existing storage schema/key so existing answers are not erased by the redesign.
 - The first checked answer counts. Later picks reveal feedback without replacing that score. Mark/review, per-card language and selected answer survive a lesson revisit; Back to check returns to the exact question.
 - Preserve every lesson's input settings, intermediate states, Reset and initial state. The entropy prototype opens at 4/8 for comparison, but production opens and resets at 0/8 as before. The tree prototype's fixed input is not a reason to remove production flag/reading controls.
@@ -116,6 +116,8 @@ All teaching slides, controls, captions and results stay English; questions open
 - Respect reduced motion, keep focus visible, and do not use autoplay. Primary, secondary, selected, disabled and Reset styles must be visibly distinct. Disabled hover must not produce dark text on a dark fill; selection must not depend on a checkmark rendered incorrectly by the font.
 
 ## Week 9 content-preservation checklist
+
+This checklist covers the twelve lessons the redesign recomposed. The seven lessons added later, `c13`–`c19` (count practice for entropy, Gini and a split, then the 48-report tree lab), are specified in the [Week 9 storyboard](../html-slide-spec/week-09.md) and the [Week 9 expansion plan](../superpowers/plans/2026-11-29-week-09-decision-tree-expansion.md).
 
 | Route | Preserve on the slide or in its full notes |
 | --- | --- |
@@ -140,4 +142,4 @@ The shared shell and all Week 9 screens were implemented first, then the other f
 
 The production version must have no draft/style picker, sample scoring, prototype navigation shortcuts, grid background or permanent lesson side panel. It must remain one self-contained offline HTML file with no internet fonts, libraries or images. Build from maintained source files, not by copying `drafts/index.html` into `deck/`.
 
-Acceptance requires: all original routes and behavior pass; all twelve lessons retain their content and controls; desktop equations and takeaways fit at 1600×900; phone content at 390×844 and 360 px has no horizontal overflow (Week 9 now; the other weeks in the polish phase); Thai copy and effective diagram type are readable; Notes/Terms/Sources and feedback remain accessible; scores and revisit restoration remain correct; keyboard, blocked storage and reduced motion are verified. Keep screenshots of initial and revealed states, not only the attractive completed examples.
+Acceptance requires: all original routes and behavior pass; every lesson retains its content and controls; desktop equations and takeaways fit at 1600×900; phone content at 390×844 and 360 px has no horizontal overflow (Week 9 now; the other weeks in the polish phase); Thai copy and effective diagram type are readable; Notes/Terms/Sources and feedback remain accessible; scores and revisit restoration remain correct; keyboard, blocked storage and reduced motion are verified. Keep screenshots of initial and revealed states, not only the attractive completed examples.
