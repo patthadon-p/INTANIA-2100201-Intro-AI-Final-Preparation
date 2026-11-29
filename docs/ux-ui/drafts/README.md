@@ -28,7 +28,7 @@ The initial entropy mixture of four and weighted comparison are chosen for visua
 ## What is and is not implemented
 
 - These are disposable design prototypes, not production deck code. Navigation skips between representative samples.
-- Real lesson notes, source citations and bilingual question 1 are extracted from the current deck/storyboard by `build_previews.py`. The compact Terms overlay is an illustrative subset, not the full production glossary.
+- Real lesson notes, source citations and bilingual question 1 were extracted from the Week 9 pilot slides and the storyboard by `build_previews.py`. The compact Terms overlay is an illustrative subset, not the full production glossary.
 - The sample results are illustrative and do not represent any user's answers. Saved progress and complete scoring live only in the production deck.
 - Choosing a draft in the preview only changes its display. The saved user decision is C; the selector does not change that decision.
 
@@ -39,12 +39,14 @@ The initial entropy mixture of four and weighted comparison are chosen for visua
 - `review_previews.mjs`: renders desktop/phone examples and checks the prototype controls using the project's existing Playwright dependency.
 - `previews/`: four desktop examples and four phone examples per draft, comparison image, and layout-check results.
 
-Rebuild from the repository root:
+The gallery was built from the repository root with:
 
 ```powershell
 python docs/ux-ui/drafts/build_previews.py
 node docs/ux-ui/drafts/review_previews.mjs
 ```
+
+`build_previews.py` reads the pilot markup (`p.lead`, `details.why` and `details.textview` in Week 9's `slides.html`). Draft C moved that copy into each lesson's `.notes-content`, so the script no longer runs against the current deck. The committed `index.html` and `previews/` remain the record of the four drafts.
 
 Review covered 32 desktop screens at 1600×900, 16 phone screens at 390×844, and entropy reflow at 360 px. It checked horizontal overflow, desktop stage/footer clipping, JavaScript errors, entropy updates, D's reveal sequence, Notes, question language/selection and revisit restoration. These checks validate the mockups only; the production deck has its own tests.
 

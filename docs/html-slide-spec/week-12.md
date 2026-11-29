@@ -35,7 +35,7 @@ One annotated flow: 5×5×1 input → two 3×3 filters, s=2, P=1 → **3×3×2 /
 
 ## Conceptual exercises
 
-Seven four-choice checks in the shared [question format](README.md#question-format). Each card opens in Thai, and **English** switches the whole card. Select a choice and press **Check answer** to see the result; the explanation opens the full feedback. **Review this idea** opens the revisit slide and returns to the same card.
+Seven four-choice checks in the shared [question format](README.md#question-format). Each card opens in Thai, and **English** switches the whole card. Select a choice and press **Check answer**: the study companion then shows the feedback for that choice and the explanation. The companion's **Review this lesson** opens the revisit slide, and **Back to check** returns to the same card.
 
 ### w12-q01 · Answer A · Revisit w12-c01
 

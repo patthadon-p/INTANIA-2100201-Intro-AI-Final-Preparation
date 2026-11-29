@@ -43,7 +43,7 @@ Use fixed rows, scores and branch ordering throughout. Each activity has **Reset
 
 ## Conceptual exercises
 
-Seven four-choice checks in the shared [question format](README.md#question-format). Each card opens in Thai, and **English** switches the whole card. Select a choice and press **Check answer** to see the feedback for that choice and the explanation. **Review this idea** opens the revisit slide and returns to the same card.
+Seven four-choice checks in the shared [question format](README.md#question-format). Each card opens in Thai, and **English** switches the whole card. Select a choice and press **Check answer**: the study companion then shows the feedback for that choice and the explanation. The companion's **Review this lesson** opens the revisit slide, and **Back to check** returns to the same card.
 
 ### w09-q01 · Answer C · Revisit w09-c02
 

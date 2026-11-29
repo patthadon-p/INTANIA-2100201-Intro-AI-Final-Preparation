@@ -1,6 +1,6 @@
 # Week 9 Decision Tree Expansion Plan
 
-> Draft for review. Begin implementation only after explicit approval. Use the Superpowers planning and verification workflow when execution starts.
+**Status** — Implemented and merged on 29 November 2026 (merge `afe694d`); the task checkboxes below were not ticked. Week 9 now teaches the 19 lessons in the order below, the fixture lives in `deck/src/weeks/week-09/data.json`, and the [Week 9 storyboard](../../html-slide-spec/week-09.md) and the [source audit](../../html-slide-spec/source-audit.md) record the lessons and their checkpoints.
 
 **Goal** — Give students enough practice to calculate entropy and Gini by hand, then use those calculations to explain how a deeper decision tree is grown and evaluated.
 

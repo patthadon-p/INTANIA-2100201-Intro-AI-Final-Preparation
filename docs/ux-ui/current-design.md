@@ -1,6 +1,6 @@
 # Current UX/UI design of the review deck
 
-> **Historical.** This describes the first Week 9 pilot. It was replaced by [Draft C](selected-design.md), implemented on 28 November 2026 and now used by all six weeks; see [implemented-c/](implemented-c/) for screenshots of the current deck.
+> **Historical.** This describes the first Week 9 pilot. Its lessons were replaced by [Draft C](selected-design.md), implemented on 28 November 2026 and now used by all six weeks, and its outline, checks and results by the [Draft B study route](outline-practice-redesign.md) on 29 November 2026. See [implemented-c/](implemented-c/) and [implemented-b/](implemented-b/) for screenshots of the current deck.
 
 This brief records the interactive deck as it is built today, at the Week 9 pilot on `main` (merge `5259873`). Use it as the starting point for a redesign. Rewrite the parts you want changed, then send the revised brief back so the deck can be rebuilt to match.
 
