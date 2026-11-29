@@ -1688,6 +1688,31 @@ describe("week 12 lessons", () => {
   });
 });
 
+/* ---------- Sources key ---------- */
+
+async function sourcesText(page, file, id) {
+  await page.goto(new URL(`../dist/${file}`, import.meta.url).href + "#" + id);
+  await settled(page, id);
+  await page.click("#btn-sources");
+  const text = await page.locator("#dlg-sources").innerText();
+  await page.keyboard.press("Escape");
+  return text;
+}
+
+describe("sources key", () => {
+  test("Sources explains P only where a slide PDF exists and states a missing PDF once", async () => {
+    const context = await browser.newContext({ viewport: WIDE });
+    context.setDefaultTimeout(3000);
+    const page = await context.newPage();
+    assert.match(await sourcesText(page, "week-12.html", "w12-c01"), /P = /);
+    assert.match(await sourcesText(page, "week-13.html", "w13-c05"), /P = /);
+    const w08 = await sourcesText(page, "week-08.html", "w08-c01");
+    assert.doesNotMatch(w08, /P = /);
+    assert.equal(w08.match(/No (local )?lecture( slide)? PDF/g)?.length, 1, w08);
+    await context.close();
+  });
+});
+
 /* ---------- Symbol glyphs ---------- */
 
 describe("symbol glyphs", () => {
