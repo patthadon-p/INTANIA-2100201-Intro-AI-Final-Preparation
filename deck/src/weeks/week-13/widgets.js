@@ -30,8 +30,11 @@
     });
   }
 
+  // The tip stops 3 units short of (x2, y2), clear of the border of a box that starts there.
   function arrow(x1, y1, x2, y2, color = muted, width = 3) {
     const angle = Math.atan2(y2 - y1, x2 - x1);
+    x2 -= 3 * Math.cos(angle);
+    y2 -= 3 * Math.sin(angle);
     const a = [x2 - 13 * Math.cos(angle - 0.51), y2 - 13 * Math.sin(angle - 0.51)];
     const b = [x2 - 13 * Math.cos(angle + 0.51), y2 - 13 * Math.sin(angle + 0.51)];
     return svg("g", {}, [
@@ -265,14 +268,14 @@
         arrow(621, 111, 822, 111, color, traced ? 5 : 3),
         text(802, 77, "Next c", "bold", "middle"),
         box(133, 225, 203, 56, keep ? "Input i = 0" : "Input gate", keep),
-        arrow(336, 253, 401, 253, keep ? muted : violet),
-        arrow(401, 253, 401, 111, keep ? muted : violet),
+        line(336, 253, 381, 253, keep ? muted : violet),
+        arrow(381, 253, 381, 111, keep ? muted : violet),
         line(586, 142, 586, 189, closed ? muted : violet, 3, closed),
         arrow(586, 189, 586, 226, closed ? muted : violet),
         box(486, 226, 200, 56, closed ? "Output o = 0" : "Output gate", closed),
         arrow(687, 254, 766, 254, closed ? muted : violet),
         text(779, 263, closed ? "h = 0" : "h", closed ? "bad-text" : "bold"),
-        text(479, 323, "Exposed hidden signal", "muted-text"));
+        text(479, 316, "Exposed hidden signal", "muted-text"));
       const parts = keep ? ["f = 1, i = 0 → c unchanged"] :
         traced ? ["Trace past storm along c"] : ["Cell memory c flows forward"];
       parts.push("·", closed ? "o = 0 → h = 0" : "output gate controls h");
@@ -355,7 +358,7 @@
       const root = plot(ctx, "Encoder has read " + read + " events. Decoder output " +
         (outputs.slice(0, decoded).join(", ") || "is empty") + ".");
       root.append(text(15, 40, "Recurrent encoder", "accent-text"),
-        text(244, 223, "Recurrent decoder", "accent-text"));
+        text(244, 226, "Recurrent decoder", "accent-text"));
       events.forEach((event, index) => {
         const x = 15 + 252 * index;
         root.append(box(x, 53, 216, 61, event, index < read));
@@ -363,12 +366,12 @@
       });
       const connector = read === events.length ? violet : muted;
       root.append(line(627, 114, 627, 179, connector), line(627, 179, 104, 179, connector),
-        arrow(104, 179, 104, 229, connector),
+        arrow(104, 179, 104, 242, connector),
         text(391, 160, "Final encoder state", read === events.length ? "result-text" : "muted-text", "middle"));
       ["START", ...outputs].forEach((label, index) => {
         const x = 15 + 222 * index;
-        root.append(box(x, 229, 180, 66, index <= decoded ? label : "…", index <= decoded && read === events.length));
-        if (index < outputs.length) root.append(arrow(x + 180, 262, x + 222, 262, index < decoded ? violet : muted));
+        root.append(box(x, 242, 180, 66, index <= decoded ? label : "…", index <= decoded && read === events.length));
+        if (index < outputs.length) root.append(arrow(x + 180, 275, x + 222, 275, index < decoded ? violet : muted));
       });
       band(ctx, decoded ? ["START", "→", outputs.slice(0, decoded).join(" → ")] :
         read ? ["Read", events[read - 1], "·", read + " of 3 events"] : ["Read events", "→ encode their context"],
@@ -447,7 +450,7 @@
       const cross = mode === "cross";
       const root = plot(ctx, "Encoder reads source gauges. Decoder reads shifted targets. " +
         (self ? "All three projections for decoder self-attention come from its representations." :
-          cross ? "Decoder provides Q, and each encoder position provides K and V." : ""), 885, 355);
+          cross ? "Decoder provides Q, and each encoder position provides K and V." : ""), 885, 374);
       root.append(text(14, 37, "Encoder · Source gauge readings", "bold"),
         box(15, 54, 224, 58, "Self-attention", cross),
         arrow(239, 83, 274, 83, cross ? teal : muted),
@@ -457,7 +460,7 @@
         root.append(box(552 + 104 * index, 54, 94, 58, "t" + (index + 1), cross));
         if (cross) root.append(line(599 + 104 * index, 112, 599 + 104 * index, 157, teal, 3));
       });
-      root.append(text(14, 232, "Decoder · Shifted targets", "bold"),
+      root.append(text(14, 360, "Decoder · Shifted target labels", "bold"),
         box(15, 253, 234, 63, "Masked self", self),
         arrow(249, 284, 306, 284, cross ? violet : muted),
         box(306, 253, 245, 63, "Cross-attention", cross),
@@ -622,33 +625,38 @@
     render();
   });
 
+  // Two routes from one timeline. Recurrent (violet): state h₁ → h₂ → h₃ into an LSTM whose c and h
+  // both leave forward. Transformer (teal): the encoder gives K, V pairs, and one decoder Q points at
+  // the whole set. Both routes enter "Next label", whose feedback returns to the decoder's input.
   mount("summary", (ctx) => {
     const root = plot(ctx, "Three monitoring inputs feed a recurrent route and a Transformer route. " +
       "The LSTM keeps cell memory and exposes a hidden signal. The decoder query reads multiple encoder positions. " +
-      "Both routes lead to the next label and feedback enters the following step.", 1410, 333);
-    root.append(text(8, 40, "Monitoring timeline", "bold"),
-      box(9, 137, 243, 74, "t₁ → t₂ → t₃", true),
-      line(252, 174, 309, 174, violet, 4), line(309, 89, 309, 191, violet, 4),
-      arrow(309, 89, 375, 89, violet, 4),
-      line(309, 191, 662, 191, teal), arrow(662, 191, 696, 213, teal),
-      text(381, 42, "Recurrent state", "accent-text"),
-      box(376, 62, 262, 58, "h₁ → h₂ → h₃", true),
-      arrow(638, 91, 686, 91, violet), box(687, 62, 244, 58, "LSTM", true),
-      line(809, 120, 809, 149, muted),
-      arrow(809, 149, 703, 149, teal), text(701, 183, "c · memory", "muted-text"),
-      arrow(809, 149, 934, 149, violet), text(885, 183, "h · output", "muted-text"),
-      text(381, 219, "Transformer", "accent-text"),
-      box(376, 235, 186, 58, "Decoder Q", true));
+      "Both routes lead to the next label and feedback enters the following step.", 1410, 384);
+    root.append(text(10, 112, "Monitoring timeline", "bold"),
+      box(10, 140, 240, 70, "t₁ → t₂ → t₃", true),
+      line(250, 175, 290, 175, muted, 4),
+      // Recurrent route.
+      line(290, 81, 290, 175, violet, 4), arrow(290, 81, 330, 81, violet, 4),
+      text(330, 34, "Recurrent state", "accent-text"),
+      box(330, 52, 250, 58, "h₁ → h₂ → h₃", true),
+      arrow(580, 81, 630, 81, violet), box(630, 52, 220, 58, "LSTM", true),
+      line(850, 70, 1140, 70, violet, 4), text(990, 58, "h · output", "muted-text", "middle"),
+      arrow(850, 96, 960, 96, teal, 4), text(972, 106, "c · memory", "muted-text"),
+      line(1140, 70, 1140, 155, violet, 4), arrow(1140, 155, 1170, 155, violet, 4),
+      // Transformer route.
+      line(290, 175, 843, 175, teal, 3), arrow(843, 175, 843, 214, teal),
+      text(330, 228, "Transformer", "accent-text"),
+      box(330, 250, 200, 58, "Decoder Q", true),
+      svg("rect", { x: 618, y: 214, width: 450, height: 92, rx: 12, fill: "none", stroke: "var(--rule)", "stroke-width": 3 }),
+      arrow(530, 279, 618, 279, violet, 4), text(574, 262, "Q", "accent-text", "middle"));
     for (let i = 0; i < 3; i++) {
-      const x = 641 + i * 145;
-      root.append(line(x + 57, 214, x + 57, 240, teal, 3),
-        box(x, 242, 117, 52, "K" + (i + 1) + ", V" + (i + 1), true));
+      root.append(box(638 + 145 * i, 233, 120, 54, "K" + (i + 1) + ", V" + (i + 1), true));
     }
-    root.append(line(698, 214, 988, 214, teal, 3), arrow(562, 258, 698, 214, teal),
-      line(932, 90, 1120, 90, violet, 3), line(1120, 90, 1120, 166, violet, 3),
-      line(1050, 267, 1120, 267, teal, 3), line(1120, 267, 1120, 177, teal, 3),
-      arrow(1120, 171, 1169, 171, violet, 4), box(1170, 137, 227, 69, "Next label", true),
-      line(1282, 206, 1282, 310, muted), arrow(1282, 310, 1120, 310, muted),
-      text(1105, 319, "Feedback enters the next step", "muted-text", "end"));
+    root.append(line(1068, 270, 1120, 270, teal, 4), line(1120, 190, 1120, 270, teal, 4),
+      arrow(1120, 190, 1170, 190, teal, 4),
+      box(1170, 130, 228, 86, "Next label", true),
+      // Feedback: the previous target or prediction becomes the decoder's next input.
+      line(1284, 216, 1284, 336, muted), line(430, 336, 1284, 336, muted), arrow(430, 336, 430, 308, muted),
+      text(857, 370, "Feedback enters the next step", "muted-text", "middle"));
   });
 })();
