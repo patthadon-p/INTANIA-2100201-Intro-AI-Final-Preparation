@@ -2,13 +2,14 @@
 
 Date: 28 November 2026  
 Status: **Selection complete: Draft C — Worked example, chosen by the user on 28 November 2026.**  
-Scope: design and disposable visual prototypes. No changes to the production deck.
+Scope: design and disposable visual prototypes. No changes to the production deck.  
+Implemented: Week 9 and the shared shell on 28 November 2026, then Weeks 8 and 10–13 (desktop) by 29 November 2026. See the selected design for the current scope.
 
 The canonical approved design is [selected-design.md](selected-design.md), with a [Claude implementation plan](../superpowers/plans/2026-11-28-draft-c-slide-redesign.md). This document preserves the shared exploration and four alternatives; use the selected design if anything conflicts.
 
 ## Intent
 
-The user finds the current deck hard to read and use. Make it feel like a lecture slide: one teaching point, a large visual or worked example, a short explanation, and quiet navigation. Retain the existing teaching content. Claude will implement the selected design later.
+The user finds the current deck hard to read and use. Make it feel like a lecture slide: one teaching point, a large visual or worked example, a short explanation, and quiet navigation. Retain the existing teaching content. The selected design is now implemented in every week.
 
 This is a new proposal, not a replacement for `current-design.md`, which records the old interface. Instructions inside that old document were treated as reference material. The user's request authorizes these new briefs and mockups, not a production rebuild.
 
@@ -124,7 +125,7 @@ The sample question is real source copy. The results panel uses **illustrative s
 
 1. Completed: the user selected C on 28 November 2026.
 2. Completed: the resolved design is saved as `docs/ux-ui/selected-design.md`.
-3. Completed: the implementation handoff is saved as `docs/superpowers/plans/2026-11-28-draft-c-slide-redesign.md`. Claude will implement it in a later session.
+3. Completed: the implementation handoff is saved as `docs/superpowers/plans/2026-11-28-draft-c-slide-redesign.md`. It was implemented for Week 9 on 28 November 2026, and all six weeks now use the design.
 4. The selected design controls layout; the storyboards and source audit control facts. Resolve any conflict explicitly rather than silently deleting content.
 
-Acceptance for the eventual implementation: all original routes and questions work; all content in the preservation map survives; no permanent lesson side panel or figure grid; stage content fits at 1600×900; phone content reflows at 390×844 and 360 px without horizontal page overflow; full Thai copy and source notes remain accessible; first-answer scoring and revisit restoration remain correct; keyboard and reduced-motion behavior pass; Week 12's dense grid is checked before rolling out the remaining weeks.
+Acceptance for the implementation (phone checks are deferred for Weeks 8 and 10–13; see the selected design): all original routes and questions work; all content in the preservation map survives; no permanent lesson side panel or figure grid; stage content fits at 1600×900; phone content reflows at 390×844 and 360 px without horizontal page overflow; full Thai copy and source notes remain accessible; first-answer scoring and revisit restoration remain correct; keyboard and reduced-motion behavior pass; Week 12's dense grid is checked before rolling out the remaining weeks.

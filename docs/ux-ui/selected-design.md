@@ -2,10 +2,9 @@
 
 **Status: approved visual direction.**  
 **Selected by the user:** “Okay, final decision. ‘Draft C’” — 28 November 2026.  
-**Implementation:** Claude, in a later coding session. This selection does not implement the production deck.  
-**Implementation plan:** [Draft C plan](../superpowers/plans/2026-11-28-draft-c-slide-redesign.md).
-**Implemented:** Week 9 and the shared shell, 28 November 2026 ([screenshots](implemented-c/)).
-**Scope update (user decision, 28 November 2026):** build the remaining weeks desktop-first at 1600 × 900. The phone and portrait requirements below are deferred to a later polish phase, together with detailed design perfection and full layout testing. Week 9 keeps the phone layout it already has; new weeks do not need one yet.
+**Implementation plan:** [Draft C plan](../superpowers/plans/2026-11-28-draft-c-slide-redesign.md).  
+**Implemented:** the shared shell and Week 9 on 28 November 2026 ([screenshots](implemented-c/)), then Weeks 8 and 10–13 at 1600 × 900 by 29 November 2026. All six weeks now use this design.  
+**Scope update (user decision, 28 November 2026):** the remaining weeks were built desktop-first at 1600 × 900. The phone and portrait requirements below are deferred to a later polish phase, together with detailed design perfection and full layout testing. Week 9 keeps the phone layout it already has; Weeks 8 and 10–13 do not have one yet.
 
 ## Decision and document authority
 
@@ -94,19 +93,19 @@ Purple denotes interface hierarchy and selection, not a class or a correct answe
 | --- | --- |
 | Outline | Course title, Resume, six week entries, only active week expanded. Group title, lessons, recap and checks. Keep all deep links, statuses and Reset progress with confirmation. Fix duplicate numbering. |
 | Week title | Large topic, short goal/problem, representative input/output or tree, Start week. One column on phone. |
-| Recap | Three aligned parts: choose a split, trace a prediction, validate tree size. Show rule/example/conclusion. Keep Start check, Review slides and Terms. Stack on phone. |
+| Recap | The three or four parts of the week's storyboard conclusion, as one aligned table or graphic (Week 9: choose a split, trace a prediction, validate tree size). Show rule/example/conclusion. Keep Start check, Review slides and Terms. Stack on phone. |
 | Question | Full-width Thai-first prompt, four vertically stacked answer rows, checking/review actions underneath. No right-hand companion panel. |
 | Checked question | A brief inline result and a visible localized explanation control. The control opens complete selected-choice feedback, correct-answer explanation and first-answer statement in a scrollable overlay. Do not compress the question to fit feedback. |
 | Results | Real first-try-correct, answered, unanswered and marked counts; seven readable question-status rows; Review incorrect, Review marked, and Next week/Course outline. No sample numbers in production. |
 | Notes | Accessible overlay with current lesson's full explanation, derivation and Text version. Full-height sheet on phones. Keep the original lesson details in source markup so they remain maintainable. |
 | Terms | Readable stacked entries preserving English, lecture wording, Thai term/explanation and lesson link. Preserve the complete glossary, not the preview's subset. |
-| Sources | Current lesson's citations and synthetic-data note. Questions use their mapped lesson's sources. Retain the notice that no Week 9 slide PDF is available. |
+| Sources | Current lesson's citations and synthetic-data note. Questions use their mapped lesson's sources. Retain the notice that Weeks 8 and 9 have no lecture slide PDF. |
 
 All teaching slides, controls, captions and results stay English; questions open in Thai with the existing English/ภาษาไทย card-level toggle. Keep both versions' data, choice order, answer and feedback unchanged.
 
 ## Content and interaction invariants
 
-- Keep twelve content lessons and seven checks per week, plus title and recap. Six weeks are planned; only Week 9 is currently built. Applying the shell does not authorize inventing the remaining chapters.
+- Keep twelve content lessons and seven checks per week, plus title and recap. All six weeks are built, each from its own storyboard.
 - Keep `#outline`, `#wNN-title`, `#wNN-c01`…`#wNN-c12`, `#wNN-summary`, `#wNN-q01`…`#wNN-q07`. Results remain a state of question 7, not a new route.
 - Preserve Previous/Next, browser Back/Forward, resume, locally saved progress and operation when browser storage is blocked. Preserve the existing storage schema/key so existing answers are not erased by the redesign.
 - The first checked answer counts. Later picks reveal feedback without replacing that score. Mark/review, per-card language and selected answer survive a lesson revisit; Back to check returns to the exact question.
@@ -136,8 +135,8 @@ The four-report case, eight-report calculation, validation experiment and Iris d
 
 ## Scope and acceptance
 
-Implement the shared shell and all existing Week 9 screens first. Validate the new layout against the future Week 12 grid requirements before rolling it out to more weeks; do not implement that unbuilt chapter merely to test layout.
+The shared shell and all Week 9 screens were implemented first, then the other five weeks. Week 12's dense grids, a padded 7 × 7 input and an 11 × 11 receptive-field trace, fit the wide layout at full label size.
 
 The production version must have no draft/style picker, sample scoring, prototype navigation shortcuts, grid background or permanent lesson side panel. It must remain one self-contained offline HTML file with no internet fonts, libraries or images. Build from maintained source files, not by copying `drafts/index.html` into `deck/`.
 
-Acceptance requires: all original routes and behavior pass; all twelve lessons retain their content and controls; desktop equations and takeaways fit at 1600×900; phone content at 390×844 and 360 px has no horizontal overflow; Thai copy and effective diagram type are readable; Notes/Terms/Sources and feedback remain accessible; scores and revisit restoration remain correct; keyboard, blocked storage and reduced motion are verified. Keep screenshots of initial and revealed states, not only the attractive completed examples.
+Acceptance requires: all original routes and behavior pass; all twelve lessons retain their content and controls; desktop equations and takeaways fit at 1600×900; phone content at 390×844 and 360 px has no horizontal overflow (Week 9 now; the other weeks in the polish phase); Thai copy and effective diagram type are readable; Notes/Terms/Sources and feedback remain accessible; scores and revisit restoration remain correct; keyboard, blocked storage and reduced motion are verified. Keep screenshots of initial and revealed states, not only the attractive completed examples.
