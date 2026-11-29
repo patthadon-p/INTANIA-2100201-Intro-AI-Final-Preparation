@@ -117,7 +117,45 @@ test("weekSummary counts first-try correct, answered, unanswered and marked", ()
     answered: 2,
     unanswered: 5,
     marked: 1,
+    correctIds: ["w09-q01"],
     incorrectIds: ["w09-q04"],
+    unansweredIds: ["w09-q02", "w09-q03", "w09-q05", "w09-q06", "w09-q07"],
     markedIds: ["w09-q06"],
   });
+});
+
+const QIDS = Core.weekIds(9).slice(-7);
+function practiced() {
+  let s = Core.emptyState();
+  s = Core.recordAnswer(s, "w09-q01", "C", true);
+  s = Core.recordAnswer(s, "w09-q02", "A", false);
+  s = Core.recordAnswer(s, "w09-q02", "B", true); // a correct retry keeps the missed first try
+  s = Core.toggleMark(s, "w09-q02");
+  s = Core.toggleMark(s, "w09-q05"); // marked before any answer
+  return s;
+}
+
+test("questionStatus reads the first try only", () => {
+  const s = practiced();
+  assert.equal(Core.questionStatus(s, "w09-q01"), "correct");
+  assert.equal(Core.questionStatus(s, "w09-q02"), "missed");
+  assert.equal(Core.questionStatus(s, "w09-q05"), "unanswered");
+  assert.equal(Core.questionStatus(Core.emptyState(), "w09-q07"), "unanswered");
+});
+
+test("weekSummary lists the ids of each study-route group", () => {
+  const sum = Core.weekSummary(practiced(), QIDS);
+  assert.deepEqual(sum.correctIds, ["w09-q01"]);
+  assert.deepEqual(sum.incorrectIds, ["w09-q02"]);
+  assert.deepEqual(sum.unansweredIds, ["w09-q03", "w09-q04", "w09-q05", "w09-q06", "w09-q07"]);
+  assert.deepEqual(sum.markedIds, ["w09-q02", "w09-q05"]);
+  assert.deepEqual([sum.correct, sum.answered, sum.unanswered, sum.marked], [1, 2, 5, 2]);
+});
+
+test("firstUnanswered finds where practice continues, or null when all are checked", () => {
+  assert.equal(Core.firstUnanswered(practiced(), QIDS), "w09-q03");
+  assert.equal(Core.firstUnanswered(Core.emptyState(), QIDS), "w09-q01");
+  let all = Core.emptyState();
+  QIDS.forEach((q) => { all = Core.recordAnswer(all, q, "A", false); });
+  assert.equal(Core.firstUnanswered(all, QIDS), null);
 });

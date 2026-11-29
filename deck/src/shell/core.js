@@ -115,15 +115,30 @@
     return copy({ v: STATE_VERSION, last: typeof data.last === "string" ? data.last : null, checks: data.checks || {} });
   }
 
+  /* "unanswered", "correct" or "missed": the first checked answer decides. */
+  function questionStatus(state, qid) {
+    var e = entry(state, qid);
+    if (e.first === null) return "unanswered";
+    return e.correct ? "correct" : "missed";
+  }
+
   function weekSummary(state, qids) {
-    var out = { correct: 0, answered: 0, unanswered: 0, marked: 0, incorrectIds: [], markedIds: [] };
+    var out = {
+      correct: 0, answered: 0, unanswered: 0, marked: 0,
+      correctIds: [], incorrectIds: [], unansweredIds: [], markedIds: [],
+    };
     qids.forEach(function (qid) {
       var e = entry(state, qid);
-      if (e.first === null) out.unanswered++;
-      else {
+      var status = questionStatus(state, qid);
+      if (status === "unanswered") {
+        out.unanswered++;
+        out.unansweredIds.push(qid);
+      } else {
         out.answered++;
-        if (e.correct) out.correct++;
-        else out.incorrectIds.push(qid);
+        if (status === "correct") {
+          out.correct++;
+          out.correctIds.push(qid);
+        } else out.incorrectIds.push(qid);
       }
       if (e.marked) {
         out.marked++;
@@ -131,6 +146,14 @@
       }
     });
     return out;
+  }
+
+  /* Where practice continues: the first question with no checked answer. */
+  function firstUnanswered(state, qids) {
+    for (var i = 0; i < qids.length; i++) {
+      if (questionStatus(state, qids[i]) === "unanswered") return qids[i];
+    }
+    return null;
   }
 
   var api = {
@@ -144,6 +167,8 @@
     setLast: setLast,
     restore: restore,
     weekSummary: weekSummary,
+    questionStatus: questionStatus,
+    firstUnanswered: firstUnanswered,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.DeckCore = api;
