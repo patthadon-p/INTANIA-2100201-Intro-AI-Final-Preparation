@@ -1,6 +1,6 @@
 # Lecture Knowledge Pools Design
 
-**Status:** Proposed for review.
+**Status:** Implemented on 28 November 2026 through the [authoring plan](../plans/2026-11-28-lecture-knowledge-pools.md); all six pools are complete. Later exam information replaces the coding assumption below: the final has no coding questions in any week, so the pools' Python is optional practice ([README, Exam setup](../../../README.md#exam-setup)).
 
 The six weekly pools will support final exam practice and give the user material for future interactive lessons with friends who have no computer science or engineering background. Each week will have one `knowledge-pool.md` next to its source files. Teach each idea in plain English, then show how to work with it. Keep the original English technical terms and Thai source titles for lookup.
 

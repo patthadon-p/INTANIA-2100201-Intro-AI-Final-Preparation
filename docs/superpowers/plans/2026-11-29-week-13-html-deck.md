@@ -1,5 +1,7 @@
 # Week 13 HTML Deck Implementation Plan
 
+**Status** — Implemented and merged on 29 November 2026 (merge `aec27f3`).
+
 > **For agentic workers:** Use superpowers:subagent-driven-development or superpowers:executing-plans after implementation is authorized. Steps use checkbox syntax for tracking.
 
 **Goal** — Build the desktop Sequence Models chapter for teaching Week 13 with 12 interactive lessons, a title, a recap, and seven Thai-first checks.
