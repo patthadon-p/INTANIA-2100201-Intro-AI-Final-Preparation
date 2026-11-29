@@ -246,7 +246,8 @@
     if (c && c.slidesPdf === false) {
       body.appendChild(el("p", { class: "muted", text: "No lecture slide PDF is available for Week " + d.week + ". The transcript is the lecture source." }));
     }
-    body.appendChild(el("p", { class: "cite-codes", text: "T = transcript line, K = friend's recap section (cross-check only), S = supplemental example written for this deck." }));
+    var pdf = c && c.slidesPdf ? "P = page of the lecture slide PDF, " : "";
+    body.appendChild(el("p", { class: "cite-codes", text: "T = transcript line, " + pdf + "K = friend's recap section (cross-check only), S = supplemental example written for this deck." }));
   }
 
   function notesFor(id) {

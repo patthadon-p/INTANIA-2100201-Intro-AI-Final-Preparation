@@ -1006,7 +1006,7 @@ describe("week 8 worked examples", () => {
   const cases = [
     ["01", "1,000", [["show-prior", "10/1,000 = 1%"]]],
     ["02", "8", [["within-rechecks", "8/10 = 80%"], ["within-flagged", "8/107 ≈ 7.5%"]]],
-    ["03", "P(Recheck | Flagged)", [["open-routes", "0.80 × 0.01 ÷ 0.107 ≈ 7.5%"]]],
+    ["03", "likelihood × prior / probability of a flag", [["open-routes", "0.80 × 0.01 / 0.107"], ["open-routes", "0.075"]]],
     ["04", "8/107 ≈ 7.5%", [["prior-10", "80/170 ≈ 47.1%"], ["prior-1", "8/107 ≈ 7.5%"]]],
     ["05", "8 labeled reports", [["group-by-class", "4/8 each"], ["show-flag-rates", "Recheck 2/4 · Routine 1/4"]]],
     ["06", "1/2", [["apply-flag", "Recheck: 1/2 × 1/2 = 1/4 · Routine: 1/2 × 1/4 = 1/8"], ["apply-odor", "Recheck: 1/4 × 3/4 = 3/16 · Routine: 1/8 × 1/4 = 1/32"]]],
@@ -1728,6 +1728,183 @@ describe("week 12 lessons", () => {
     assert.equal(await page.locator("#nav-next").innerText(), "Next week");
     await page.click("#nav-next");
     await settled(page, "w12-title");
+    await context.close();
+  });
+});
+
+/* ---------- Drawings: nothing clipped, crossed or painted over (Weeks 8 and 13) ---------- */
+
+// Runs in the page. Lists problems in the visible section's SVG drawings.
+function drawingProblems() {
+  const sec = document.querySelector("#slides > section:not([hidden])");
+  const U = document.querySelector(".stage").getBoundingClientRect().width / 1600;
+  const out = [];
+  const name = (el) => el.tagName + (el.textContent.trim() ? ` "${el.textContent.trim().slice(0, 28)}"` : "");
+  const visible = (el) => {
+    const cs = getComputedStyle(el);
+    return cs.display !== "none" && cs.visibility !== "hidden" && +cs.opacity !== 0;
+  };
+  const halfStroke = (el) => {
+    const cs = getComputedStyle(el);
+    return cs.stroke && cs.stroke !== "none" ? (parseFloat(cs.strokeWidth) || 0) / 2 : 0;
+  };
+  const overlap = (a, b) =>
+    Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5;
+  const crosses = (r, a, b) => { // Liang–Barsky: does segment a→b enter rectangle r?
+    let t0 = 0, t1 = 1;
+    const dx = b.x - a.x, dy = b.y - a.y;
+    for (const [p, q] of [[-dx, a.x - r.left], [dx, r.right - a.x], [-dy, a.y - r.top], [dy, r.bottom - a.y]]) {
+      if (p === 0) { if (q < 0) return false; continue; }
+      const t = q / p;
+      if (p < 0) { if (t > t1) return false; t0 = Math.max(t0, t); } else { if (t < t0) return false; t1 = Math.min(t1, t); }
+    }
+    return true;
+  };
+  sec.querySelectorAll(".fig-body svg, .working-input svg").forEach((s) => {
+    if (s.parentElement.closest("svg") || !s.viewBox.baseVal || !s.viewBox.baseVal.width) return;
+    const box = s.getBoundingClientRect();
+    const scale = box.width / s.viewBox.baseVal.width;
+    if (scale / U < 0.95) out.push(`drawing shrunk to ${Math.round((scale / U) * 100)}% of its size`);
+    const pt = s.createSVGPoint();
+    const at = (el, x, y) => { pt.x = x; pt.y = y; return pt.matrixTransform(el.getScreenCTM()); };
+    const grown = (el) => {
+      const r = el.getBoundingClientRect(), h = halfStroke(el) * scale;
+      return { left: r.left - h, right: r.right + h, top: r.top - h, bottom: r.bottom + h };
+    };
+    const shapes = [...s.querySelectorAll("text, rect, circle, line, path, polygon")].filter(visible);
+    const texts = shapes.filter((el) => el.tagName === "text" && el.textContent.trim());
+
+    for (const el of shapes) {
+      const r = grown(el);
+      if (r.left < box.left - 0.75 || r.right > box.right + 0.75 || r.top < box.top - 0.75 || r.bottom > box.bottom + 0.75) {
+        out.push(`${name(el)} is cut off at the drawing's edge`);
+      }
+    }
+    // A line drawn through a label (a masked cell's × sits on its strike-through on purpose).
+    const lines = shapes.filter((el) => el.tagName === "line" && !el.closest("g.node"));
+    for (const t of texts) {
+      if (t.textContent.trim() === "×") continue;
+      const r = t.getBoundingClientRect();
+      const core = { left: r.left + 3, right: r.right - 3, top: r.top + r.height * 0.3, bottom: r.bottom - r.height * 0.25 };
+      for (const l of lines) {
+        const a = at(l, l.x1.baseVal.value, l.y1.baseVal.value), b = at(l, l.x2.baseVal.value, l.y2.baseVal.value);
+        if (crosses(core, a, b)) out.push(`a line runs through ${name(t)}`);
+      }
+    }
+    // A free label resting on the edge of a box.
+    for (const t of texts) {
+      if (t.closest("g.node")) continue;
+      const r0 = t.getBoundingClientRect();
+      const r = { left: r0.left, right: r0.right, top: r0.top + r0.height * 0.22, bottom: r0.bottom - r0.height * 0.18 };
+      for (const q of s.querySelectorAll("rect")) {
+        const b = q.getBoundingClientRect();
+        if (!visible(q) || b.width < 20 * scale || b.height < 20 * scale) continue;
+        const inside = r.left >= b.left && r.right <= b.right && r.top >= b.top && r.bottom <= b.bottom;
+        const gapX = Math.max(b.left - r.right, r.left - b.right), gapY = Math.max(b.top - r.bottom, r.top - b.bottom);
+        if (!inside && gapX < 0 && gapY < 4 * scale) out.push(`${name(t)} touches the edge of a box`);
+      }
+    }
+    // Arrowheads, labels and class marks painted over by a filled shape drawn later.
+    shapes.forEach((el, i) => {
+      if (!(el.tagName === "polygon" || el.tagName === "text" || el.classList.contains("mark"))) return;
+      const r = el.getBoundingClientRect();
+      for (const later of shapes.slice(i + 1)) {
+        if (later.tagName === "text" || later.tagName === "line") continue;
+        const g = el.closest("g.node");
+        if (g && g === later.closest("g.node")) continue;
+        const fill = getComputedStyle(later).fill;
+        if (!fill || fill === "none") continue;
+        if (overlap(r, grown(later))) out.push(`${name(el)} is partly covered by a later ${later.tagName}`);
+      }
+    });
+    // Class marks must be readable and separate.
+    const marks = shapes.filter((el) => el.classList.contains("mark"));
+    marks.forEach((m, i) => {
+      const r = m.getBoundingClientRect();
+      if (r.height < 10 * scale) out.push(`a class mark is only ${Math.round(r.height / scale)} px tall`);
+      if (marks.slice(i + 1).some((n) => overlap(r, n.getBoundingClientRect()))) out.push("class marks overlap");
+    });
+  });
+  return out;
+}
+
+// Visit a lesson's start and each state its buttons reach: every role once, then repeatable steps.
+async function eachState(page, id, visit) {
+  await visit("start");
+  const clicks = new Map();
+  for (let n = 0; n < 16; n++) {
+    const buttons = await page.$$eval(`section#${id} [data-controls] button[data-role]`, (bs) =>
+      bs.map((b) => ({ role: b.dataset.role, disabled: b.disabled, pressed: b.getAttribute("aria-pressed") })));
+    const usable = buttons.filter((b) => !b.disabled && b.pressed !== "true" && (clicks.get(b.role) || 0) < 4);
+    const pick = usable.find((b) => !clicks.has(b.role)) || usable.find((b) => b.pressed === null);
+    if (!pick) break;
+    clicks.set(pick.role, (clicks.get(pick.role) || 0) + 1);
+    await role(page, id, pick.role).click();
+    await visit(pick.role);
+  }
+}
+
+describe("drawings stay clear of edges and of each other", () => {
+  for (const week of ["08", "13"]) {
+    test(`week ${week}: every lesson state draws without clipped, crossed or covered parts`, async () => {
+      const context = await browser.newContext({ viewport: WIDE });
+      context.setDefaultTimeout(3000);
+      const page = await context.newPage();
+      const url = new URL(`../dist/week-${week}.html`, import.meta.url).href;
+      const ids = [`w${week}-title`, ...Array.from({ length: 12 }, (_, i) => `w${week}-c${String(i + 1).padStart(2, "0")}`), `w${week}-summary`];
+      const problems = new Set();
+      for (const id of ids) {
+        await page.goto(url + "#" + id);
+        await settled(page, id);
+        await eachState(page, id, async (state) => {
+          for (const p of await page.evaluate(drawingProblems)) problems.add(`${id} (${state}): ${p}`);
+        });
+      }
+      assert.deepEqual([...problems], []);
+      await context.close();
+    });
+  }
+});
+
+/* ---------- Sources key ---------- */
+
+async function sourcesText(page, file, id) {
+  await page.goto(new URL(`../dist/${file}`, import.meta.url).href + "#" + id);
+  await settled(page, id);
+  await page.click("#btn-sources");
+  const text = await page.locator("#dlg-sources").innerText();
+  await page.keyboard.press("Escape");
+  return text;
+}
+
+describe("sources key", () => {
+  test("Sources explains P only where a slide PDF exists and states a missing PDF once", async () => {
+    const context = await browser.newContext({ viewport: WIDE });
+    context.setDefaultTimeout(3000);
+    const page = await context.newPage();
+    assert.match(await sourcesText(page, "week-12.html", "w12-c01"), /P = /);
+    assert.match(await sourcesText(page, "week-13.html", "w13-c05"), /P = /);
+    const w08 = await sourcesText(page, "week-08.html", "w08-c01");
+    assert.doesNotMatch(w08, /P = /);
+    assert.equal(w08.match(/No (local )?lecture( slide)? PDF/g)?.length, 1, w08);
+    await context.close();
+  });
+});
+
+/* ---------- Symbol glyphs ---------- */
+
+describe("symbol glyphs", () => {
+  test("characters TH SarabunPSK lacks come from the local symbol face", { skip: process.platform !== "win32" && "Segoe UI is a Windows font" }, async () => {
+    const context = await browser.newContext({ viewport: WIDE });
+    const page = await context.newPage();
+    await page.goto(new URL("../dist/week-13.html", import.meta.url).href + "#w13-c02");
+    await settled(page, "w13-c02");
+    const status = await page.evaluate(async () => {
+      await document.fonts.load('32px "Deck Symbols"', "→ₜ");
+      await document.fonts.load('bold 32px "Deck Symbols"', "→ₜ");
+      return [...document.fonts].filter((f) => f.family.replace(/"/g, "") === "Deck Symbols").map((f) => f.status);
+    });
+    assert.ok(status.length > 0 && status.every((s) => s === "loaded"), JSON.stringify(status));
     await context.close();
   });
 });

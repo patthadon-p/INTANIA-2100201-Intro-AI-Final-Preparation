@@ -2,6 +2,27 @@
    Wide view: a 1600 × 900 stage scaled by --u (one stage pixel).
    Phone/portrait view: one reflowing column in CSS pixels. */
 
+/* TH SarabunPSK has no arrows, Greek letters, sub- or superscripts, or ŷ. "Deck Symbols" draws
+   only those characters from the installed Segoe UI, scaled to Sarabun's smaller Latin letters
+   (x-height 34 vs 50); arrows get a little more so they stay legible between terms. Nothing is
+   embedded; without Segoe UI the next fonts in --font apply. */
+@font-face {
+  font-family: "Deck Symbols"; src: local("Segoe UI"), local("SegoeUI"); font-weight: 400; size-adjust: 68%;
+  unicode-range: U+0177, U+0370-03FF, U+1D00-1DBF, U+2070-209F, U+2C60-2C7F;
+}
+@font-face {
+  font-family: "Deck Symbols"; src: local("Segoe UI Bold"), local("SegoeUI-Bold"); font-weight: 700; size-adjust: 68%;
+  unicode-range: U+0177, U+0370-03FF, U+1D00-1DBF, U+2070-209F, U+2C60-2C7F;
+}
+@font-face {
+  font-family: "Deck Symbols"; src: local("Segoe UI"), local("SegoeUI"); font-weight: 400; size-adjust: 90%;
+  unicode-range: U+2190-21FF;
+}
+@font-face {
+  font-family: "Deck Symbols"; src: local("Segoe UI Bold"), local("SegoeUI-Bold"); font-weight: 700; size-adjust: 90%;
+  unicode-range: U+2190-21FF;
+}
+
 :root {
   --canvas: #ffffff;
   --ink: #292848;
@@ -15,7 +36,7 @@
   --teal-tint: #e1efed;
   --rust-tint: #f6e8e3;
   --train: #b9b0da;
-  --font: "TH SarabunPSK", "Leelawadee UI", "Thonburi", "Noto Sans Thai", Tahoma, sans-serif;
+  --font: "TH SarabunPSK", "Deck Symbols", "Leelawadee UI", "Thonburi", "Noto Sans Thai", Tahoma, sans-serif;
   --mono: Consolas, "Cascadia Mono", monospace;
 
   --u: min(calc(100vw / 1600), calc(100vh / 900));

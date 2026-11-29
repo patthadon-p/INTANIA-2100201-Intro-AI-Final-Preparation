@@ -55,7 +55,7 @@ Outline  Notes  Terms  Sources   4 / 12   Previous Next
 | Safe area | 76 stage px left/right, approximately 56 px above heading, 72–76 px footer |
 | Body space | Flexible within the fixed stage; reserve room for premise, equation, controls and takeaway; a two-line title must not clip later content |
 | Font | TH SarabunPSK regular/bold; no embedded or committed font files |
-| Fallback stack | `"TH SarabunPSK", "Leelawadee UI", "Thonburi", "Noto Sans Thai", Tahoma, sans-serif` |
+| Fallback stack | `"TH SarabunPSK", "Deck Symbols", "Leelawadee UI", "Thonburi", "Noto Sans Thai", Tahoma, sans-serif`. "Deck Symbols" is a local-only face that draws the characters TH SarabunPSK lacks (arrows, Greek letters, sub- and superscripts, ŷ) from the installed Segoe UI, scaled to Sarabun's Latin letters. |
 | Heading | 64 stage px bold |
 | Main copy / equation / takeaway | 40 stage px; short premise may use 36 px |
 | Diagram labels | 32–36 stage px at the actual displayed size, not just the SVG's unscaled font attribute |

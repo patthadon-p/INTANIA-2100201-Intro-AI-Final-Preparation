@@ -238,5 +238,123 @@ class BuildOutputTest(unittest.TestCase):
         self.assertNotIn("{{", self.html)
 
 
+def storyboard(week):
+    return (REPO / "docs" / "html-slide-spec" / f"week-{week:02}.md").read_text(encoding="utf-8")
+
+
+def slide_source(week):
+    folder = DECK / "src" / "weeks" / f"week-{week:02}"
+    return (folder / "slides.html").read_text(encoding="utf-8"), (folder / "widgets.js").read_text(encoding="utf-8")
+
+
+def plain(text, markup=True):
+    if markup:
+        text = re.sub(r"<[^>]+>", " ", text)
+    text = text.replace("&amp;", "&").replace("&nbsp;", " ").replace("\u00a0", " ")
+    return re.sub(r"\s+", " ", text.replace("’", "'")).strip()
+
+
+class StoryboardWordingTest(unittest.TestCase):
+    """The storyboard is the main reference for on-screen wording."""
+
+    # Week 10 is still being revised; add it here when that work lands.
+    HEADLINE_WEEKS = [8, 9, 11, 12, 13]
+    # Week 9's storyboard quotes have not yet been checked against its pilot slides.
+    QUOTE_WEEKS = [8, 11, 12, 13]
+
+    def test_lesson_headlines_match_the_storyboard(self):
+        for week in self.HEADLINE_WEEKS:
+            want = dict(re.findall(r"^\| (w\d\d-c\d\d) \| ([^|]+?) \|", storyboard(week), re.M))
+            html, _ = slide_source(week)
+            got = {sid: plain(h) for sid, h in re.findall(r'<h2 class="headline" id="(w\d\d-c\d\d)-h"[^>]*>(.*?)</h2>', html, re.S)}
+            self.assertEqual(len(want), 12, f"week {week} storyboard headlines")
+            for sid, text in want.items():
+                with self.subTest(sid=sid):
+                    self.assertEqual(got.get(sid), text)
+
+    def test_quoted_storyboard_wording_appears_on_the_slides(self):
+        for week in self.QUOTE_WEEKS:
+            md = storyboard(week).split("## Conceptual exercises")[0]
+            html, widgets = slide_source(week)
+            shown = (plain(html) + " " + plain(widgets, markup=False)).lower()
+            for quote in re.findall(r"“([^”]+)”", md):
+                with self.subTest(week=week, quote=quote):
+                    self.assertIn(plain(quote).rstrip(".,").lower(), shown)
+
+
+def font_file(names):
+    """Find an installed font file by name, or None."""
+    import os
+    dirs = [Path(os.environ.get("WINDIR", r"C:\Windows")) / "Fonts",
+            Path(os.environ.get("LOCALAPPDATA", "")) / "Microsoft" / "Windows" / "Fonts",
+            Path.home() / "Library" / "Fonts", Path("/Library/Fonts"), Path("/usr/share/fonts"), Path.home() / ".fonts"]
+    for d in dirs:
+        for name in names:
+            if (d / name).is_file():
+                return d / name
+    return None
+
+
+def font_cmap(path):
+    """Code points in a TrueType font's cmap (formats 4 and 12)."""
+    import struct
+    d = Path(path).read_bytes()
+    count = struct.unpack(">H", d[4:6])[0]
+    tables = {d[12 + 16 * i:16 + 16 * i].decode("latin-1"): struct.unpack(">I", d[20 + 16 * i:24 + 16 * i])[0] for i in range(count)}
+    base, codes = tables["cmap"], set()
+    for i in range(struct.unpack(">H", d[base + 2:base + 4])[0]):
+        sub = base + struct.unpack(">I", d[base + 8 + 8 * i:base + 12 + 8 * i])[0]
+        fmt = struct.unpack(">H", d[sub:sub + 2])[0]
+        if fmt == 4:
+            seg2 = struct.unpack(">H", d[sub + 6:sub + 8])[0]
+            ends = struct.unpack(f">{seg2 // 2}H", d[sub + 14:sub + 14 + seg2])
+            starts = struct.unpack(f">{seg2 // 2}H", d[sub + 16 + seg2:sub + 16 + 2 * seg2])
+            for s, e in zip(starts, ends):
+                codes.update(range(s, e + 1))
+        elif fmt == 12:
+            for g in range(struct.unpack(">I", d[sub + 12:sub + 16])[0]):
+                s, e, _ = struct.unpack(">III", d[sub + 16 + 12 * g:sub + 28 + 12 * g])
+                codes.update(range(s, e + 1))
+    return codes
+
+
+class SymbolFaceTest(unittest.TestCase):
+    """Characters TH SarabunPSK lacks render through the local "Deck Symbols" face."""
+
+    CSS = (DECK / "src" / "shell" / "shell.css").read_text(encoding="utf-8")
+
+    def symbol_ranges(self):
+        faces = re.findall(r"@font-face\s*{([^}]*)}", self.CSS)
+        ranges = set()
+        for face in faces:
+            if '"Deck Symbols"' not in face:
+                continue
+            spec = re.search(r"unicode-range:\s*([^;]+);", face).group(1)
+            for part in spec.split(","):
+                lo, _, hi = part.strip()[2:].partition("-")
+                ranges.update(range(int(lo, 16), int(hi or lo, 16) + 1))
+        return ranges
+
+    def test_symbol_face_follows_sarabun_in_the_font_stack(self):
+        self.assertRegex(self.CSS, r'--font:\s*"TH SarabunPSK", "Deck Symbols",')
+        self.assertTrue(self.symbol_ranges())
+        self.assertNotRegex(self.CSS, r"src:[^;]*url\(", "the symbol face must use installed fonts, not embedded files")
+
+    def test_every_character_missing_from_sarabun_is_covered(self):
+        font = font_file(["THSarabun.ttf", "THSarabunPSK.ttf"])
+        if font is None:
+            self.skipTest("TH SarabunPSK is not installed here")
+        have = font_cmap(font) | self.symbol_ranges()
+        text = ""
+        for course in build.load_course():
+            if build.is_built(course["week"]):
+                html, widgets = slide_source(course["week"])
+                text += html + widgets + storyboard(course["week"])
+        for name in ("shell.js", "checks.js", "figures.js"):
+            text += (DECK / "src" / "shell" / name).read_text(encoding="utf-8")
+        missing = sorted({c for c in text if ord(c) > 0x7F and not "\u0e00" <= c <= "\u0e7f" and ord(c) not in have})
+        self.assertEqual(missing, [])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -114,21 +114,22 @@
     }, { primary: true, role: "show-prior" });
     function render() {
       const fig = plot(ctx, shown ? "Ten of 1,000 samples need rechecking. The prior is 1 percent." :
-        "Ten Recheck samples and 990 Routine samples. Sensor results are hidden.");
+        "Ten Recheck samples and 990 Routine samples. Sensor results are hidden.", 820, 380);
       [10, 990].forEach((count, row) => {
         const x = 65 + row * 356;
-        fig.append(box(x, 8, 340, 151, classNames[row], count + " samples"));
+        fig.append(box(x, 8, 340, 230, classNames[row], count + " samples"));
+        // One mark per 10 samples, 15 to a row, with room between marks.
         for (let i = 0; i < count / 10; i++) {
-          fig.append(F.marker(classKeys[row], x + 43 + 23 * (i % 12), 101 + 6 * Math.floor(i / 12), 3));
+          fig.append(F.marker(classKeys[row], x + 30 + 20 * (i % 15), 112 + 19 * Math.floor(i / 15), 7));
         }
       });
-      fig.append(text(65, 184, "Prior probability of recheck", "bold"));
-      fig.append(svg("line", { class: "axis", x1: 74, y1: 240, x2: 746, y2: 240 }),
-        text(74, 285, "0%", null, "middle"), text(746, 285, "100%", null, "middle"));
+      fig.append(text(65, 272, "Prior probability of recheck", "bold"));
+      fig.append(svg("line", { class: "axis", x1: 74, y1: 328, x2: 746, y2: 328 }),
+        text(74, 368, "0%", null, "middle"), text(746, 368, "100%", null, "middle"));
       if (shown) {
         const x = 74 + 672 * 0.01;
-        fig.append(svg("circle", { class: "dot", cx: x, cy: 240, r: 7 }),
-          text(x + 14, 222, "1%", "result-text"));
+        fig.append(svg("circle", { class: "dot", cx: x, cy: 328, r: 7 }),
+          text(x + 14, 310, "1%", "result-text"));
       }
       equation(ctx, shown ? ["P(Recheck)"] : ["Find the prior among all", "1,000", "samples."],
         shown ? "= 10/1,000 = 1%" : "");
@@ -185,8 +186,8 @@
         box(237, 187, 269, 84, "Routine · 99%", opened ? "990 × 10% = 99" : "990 samples", opened),
         box(615, 106, 202, 84, opened ? "107 flags" : "Flagged total", opened ? "8 + 99" : "?", opened),
       );
-      equation(ctx, opened ? ["Likelihood × prior ÷ P(Flagged)", "=", "0.80 × 0.01 ÷ 0.107 ≈ 7.5%"] :
-        ["P(Recheck | Flagged)", "=", "likelihood × prior ÷ P(Flagged)"]);
+      equation(ctx, opened ? ["posterior = likelihood × prior / probability of a flag", "= 0.80 × 0.01 / 0.107", "≈ 0.075"] :
+        ["posterior", "=", "likelihood × prior / probability of a flag"]);
       ctx.caption(opened ? "Both routes contribute to the probability of a flag." : "Open both routes to find the denominator.");
       button.disabled = opened;
     }
@@ -270,7 +271,7 @@
       fig.append(text(195, 219, ["Prior only", "Prior × Flag", "Prior × Flag × Odor"][step], "result-text"));
       equation(ctx, calculations[step]);
       ctx.caption(step === 2 ? "Multiplying feature likelihoods assumes conditional independence within each class." :
-        "Multiply by the observed feature’s likelihood in each class.");
+        "Class score = prior × each observed likelihood.");
       flag.disabled = step !== 0;
       odor.disabled = step !== 1;
     }
@@ -386,7 +387,7 @@
       ], (row, column) => row === 2 && column > 0 ? "is-label" : "");
       equation(ctx, smoothed ? ["P(filter | class)", "= (0 + 1) ÷ (4 + 3)", "= 1/7"] :
         ["P(filter | class)", "= 0/4 = 0"]);
-      ctx.caption(smoothed ? "With one added to each count, all three likelihoods share the new total of seven." :
+      ctx.caption(smoothed ? "Add-one extension of the lecture’s zero-count idea: (count + 1) ÷ (4 + 3)." :
         "A zero likelihood makes the class score zero.");
     });
   });
@@ -419,7 +420,7 @@
         "This walkthrough illustrates the lecture’s text classification demo.",
         "Count each token in the column learned during training.",
         "Leak appeared in both orders. Filter appeared in only one.",
-        "Reuse the vocabulary and weights learned during training.",
+        "Reuse training vocabulary and weights.",
       ];
       equation(ctx, equations[step]);
       ctx.caption(captions[step]);
