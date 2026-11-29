@@ -4,7 +4,7 @@
   "description": "Build and test tooling for the 2100201 final review deck. The deck itself has no runtime dependencies.",
   "scripts": {
     "build": "python build.py",
-    "test": "node --test tests/core.test.js && python -m unittest discover -s tests",
+    "test": "node --test tests/core.test.js tests/week10.test.js && python -m unittest discover -s tests",
     "e2e": "python build.py && node --test tests/e2e.test.mjs"
   },
   "devDependencies": {

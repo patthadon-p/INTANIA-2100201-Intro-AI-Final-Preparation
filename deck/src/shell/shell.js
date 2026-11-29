@@ -6,9 +6,16 @@
   var Core = window.DeckCore;
   var KEY = "deck-2100201-v1";
   var data = JSON.parse(document.getElementById("deck-data").textContent);
-  var builtWeeks = data.course.filter(function (c) { return c.built; }).map(function (c) { return c.week; });
+  var builtWeeks = [];
   var order = [];
-  builtWeeks.forEach(function (w) { order = order.concat(Core.weekIds(w)); });
+  var descriptions = new Map();
+  data.course.forEach(function (c) {
+    if (!c.built) return;
+    builtWeeks.push(c.week);
+    var ids = Core.weekIds(c.week, c.contentIds);
+    ids.forEach(function (id) { descriptions.set(id, Core.describe(id, c.contentIds)); });
+    order = order.concat(ids);
+  });
   var known = new Set(order);
 
   var widgets = {};
@@ -80,6 +87,7 @@
   function course(week) {
     return data.course.filter(function (c) { return c.week === week; })[0];
   }
+  function describe(id) { return descriptions.get(id) || Core.describe(id); }
   function sectionOf(id) { return byId(id); }
   function headlineText(id) {
     var s = sectionOf(id);
@@ -107,22 +115,23 @@
     }
     var details = el("details", open ? { open: "" } : {});
     details.appendChild(el("summary", { text: "Week " + c.week + " · " + c.title }));
-    var ids = Core.weekIds(c.week);
+    var ids = Core.weekIds(c.week, c.contentIds);
+    var recap = ids.findIndex(function (id) { return describe(id).kind === "summary"; });
     function group(title, content) {
       details.appendChild(el("div", { class: "ow-group" }, [el("p", { class: "ow-group-title", text: title }), content]));
     }
     group("Start", el("p", { class: "ow-single" }, [el("a", { href: "#" + ids[0], text: "Title: " + c.title })]));
     var lessons = el("ol", { class: "ow-lessons" });
-    ids.slice(1, 13).forEach(function (id, i) {
+    ids.slice(1, recap).forEach(function (id, i) {
       lessons.appendChild(el("li", {}, [
         el("span", { class: "ow-num", "aria-hidden": "true", text: String(i + 1) }),
         el("a", { href: "#" + id, text: headlineText(id) }),
       ]));
     });
     group("Lessons", lessons);
-    group("Recap", el("p", { class: "ow-single" }, [el("a", { href: "#" + ids[13], text: headlineText(ids[13]) })]));
+    group("Recap", el("p", { class: "ow-single" }, [el("a", { href: "#" + ids[recap], text: headlineText(ids[recap]) })]));
     var checks = el("ul", { class: "ow-checks" });
-    ids.slice(14).forEach(function (qid, i) {
+    ids.slice(recap + 1).forEach(function (qid, i) {
       var status = checkStatus(qid);
       var word = /^correct/.test(status) ? "correct" : /^incorrect/.test(status) ? "wrong" : "not done";
       if (/marked/.test(status)) word += ", marked";
@@ -137,9 +146,9 @@
   }
 
   function activeWeek() {
-    var d = Core.describe(current || "");
+    var d = describe(current || "");
     if (d.week && builtWeeks.indexOf(d.week) >= 0) return d.week;
-    var last = state.last ? Core.describe(state.last).week : null;
+    var last = state.last ? describe(state.last).week : null;
     return last && builtWeeks.indexOf(last) >= 0 ? last : builtWeeks[0];
   }
 
@@ -153,12 +162,12 @@
     var body = els.outlineBody;
     body.innerHTML = "";
     body.appendChild(el("h2", { class: "outline-title", id: "outline-h", tabindex: "-1", text: "Final review · 2100201 Introduction to AI" }));
-    body.appendChild(el("p", { class: "outline-lead", text: "Six chapters, one per lecture. Each has twelve short lessons, a recap and seven four-choice checks in Thai and English." }));
+    body.appendChild(el("p", { class: "outline-lead", text: "Six chapters, one per lecture. Each has interactive lessons, a recap and seven four-choice checks in Thai and English." }));
     body.appendChild(el("p", { class: "outline-message", id: "outline-message", role: "status", text: message || "" }));
     if (state.last && known.has(state.last)) {
       body.appendChild(el("p", { class: "resume" }, [
         el("a", { class: "btn primary", id: "resume-link", href: "#" + state.last, text: "Resume last slide" }),
-        el("span", { class: "muted", text: Core.describe(state.last).label + " · " + headlineText(state.last) }),
+        el("span", { class: "muted", text: describe(state.last).label + " · " + headlineText(state.last) }),
       ]));
     }
     body.appendChild(weekList(activeWeek()));
@@ -224,11 +233,11 @@
   function sourcesFor(id) {
     var body = byId("dlg-sources-body");
     body.innerHTML = "";
-    var d = Core.describe(id);
+    var d = describe(id);
     var target = id;
     if (d.kind === "check") {
       var q = checkData(id);
-      body.appendChild(el("p", { text: "This question was written for the deck. It tests the idea on content slide " + Number(q.revisit.slice(-2)) + ", whose sources follow." }));
+      body.appendChild(el("p", { text: "This question was written for the deck. It tests the idea on content slide " + describe(q.revisit).index + ", whose sources follow." }));
       target = q.revisit;
     }
     var aside = sectionOf(target) && sectionOf(target).querySelector("aside.sources");
@@ -244,7 +253,7 @@
     var body = byId("dlg-notes-body");
     body.innerHTML = "";
     var s = sectionOf(id);
-    body.appendChild(el("p", { class: "muted", text: Core.describe(id).label + " · " + headlineText(id) }));
+    body.appendChild(el("p", { class: "muted", text: describe(id).label + " · " + headlineText(id) }));
     var notes = s && s.querySelector(".notes-content");
     if (notes) {
       body.insertAdjacentHTML("beforeend", notes.innerHTML);
@@ -263,7 +272,7 @@
 
   function hasNotes(id) {
     var s = sectionOf(id);
-    return !!(s && Core.describe(id).kind !== "check" && (s.querySelector(".notes-content") || s.querySelector("details, .lead")));
+    return !!(s && describe(id).kind !== "check" && (s.querySelector(".notes-content") || s.querySelector("details, .lead")));
   }
 
   function termsFor(week) {
@@ -277,7 +286,7 @@
     body.appendChild(el("p", { class: "th muted", lang: "th", text: "คำศัพท์ที่ใช้ในบทเรียนนี้ ข้อสอบมักใช้คำภาษาอังกฤษปนในประโยคภาษาไทย" }));
     w.terms.forEach(function (term) {
       body.appendChild(el("div", { class: "term" }, [
-        el("p", { class: "term-en" }, [el("span", { html: term.en }), el("a", { href: "#" + term.slide, text: "Lesson " + Number(term.slide.slice(-2)) })]),
+        el("p", { class: "term-en" }, [el("span", { html: term.en }), el("a", { href: "#" + term.slide, text: "Lesson " + describe(term.slide).index })]),
         el("p", { class: "term-line" }, [el("span", { class: "k", text: "Heard in lecture" }), el("span", { lang: "th", html: term.heard })]),
         el("p", { class: "term-line", lang: "th" }, [el("span", { class: "k", text: "คำไทย" }), el("span", { html: term.th })]),
         el("p", { class: "term-line", lang: "th" }, [el("span", { class: "k", text: "คำอธิบาย" }), el("span", { html: term.explain })]),
@@ -286,7 +295,7 @@
   }
 
   function checkData(qid) {
-    var week = Core.describe(qid).week;
+    var week = describe(qid).week;
     var w = data.weeks[String(week)];
     return w ? w.checks.filter(function (c) { return c.id === qid; })[0] : null;
   }
@@ -433,8 +442,7 @@
     };
   }
 
-  function shortLabel(id) {
-    var d = Core.describe(id);
+  function shortLabel(d) {
     if (d.kind === "content") return d.index + " / " + d.total;
     if (d.kind === "check") return "Q " + d.index + " / " + d.total;
     return { title: "Title", summary: "Recap", outline: "Outline" }[d.kind];
@@ -447,10 +455,10 @@
   }
 
   function show(id, message) {
-    var d = Core.describe(id);
+    var d = describe(id);
     document.querySelectorAll("#slides > section").forEach(function (s) { s.hidden = s.id !== id; });
     current = id;
-    setWhere(d.label, shortLabel(id));
+    setWhere(d.label, shortLabel(d));
     els.crumb.textContent = d.week ? "Week " + d.week + " · " + course(d.week).title : "2100201 Introduction to AI";
     els.btnSources.disabled = id === "outline";
     els.btnTerms.disabled = id === "outline" || !(data.weeks[String(d.week)] || { terms: [] }).terms.length;
@@ -458,11 +466,11 @@
     els.btnNotes.disabled = !hasNotes(id);
 
     if (d.kind === "check" || id === "outline") returnTo = null;
-    if (returnTo && Core.describe(returnTo).week !== d.week) returnTo = null;
+    if (returnTo && describe(returnTo).week !== d.week) returnTo = null;
     els.backbar.hidden = !returnTo;
     if (returnTo) {
       els.back.href = "#" + returnTo;
-      els.back.textContent = "Back to check " + Core.describe(returnTo).index;
+      els.back.textContent = "Back to check " + describe(returnTo).index;
     }
 
     if (id === "outline") {
@@ -516,7 +524,7 @@
   }
 
   function openTool(tool, trigger) {
-    if (tool === "terms") { termsFor(Core.describe(current).week); openDialog(els.dlgTerms, trigger); }
+    if (tool === "terms") { termsFor(describe(current).week); openDialog(els.dlgTerms, trigger); }
     if (tool === "sources") { sourcesFor(current); openDialog(els.dlgSources, trigger); }
   }
 
@@ -533,7 +541,7 @@
     if (!b) return;
     var action = b.getAttribute("data-action");
     if (action === "outline") openOutline(b);
-    if (action === "terms") { termsFor(Core.describe(current).week); openDialog(els.dlgTerms, b); }
+    if (action === "terms") { termsFor(describe(current).week); openDialog(els.dlgTerms, b); }
     if (action === "sources") { sourcesFor(current); openDialog(els.dlgSources, b); }
   }
 
@@ -543,7 +551,7 @@
     els.btnMore.addEventListener("click", function () { openDialog(els.dlgTools, els.btnMore); });
     els.btnOutline.addEventListener("click", function () { openOutline(els.btnOutline); });
     els.btnSources.addEventListener("click", function () { sourcesFor(current); openDialog(els.dlgSources, els.btnSources); });
-    els.btnTerms.addEventListener("click", function () { termsFor(Core.describe(current).week); openDialog(els.dlgTerms, els.btnTerms); });
+    els.btnTerms.addEventListener("click", function () { termsFor(describe(current).week); openDialog(els.dlgTerms, els.btnTerms); });
     els.prev.addEventListener("click", navClick("prev"));
     els.next.addEventListener("click", navClick("next"));
     document.addEventListener("keydown", onKey);
@@ -563,18 +571,19 @@
   /* After a week's last check: the next week's title, or the outline. */
   function computeNextAfterEnd(qid) {
     var nb = Core.neighbors(qid, order);
-    if (nb.next && Core.describe(nb.next).kind === "title") return { href: "#" + nb.next, label: "Next week" };
+    if (nb.next && describe(nb.next).kind === "title") return { href: "#" + nb.next, label: "Next week" };
     return { href: "#outline", label: "Course outline" };
   }
 
   function where(text, short) {
-    if (text) setWhere(text, short || text);
-    else setWhere(Core.describe(current).label, shortLabel(current));
+    var d = describe(current);
+    setWhere(text || d.label, text ? short || text : shortLabel(d));
   }
 
   window.Deck = {
     data: data,
     order: order,
+    describe: describe,
     widget: widget,
     hooks: hooks,
     go: go,

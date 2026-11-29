@@ -8,6 +8,7 @@ Usage:
 A week counts as built when deck/src/weeks/week-NN/slides.html exists. The
 check questions and term list are parsed from that week's storyboard in
 docs/html-slide-spec/week-NN.md, so the storyboard stays the single source.
+Lesson order follows slides.html. An optional data.json joins the week's payload.
 Only the Python standard library is used.
 """
 
@@ -17,6 +18,7 @@ import argparse
 import html
 import json
 import re
+from html.parser import HTMLParser
 from pathlib import Path
 
 DECK = Path(__file__).resolve().parent
@@ -27,6 +29,7 @@ SPEC = REPO / "docs" / "html-slide-spec"
 CSS_FILES = ["shell/shell.css"]
 JS_FILES = ["shell/core.js", "shell/figures.js", "shell/shell.js", "shell/checks.js"]
 LETTERS = "ABCD"
+DEFAULT_CONTENT = 12
 CHECKS_PER_WEEK = 7
 
 CHECK_HEAD = re.compile(
@@ -98,7 +101,7 @@ def parse_terms(md: str) -> list[dict]:
     return [dict(zip(keys, (inline_md(c) for c in row))) for row in rows if len(row) == 5]
 
 
-def week_payload(week: int, title: str, md: str) -> dict:
+def week_payload(week: int, title: str, md: str, content_ids: list[str] | None = None) -> dict:
     """A built week's data, refusing storyboards that are not ready to ship."""
     checks = parse_checks(md)
     if len(checks) != CHECKS_PER_WEEK:
@@ -106,12 +109,68 @@ def week_payload(week: int, title: str, md: str) -> dict:
             f"week {week}: expected {CHECKS_PER_WEEK} four-choice checks, found {len(checks)}. "
             "Convert the storyboard's checks to the question format first."
         )
-    content = re.compile(rf"^w{week:02d}-c(0[1-9]|1[0-2])$")
-    for c in checks:
+    if content_ids is None:
+        content_ids = [f"w{week:02d}-c{i:02d}" for i in range(1, DEFAULT_CONTENT + 1)]
+    content = set(content_ids)
+    for i, c in enumerate(checks, 1):
+        expected = f"w{week:02d}-q{i:02d}"
+        if c["id"] != expected:
+            raise ValueError(f"expected check {expected}, found {c['id']}")
         for target in (c["revisit"], c.get("related")):
-            if target is not None and not content.fullmatch(target):
+            if target is not None and target not in content:
                 raise ValueError(f"{c['id']}: revisit {target} is not a week {week} content slide")
-    return {"title": title, "checks": checks, "terms": parse_terms(md)}
+    terms = parse_terms(md)
+    for term in terms:
+        if term["slide"] not in content:
+            raise ValueError(f"term {term['en']}: {term['slide']} is not a week {week} content slide")
+    return {"title": title, "checks": checks, "terms": terms}
+
+
+class _SlideSections(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.sections = []
+        self.depth = 0
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "section":
+            section = dict(attrs)
+            if self.depth == 0 or "data-kind" in section:
+                self.sections.append((self.depth, section))
+            self.depth += 1
+
+    def handle_endtag(self, tag):
+        if tag == "section" and self.depth:
+            self.depth -= 1
+
+
+def _content_ids(week: int, slides: str) -> list[str]:
+    parser = _SlideSections()
+    parser.feed(slides)
+    parser.close()
+    prefix = f"w{week:02d}-"
+    content_route = re.compile(prefix + r"c(0[1-9]|[1-9][0-9])")
+    required = {prefix + "title", prefix + "summary"}
+    seen = set()
+    lessons = []
+    for depth, section in parser.sections:
+        kind = section.get("data-kind")
+        route = section.get("id") or ""
+        if depth:
+            raise ValueError(f"week {week}: slide {route!r} must be a top-level section")
+        if route in seen:
+            raise ValueError(f"week {week}: duplicate slide route {route!r}")
+        if kind == "content" and content_route.fullmatch(route):
+            lessons.append(route)
+        elif kind not in ("title", "summary") or route != prefix + kind:
+            raise ValueError(f"week {week}: invalid slide route {route!r} for kind {kind!r}")
+        seen.add(route)
+    missing = required - seen
+    if missing:
+        raise ValueError(f"week {week}: missing slide routes {', '.join(sorted(missing))}")
+    if not lessons:
+        raise ValueError(f"week {week}: expected at least one content slide")
+    return lessons
 
 
 def embed_json(obj) -> str:
@@ -144,13 +203,23 @@ def _check_sections(week: int) -> str:
 
 
 def render(weeks: list[int], course: list[dict]) -> str:
-    md = {w: (SPEC / f"week-{w:02d}.md").read_text(encoding="utf-8") for w in weeks}
+    slides = {w: (week_dir(w) / "slides.html").read_text(encoding="utf-8") for w in weeks}
+    content = {w: _content_ids(w, source) for w, source in slides.items()}
+    chapters = {c["week"]: c for c in course}
+    payloads = {}
+    for w in weeks:
+        md = (SPEC / f"week-{w:02d}.md").read_text(encoding="utf-8")
+        payload = week_payload(w, chapters[w]["title"], md, content[w])
+        dataset = week_dir(w) / "data.json"
+        if dataset.exists():
+            payload["dataset"] = json.loads(dataset.read_text(encoding="utf-8"))
+        payloads[str(w)] = payload
     data = {
-        "course": [{**c, "built": c["week"] in weeks} for c in course],
-        "weeks": {
-            str(w): week_payload(w, next(c["title"] for c in course if c["week"] == w), md[w])
-            for w in weeks
-        },
+        "course": [
+            {**c, "built": True, "contentIds": content[w]} if w in content else {**c, "built": False}
+            for w, c in chapters.items()
+        ],
+        "weeks": payloads,
     }
     if len(weeks) == 1:
         title = f"Week {weeks[0]} · {data['weeks'][str(weeks[0])]['title']} · 2100201 Intro to AI"
@@ -159,9 +228,7 @@ def render(weeks: list[int], course: list[dict]) -> str:
     slots = {
         "TITLE": html.escape(title),
         "CSS": "\n".join(_read(SRC / f) for f in CSS_FILES),
-        "SLIDES": "\n".join(
-            _read(week_dir(w) / "slides.html") + "\n" + _check_sections(w) for w in weeks
-        ),
+        "SLIDES": "\n".join(source + "\n" + _check_sections(w) for w, source in slides.items()),
         "DATA": embed_json(data),
         "JS": "\n".join(
             [_read(SRC / f) for f in JS_FILES] + [_read(week_dir(w) / "widgets.js") for w in weeks]

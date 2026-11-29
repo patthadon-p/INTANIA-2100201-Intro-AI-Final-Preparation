@@ -18,7 +18,7 @@ Each week builds to its own HTML file, and `deck.html` combines every built week
 **Build order (user decision, 28 November 2026): every week first, desktop only.** All six weeks now meet this bar at 1600×900; phone or portrait layouts, phone tests and pixel-level polish for Weeks 8 and 10–13 are a later phase. The minimum bar each week met:
 
 - Convert its storyboard checks to the four-choice, Thai-first question format and add its English–Thai term list (the build refuses unconverted weeks).
-- Write all twelve lessons, the title and the recap in the worked-example structure, with each widget's controls, equation and takeaway.
+- Write the lessons, title, and recap in the worked-example structure, with each widget's controls, equation and takeaway.
 - The build passes, every route renders without script errors, each lesson's interactions show the storyboard's numbers, and content fits above the footer at 1600×900.
 - Keep the existing test suite green. A few behaviour and number tests per week are enough; fuller layout tests come later.
 
