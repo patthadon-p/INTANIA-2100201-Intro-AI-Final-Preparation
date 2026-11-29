@@ -641,6 +641,7 @@
       assignStep(run);
       moveStep(run);
       run.steps++;
+      run.phase = "iterate";
       run.stable = run.changed === 0 && run.centers.every((center, i) => squared(center, run.prior[i]) < 1e-16);
     }
 
@@ -701,23 +702,28 @@
           yMax: ceiling, selected: run.history.length - 1, second: other.history,
           skipLabels: (i) => i === 0 || i === run.history.length - 1,
         });
-        const reason = run.stable ? "Assignments stabilized. The dashed curve shows the other start." : run.phase === "trial" ? "Assign points after moving a center." : "Compare the two starts after they stabilize.";
-        band(ctx, ["Start " + (activeStart + 1), value === null ? "· Assign points" : "· Inertia " + number(value),
-          last === undefined ? "" : "· Other start " + number(last)], reason);
+        const otherName = "Start " + (2 - activeStart);
+        const reason = run.stable && other.stable ?
+          "Both starts stabilized, at different inertia. A restart can find a better fit." :
+          run.stable ? "Assignments stabilized. Run " + otherName + " to compare the final inertia." :
+            run.phase === "trial" ? "Assign points after moving a center." : "Compare the two starts after they stabilize.";
+        band(ctx, ["Start " + (activeStart + 1), value === null ? "· Assign points" : "· Inertia " + number(value) + (run.stable ? " (stable)" : ""),
+          last === undefined ? "" : "· " + otherName + " " + number(last) + (other.stable ? " (stable)" : other.history.length > 1 ? "" : " (not run)")], reason);
       } else if (lesson === "c02") {
         band(ctx, [siteID(selected), "·", local, run.labels ? "· 720 sites assigned" : ""],
           run.phase === "trial" ? "The distances preview your move. Press Assign points to refresh the colors." :
             run.labels ? "Each point now belongs to its nearest center." : "Predict which center is nearest, then reveal the assignments.");
       } else if (lesson === "c13") {
         band(ctx, ["Site contribution " + number(squared(xy[selected], run.centers[inspect[0]])),
-          "· group subtotal " + number(totals[inspect[0]]), "· trial inertia " + number(value)],
+          "· C" + (inspect[0] + 1) + " subtotal " + number(totals[inspect[0]]), "· trial inertia " + number(value)],
           "A distant point can contribute more because its distance is squared.");
       } else {
         const previous = run.history.length > 1 ? run.history.at(-2) : null;
         const message = run.phase === "assign" ? run.changed + " memberships changed." :
           run.phase === "mean" ? "The centers move while the assigned point colors stay fixed." :
-            "Move to the mean, then assign again to test which memberships change.";
-        band(ctx, [run.phase === "assign" ? run.changed + " changed" : "Groups of " + sizes.join(", "), "· Inertia",
+            run.phase === "iterate" ? run.changed + " memberships changed, then each center moved to its new mean." :
+              "Move to the mean, then assign again to test which memberships change.";
+        band(ctx, [run.phase === "assign" ? run.changed + " changed" : (run.phase === "iterate" ? run.changed + " changed · " : "") + "Groups of " + sizes.join(", "), "· Inertia",
           previous === null ? number(value) : number(previous) + " → " + number(value)], message);
       }
     }
@@ -1202,7 +1208,7 @@
       const dist = (i) => number(Math.sqrt(squared(scaled[selected], scaled[i])), 2);
       rowLabels.textContent = siteID(selected) + " / " + siteID(mapNeighbor) + " (t-SNE)";
       readings.replaceChildren(profile(selected, mapNeighbor));
-      comparison.textContent = "PCA " + dist(pcaNeighbor) + " / t-SNE " + dist(mapNeighbor);
+      comparison.textContent = "Original distance to the PCA neighbor " + dist(pcaNeighbor) + " · to the t-SNE neighbor " + dist(mapNeighbor);
       comparison.title = "Distances to each map neighbor in standardized input space";
       layouts = [scatter(panes[0], pcaXY, { axes: pcaAxes, selected, names: true, ring: [pcaNeighbor], title: "PCA nearest " + siteID(pcaNeighbor) }),
         scatter(panes[1], map, { axes: mapAxes, selected, names: true, ring: [mapNeighbor], tick: false, title: "t-SNE nearest " + siteID(mapNeighbor) })];

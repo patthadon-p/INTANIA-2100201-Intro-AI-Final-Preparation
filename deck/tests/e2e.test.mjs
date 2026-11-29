@@ -1843,7 +1843,7 @@ async function eachState(page, id, visit) {
 }
 
 describe("drawings stay clear of edges and of each other", () => {
-  for (const week of ["08", "13"]) {
+  for (const week of ["08", "10", "13"]) {
     test(`week ${week}: every lesson state draws without clipped, crossed or covered parts`, async () => {
       const context = await browser.newContext({ viewport: WIDE });
       context.setDefaultTimeout(3000);
@@ -1903,6 +1903,41 @@ describe("symbol glyphs", () => {
       return [...document.fonts].filter((f) => f.family.replace(/"/g, "") === "Deck Symbols").map((f) => f.status);
     });
     assert.ok(status.length > 0 && status.every((s) => s === "loaded"), JSON.stringify(status));
+    await context.close();
+  });
+});
+
+/* ---------- Week 10: honest start comparison and readable plot labels ---------- */
+
+describe("week 10 review fixes", () => {
+  const W10 = new URL("../dist/week-10.html", import.meta.url).href;
+
+  test("c14 says whether the other start has run and compares the two stable fits", async () => {
+    const context = await browser.newContext({ viewport: WIDE });
+    context.setDefaultTimeout(4000);
+    const page = await context.newPage();
+    await page.goto(W10 + "#w10-c14");
+    await settled(page, "w10-c14");
+    const band = () => page.locator("section#w10-c14 .equation-band").innerText();
+    await page.locator('section#w10-c14 [data-role="run"]').click();
+    assert.match(await band(), /Start 1 · Inertia 348\.08 \(stable\) · Start 2 641\.35 \(not run\)/);
+    await page.locator('section#w10-c14 [data-role="start-2"]').click();
+    await page.locator('section#w10-c14 [data-role="run"]').click();
+    assert.match(await band(), /Start 2 · Inertia 280\.25 \(stable\) · Start 1 348\.08 \(stable\)/);
+    assert.match(await page.locator("section#w10-c14 .caption").innerText(), /Both starts stabilized/);
+    await context.close();
+  });
+
+  test("plot labels use the diagram label size", async () => {
+    const context = await browser.newContext({ viewport: WIDE });
+    const page = await context.newPage();
+    await page.goto(W10 + "#w10-c05");
+    await settled(page, "w10-c05");
+    const [font, u] = await page.evaluate(() => [
+      parseFloat(getComputedStyle(document.querySelector("section#w10-c05 canvas")).fontSize),
+      document.querySelector(".stage").getBoundingClientRect().width / 1600,
+    ]);
+    assert.ok(font / u >= 31.5, `canvas labels are ${(font / u).toFixed(1)} stage px`);
     await context.close();
   });
 });
