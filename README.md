@@ -54,8 +54,8 @@ The [course syllabus](Course%20Syllabus.pdf) lists this as a three-credit underg
 
 - **Six chapters.** Each has one title slide, one conclusion, and **seven conceptual check cards**. Week 10 has **15 teaching slides** and the other weeks each have **12**, for **75 teaching slides and 42 bilingual checks** overall. A check can link back to its teaching slide and restore the learner’s place on return.
 - **Visual approach.** Each lesson is a worked example: a short premise, the inputs beside one main figure, a full-width band with the substituted equation or trace, the lesson’s controls, and a one-line takeaway. **Notes** holds the full explanation and a text version of the figure. Teaching copy is in English and set in **TH SarabunPSK**, so students can follow the material without a lecturer.
-- **Bilingual four-choice checks.** Every check is a four-choice question that opens in Thai, matching the exam. The learner checks an answer and gets feedback on the choice they made. A visible language switch toggles the prompt, choices, feedback, and explanation between Thai and English. Switching keeps the selected choice and result. Each week also has an English–Thai term list.
-- **Flexible navigation.** Provide an outline, Previous and Next controls, direct links, keyboard navigation, source access, and a resume option. Each chapter ends with a recap and routes into its checks or back to its lessons.
+- **Bilingual four-choice checks.** Every check is a four-choice question that opens in Thai, matching the exam. The problem set shows one question at a time with answered progress and a seven-question map. A study companion beside the question (below it on phones) offers the related lesson before checking and the feedback and reasoning after. A visible language switch toggles the question and its companion between Thai and English, keeping the selected choice and result. Results group the questions into missed first try, unanswered, and correct first try, with review sessions for each. Each week also has an English–Thai term list.
+- **Flexible navigation.** The full outline shows the six weeks in a rail and each week as Learn → Recap → Practice; a quick outline opens from any lesson or question. Previous and Next controls, direct links, keyboard navigation, source access, and a resume option remain. Each chapter ends with a recap and routes into its checks or back to its lessons.
 - **Interaction and access.** Small, reproducible examples have labelled states, a reset control, and a text equivalent. Every week works with the keyboard. Only Week 9 has a phone and portrait layout so far; the other weeks get theirs in the polish phase.
 - **One-file delivery.** Each week builds to its own HTML file, and `deck.html` combines all six into one self-contained file. The per-week files stay in the directory.
 - **Mock exams (next).** Two or three mock exam sets will go at the end of the deck, on the reserved `#m1-q01` routes.
@@ -128,7 +128,10 @@ final/
         ├── current-design.md           (historical first pilot)
         ├── screens/                    (screenshots of the first pilot)
         ├── drafts/                     (design options A–D and previews)
-        └── implemented-c/              (screenshots of Week 9 in Draft C)
+        ├── implemented-c/              (screenshots of Week 9 in Draft C)
+        ├── outline-practice-redesign.md  (approved Draft B study route)
+        ├── outline-practice-drafts/    (study-route options A–D and previews)
+        └── implemented-b/              (screenshots of the study route)
 ~~~
 
 The files under `docs/superpowers/` record the [knowledge-pool design](docs/superpowers/specs/2026-11-28-lecture-knowledge-pools-design.md) and [completed authoring plan](docs/superpowers/plans/2026-11-28-lecture-knowledge-pools.md). The [Week 9 pilot plan](docs/superpowers/plans/2026-11-28-week-09-html-pilot.md) records how the build, shell, and first chapter were made, the [Draft C plan](docs/superpowers/plans/2026-11-28-draft-c-slide-redesign.md) records the redesign, and the [Week 13 plan](docs/superpowers/plans/2026-11-29-week-13-html-deck.md) records that chapter. Weeks 8 and 10–12 were built directly from their storyboards. The slide package under `docs/html-slide-spec/` remains the reference for every chapter.
@@ -144,7 +147,7 @@ npm --prefix deck test        # logic and build tests
 npm --prefix deck run e2e     # rebuilds, then runs the browser tests in Chrome
 ~~~
 
-Open `deck/dist/deck.html` directly in a browser. The layout follows the approved [Draft C design](docs/ux-ui/selected-design.md); screenshots of the built Week 9 are in [docs/ux-ui/implemented-c/](docs/ux-ui/implemented-c/). It is one self-contained file that works offline, so it can be shared as an attachment. Each `week-NN.html` holds a single chapter. The deck uses the TH SarabunPSK font installed on each learner’s device and does not embed it. The font’s license would allow bundling the unmodified files if that is ever needed.
+Open `deck/dist/deck.html` directly in a browser. Lessons follow the approved [Draft C design](docs/ux-ui/selected-design.md), and the outline, problem set and results follow the [Draft B study route](docs/ux-ui/outline-practice-redesign.md). Screenshots are in [docs/ux-ui/implemented-c/](docs/ux-ui/implemented-c/) and [docs/ux-ui/implemented-b/](docs/ux-ui/implemented-b/). It is one self-contained file that works offline, so it can be shared as an attachment. Each `week-NN.html` holds a single chapter. The deck uses the TH SarabunPSK font installed on each learner’s device and does not embed it. The font’s license would allow bundling the unmodified files if that is ever needed.
 
 ## Next steps
 

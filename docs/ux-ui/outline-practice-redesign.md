@@ -1,6 +1,6 @@
 # Course outline and problem set redesign
 
-**Approved direction: Draft B — Study route.** The user selected B on 29 November 2026 for both the course outline and problem set. This document is the production design brief for those surfaces. The interactive previews cover the [outline](outline-practice-drafts/index.html?draft=b&view=outline), [problem set](outline-practice-drafts/index.html?draft=b&view=practice), and [results](outline-practice-drafts/index.html?draft=b&view=results).
+**Approved direction: Draft B — Study route.** The user selected B on 29 November 2026 for both the course outline and problem set. **Implemented** on branch `codex/study-route-migration` for all six weeks ([screenshots](implemented-b/)). This document is the production design brief for those surfaces. The interactive previews cover the [outline](outline-practice-drafts/index.html?draft=b&view=outline), [problem set](outline-practice-drafts/index.html?draft=b&view=practice), and [results](outline-practice-drafts/index.html?draft=b&view=results).
 
 ## What to build
 
