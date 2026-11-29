@@ -1801,7 +1801,7 @@ async function eachState(page, id, visit) {
 }
 
 describe("drawings stay clear of edges and of each other", () => {
-  for (const week of ["13"]) {
+  for (const week of ["08", "13"]) {
     test(`week ${week}: every lesson state draws without clipped, crossed or covered parts`, async () => {
       const context = await browser.newContext({ viewport: WIDE });
       context.setDefaultTimeout(3000);
