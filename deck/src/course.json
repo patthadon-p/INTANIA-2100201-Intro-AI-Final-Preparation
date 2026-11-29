@@ -1,8 +1,8 @@
 [
-  {"week": 8, "slug": "week-08-naive-bayes", "title": "Naive Bayes", "slidesPdf": false},
-  {"week": 9, "slug": "week-09-decision-tree", "title": "Decision trees", "slidesPdf": false},
-  {"week": 10, "slug": "week-10-unsupervised-learning-and-clustering", "title": "Clustering and dimensionality reduction", "slidesPdf": true},
-  {"week": 11, "slug": "week-11-neural-networks", "title": "Dense neural networks", "slidesPdf": true},
-  {"week": 12, "slug": "week-12-cnn", "title": "Convolutional neural networks", "slidesPdf": true},
-  {"week": 13, "slug": "week-13-sequence-model", "title": "Sequence models", "slidesPdf": true}
+  {"week": 8, "slug": "week-08-naive-bayes", "title": "Naive Bayes", "slidesPdf": false, "theme": "Conditional probability and classification"},
+  {"week": 9, "slug": "week-09-decision-tree", "title": "Decision trees", "slidesPdf": false, "theme": "Splits, predictions and validation"},
+  {"week": 10, "slug": "week-10-unsupervised-learning-and-clustering", "title": "Clustering and dimensionality reduction", "slidesPdf": true, "theme": "Groups, distances and lower dimensions"},
+  {"week": 11, "slug": "week-11-neural-networks", "title": "Dense neural networks", "slidesPdf": true, "theme": "Layers, learning and regularization"},
+  {"week": 12, "slug": "week-12-cnn", "title": "Convolutional neural networks", "slidesPdf": true, "theme": "Filters, feature maps and image models"},
+  {"week": 13, "slug": "week-13-sequence-model", "title": "Sequence models", "slidesPdf": true, "theme": "Ordered inputs, memory and attention"}
 ]

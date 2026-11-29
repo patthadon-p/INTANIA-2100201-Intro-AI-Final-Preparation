@@ -31,6 +31,8 @@
 
   function byId(id) { return document.getElementById(id); }
   var els = {
+    app: byId("app"),
+    header: byId("study-header"),
     crumb: byId("crumb"),
     where: byId("where"),
     prev: byId("nav-prev"),
@@ -43,7 +45,6 @@
     dlgTerms: byId("dlg-terms"),
     dlgNotes: byId("dlg-notes"),
     dlgTools: byId("dlg-tools"),
-    dlgFeedback: byId("dlg-feedback"),
     btnOutline: byId("btn-outline"),
     btnSources: byId("btn-sources"),
     btnTerms: byId("btn-terms"),
@@ -95,54 +96,23 @@
     return h ? h.textContent.trim() : id;
   }
 
-  /* ---------- Outline ---------- */
+  /* ---------- Study route: weeks, lessons and practice targets ---------- */
 
-  function checkStatus(qid) {
-    var e = state.checks[qid];
-    var parts = [];
-    if (e && e.first !== null) parts.push(e.correct ? "correct first try" : "incorrect first try");
-    else parts.push("not answered");
-    if (e && e.marked) parts.push("marked for review");
-    return parts.join(", ");
+  function weekIdsOf(week) { return Core.weekIds(week, course(week).contentIds); }
+  function lessonIds(week) {
+    return weekIdsOf(week).filter(function (id) { return describe(id).kind === "content"; });
   }
-
-  function weekItem(c, open) {
-    var li = el("li", { class: "outline-week" + (c.built ? " is-built" : ""), "data-week": c.week });
-    if (!c.built) {
-      li.appendChild(el("span", { text: "Week " + c.week + " · " + c.title }));
-      li.appendChild(el("span", { class: "ow-status", text: "Not built yet" }));
-      return li;
-    }
-    var details = el("details", open ? { open: "" } : {});
-    details.appendChild(el("summary", { text: "Week " + c.week + " · " + c.title }));
-    var ids = Core.weekIds(c.week, c.contentIds);
-    var recap = ids.findIndex(function (id) { return describe(id).kind === "summary"; });
-    function group(title, content) {
-      details.appendChild(el("div", { class: "ow-group" }, [el("p", { class: "ow-group-title", text: title }), content]));
-    }
-    group("Start", el("p", { class: "ow-single" }, [el("a", { href: "#" + ids[0], text: "Title: " + c.title })]));
-    var lessons = el("ol", { class: "ow-lessons" });
-    ids.slice(1, recap).forEach(function (id, i) {
-      lessons.appendChild(el("li", {}, [
-        el("span", { class: "ow-num", "aria-hidden": "true", text: String(i + 1) }),
-        el("a", { href: "#" + id, text: headlineText(id) }),
-      ]));
-    });
-    group("Lessons", lessons);
-    group("Recap", el("p", { class: "ow-single" }, [el("a", { href: "#" + ids[recap], text: headlineText(ids[recap]) })]));
-    var checks = el("ul", { class: "ow-checks" });
-    ids.slice(recap + 1).forEach(function (qid, i) {
-      var status = checkStatus(qid);
-      var word = /^correct/.test(status) ? "correct" : /^incorrect/.test(status) ? "wrong" : "not done";
-      if (/marked/.test(status)) word += ", marked";
-      checks.appendChild(el("li", {}, [
-        el("a", { href: "#" + qid, "aria-label": "Check " + (i + 1) + ", " + status, title: status, text: "Check " + (i + 1) }),
-        el("span", { class: "ow-mark", "aria-hidden": "true", text: word }),
-      ]));
-    });
-    group("Checks", checks);
-    li.appendChild(details);
-    return li;
+  function weekChecks(week) {
+    return weekIdsOf(week).filter(function (id) { return describe(id).kind === "check"; });
+  }
+  /* Where practice continues: the first unanswered question, else question 1. */
+  function practiceTarget(week) {
+    var qids = weekChecks(week);
+    return Core.firstUnanswered(state, qids) || qids[0];
+  }
+  function answeredText(week) {
+    var s = Core.weekSummary(state, weekChecks(week));
+    return s.answered + " / " + (s.answered + s.unanswered) + " answered";
   }
 
   function activeWeek() {
@@ -152,38 +122,131 @@
     return last && builtWeeks.indexOf(last) >= 0 ? last : builtWeeks[0];
   }
 
-  function weekList(open) {
-    var ol = el("ol", { class: "outline-weeks" });
-    data.course.forEach(function (c) { ol.appendChild(weekItem(c, c.week === open)); });
+  function link(href, text, attrs) {
+    return el("a", Object.assign({ href: href, text: text }, attrs || {}));
+  }
+
+  /* A week's lesson headlines, in teaching order. */
+  function lessonList(week) {
+    var ol = el("ol", { class: "lesson-list" });
+    lessonIds(week).forEach(function (id) {
+      ol.appendChild(el("li", {}, [
+        el("span", { class: "lesson-number", "aria-hidden": "true", text: String(describe(id).index) }),
+        link("#" + id, headlineText(id)),
+      ]));
+    });
     return ol;
+  }
+
+  /* The Practice step: continue where practice stopped, or see a finished week's results. */
+  function practiceActions(week, primary) {
+    var s = Core.weekSummary(state, weekChecks(week));
+    var box = el("div", { class: "actions" });
+    if (s.unanswered) {
+      box.appendChild(link("#" + practiceTarget(week), s.answered ? "Continue practice" : "Start practice", {
+        class: "button " + primary, "data-role": "continue-practice",
+      }));
+    } else {
+      var results = el("button", { type: "button", class: "button " + primary, "data-role": "open-results", text: "See your results" });
+      results.addEventListener("click", function () {
+        if (els.dlgOutline.open) { els.dlgOutline.dataset.navigating = "1"; els.dlgOutline.close(); }
+        Deck.openResults(week);
+      });
+      box.appendChild(results);
+      box.appendChild(link("#" + weekChecks(week)[0], "Return to question 1", { class: "button secondary" }));
+    }
+    return box;
+  }
+
+  function stage(n, title, children) {
+    return el("div", { class: "route-stage" }, [
+      el("span", { class: "step-number", "aria-hidden": "true", text: String(n) }),
+      el("div", {}, [el("h3", { text: title })].concat(children)),
+    ]);
+  }
+
+  /* Learn → Recap → Practice for one week. */
+  function routeChapter(week) {
+    var c = course(week);
+    var ids = weekIdsOf(week);
+    var recap = ids.filter(function (id) { return describe(id).kind === "summary"; })[0];
+    var browse = el("details", { class: "lesson-browse" }, [el("summary", { text: "Browse lessons" }), lessonList(week)]);
+    return el("section", { class: "route-chapter", id: "route-chapter", "aria-labelledby": "route-week-h" }, [
+      el("header", {}, [
+        el("p", { class: "kicker", text: "Week " + week }),
+        el("h2", { id: "route-week-h", text: c.title }),
+        c.theme ? el("p", { class: "muted", text: c.theme }) : null,
+      ]),
+      stage(1, "Learn the ideas", [
+        el("p", {}, [link("#" + ids[0], "Week introduction"), " · " + lessonIds(week).length + " lessons"]),
+        browse,
+      ]),
+      stage(2, "Connect what you learned", [el("p", {}, [link("#" + recap, "Read the recap")])]),
+      stage(3, "Practice this week", [
+        el("p", { text: answeredText(week) + " · Work at your own pace" }),
+        practiceActions(week, "primary"),
+      ]),
+    ]);
+  }
+
+  var outlineWeek = null; // the week shown in the full outline, for this session
+
+  function weekRail() {
+    var rail = el("aside", { class: "week-rail", "aria-label": "Teaching weeks" }, [el("h2", { text: "Teaching weeks" })]);
+    data.course.forEach(function (c) {
+      var b = el("button", {
+        type: "button", class: "button rail-week", "data-week": c.week,
+        "aria-pressed": c.built ? String(c.week === outlineWeek) : null,
+        "aria-disabled": c.built ? null : "true",
+      }, [
+        el("span", { class: "week-number", text: String(c.week) }),
+        el("span", { class: "week-detail" }, [el("strong", { text: c.title }), c.built ? null : el("small", { text: "Not in this file" })]),
+      ]);
+      if (c.built) {
+        b.addEventListener("click", function () {
+          outlineWeek = c.week;
+          rail.querySelectorAll("[aria-pressed]").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+          var old = byId("route-chapter");
+          old.parentNode.replaceChild(routeChapter(c.week), old);
+          updateTabs();
+        });
+      }
+      rail.appendChild(b);
+    });
+    return rail;
   }
 
   function renderOutlinePage(message) {
     var body = els.outlineBody;
     body.innerHTML = "";
-    body.appendChild(el("h2", { class: "outline-title", id: "outline-h", tabindex: "-1", text: "Final review · 2100201 Introduction to AI" }));
-    body.appendChild(el("p", { class: "outline-lead", text: "Six chapters, one per lecture. Each has interactive lessons, a recap and seven four-choice checks in Thai and English." }));
+    body.className = "outline-body study study-wrap study-screen";
+    if (!outlineWeek || builtWeeks.indexOf(outlineWeek) < 0) outlineWeek = activeWeek();
+    body.appendChild(el("header", { class: "study-intro" }, [
+      el("p", { class: "kicker", text: "Course outline" }),
+      el("h1", { class: "outline-title study-title", id: "outline-h", tabindex: "-1", text: "Follow your study route" }),
+      el("p", { class: "subtitle", text: "Work through a chapter at your own pace, or jump straight to the part you need." }),
+    ]));
     body.appendChild(el("p", { class: "outline-message", id: "outline-message", role: "status", text: message || "" }));
     if (state.last && known.has(state.last)) {
       body.appendChild(el("p", { class: "resume" }, [
-        el("a", { class: "btn primary", id: "resume-link", href: "#" + state.last, text: "Resume last slide" }),
+        link("#" + state.last, "Resume last slide", { class: "button secondary", id: "resume-link" }),
         el("span", { class: "muted", text: describe(state.last).label + " · " + headlineText(state.last) }),
       ]));
     }
-    body.appendChild(weekList(activeWeek()));
+    body.appendChild(el("div", { class: "route-layout" }, [weekRail(), routeChapter(outlineWeek)]));
     var foot = el("div", { class: "outline-foot" });
-    var reset = el("button", { type: "button", class: "tool", id: "reset-progress", text: "Reset progress" });
-    var confirmRow = el("span", { hidden: "" }, [
+    var reset = el("button", { type: "button", class: "button text", id: "reset-progress", text: "Reset progress" });
+    var confirmRow = el("span", { class: "reset-confirm", hidden: "" }, [
       el("span", { text: "This clears your answers, review marks and last position. " }),
-      el("button", { type: "button", class: "btn", id: "reset-confirm", text: "Yes, clear my progress" }),
-      " ",
-      el("button", { type: "button", class: "tool", id: "reset-cancel", text: "Cancel" }),
+      el("button", { type: "button", class: "button primary", id: "reset-confirm", text: "Yes, clear my progress" }),
+      el("button", { type: "button", class: "button text", id: "reset-cancel", text: "Cancel" }),
     ]);
     reset.addEventListener("click", function () {
       reset.hidden = true;
       confirmRow.hidden = false;
       byId("reset-confirm").focus();
     });
+    foot.appendChild(el("span", { class: "muted", text: "Teaching weeks 8–13 · Progress stays in this browser" }));
     foot.appendChild(reset);
     foot.appendChild(confirmRow);
     body.appendChild(foot);
@@ -197,6 +260,29 @@
       renderOutlinePage("Progress cleared.");
       byId("outline-h").focus();
     });
+  }
+
+  /* ---------- Header tabs on the study pages ---------- */
+
+  function pageWeek() {
+    return current === "outline" ? outlineWeek || activeWeek() : activeWeek();
+  }
+
+  function updateTabs() {
+    var week = pageWeek();
+    var d = describe(current || "outline");
+    var results = d.kind === "check" && Deck.isResults && Deck.isResults(current);
+    var tabs = { outline: byId("tab-outline"), practice: byId("tab-practice"), review: byId("tab-review") };
+    var on = current === "outline" ? "outline" : results ? "review" : d.kind === "check" ? "practice" : null;
+    Object.keys(tabs).forEach(function (k) {
+      if (k === on) tabs[k].setAttribute("aria-current", "page");
+      else tabs[k].removeAttribute("aria-current");
+    });
+    if (current === "outline") tabs.outline.removeAttribute("aria-haspopup");
+    else tabs.outline.setAttribute("aria-haspopup", "dialog");
+    if (!week) return;
+    tabs.practice.href = "#" + (d.kind === "check" && !results ? current : practiceTarget(week));
+    tabs.review.href = "#" + weekChecks(week)[6];
   }
 
   /* ---------- Drawers ---------- */
@@ -222,12 +308,26 @@
     });
   }
 
+  /* The quick outline: the current week's Learn, Recap and Practice, from a lesson or a question. */
   function openOutline(trigger) {
+    var week = pageWeek();
+    var c = course(week);
+    var ids = weekIdsOf(week);
+    var recap = ids.filter(function (id) { return describe(id).kind === "summary"; })[0];
+    byId("dlg-outline-h").textContent = "Quick outline · Week " + week;
     var body = byId("dlg-outline-body");
     body.innerHTML = "";
-    body.appendChild(el("p", {}, [el("a", { href: "#outline", text: "Course outline and progress" })]));
-    body.appendChild(weekList(activeWeek()));
+    body.appendChild(el("p", { class: "quick-title", text: c.title }));
+    if (c.theme) body.appendChild(el("p", { class: "muted", text: c.theme }));
+    body.appendChild(el("p", { class: "actions" }, [link("#outline", "Open full outline", { class: "button primary" })]));
+    function group(n, title, children) {
+      body.appendChild(el("div", { class: "quick-group" }, [el("h3", {}, [el("span", { class: "step-number", "aria-hidden": "true", text: String(n) }), title])].concat(children)));
+    }
+    group(1, "Learn", [el("p", {}, [link("#" + ids[0], "Week introduction", { class: "button text quick-link" })]), lessonList(week)]);
+    group(2, "Recap", [el("p", {}, [link("#" + recap, headlineText(recap), { class: "button text quick-link" })])]);
+    group(3, "Practice", [el("p", { class: "muted", text: answeredText(week) }), practiceActions(week, "secondary")]);
     openDialog(els.dlgOutline, trigger);
+    body.scrollTop = 0;
   }
 
   function sourcesFor(id) {
@@ -458,7 +558,12 @@
   function show(id, message) {
     var d = describe(id);
     document.querySelectorAll("#slides > section").forEach(function (s) { s.hidden = s.id !== id; });
+    if (id === "outline" && current !== "outline") outlineWeek = null;
     current = id;
+    // The outline, questions and results are study pages (Draft B); lessons keep the stage.
+    var page = id === "outline" || d.kind === "check";
+    els.app.classList.toggle("is-page", page);
+    els.header.hidden = !page;
     setWhere(d.label, shortLabel(d));
     els.crumb.textContent = d.week ? "Week " + d.week + " · " + course(d.week).title : "2100201 Introduction to AI";
     els.btnSources.disabled = id === "outline";
@@ -482,6 +587,7 @@
     }
     hooks.enter.forEach(function (fn) { fn(id); });
     refreshNav();
+    updateTabs();
   }
 
   function focusHeading(id) {
@@ -547,7 +653,17 @@
   }
 
   function start() {
-    [els.dlgOutline, els.dlgSources, els.dlgTerms, els.dlgNotes, els.dlgTools, els.dlgFeedback].forEach(setupDialog);
+    [els.dlgOutline, els.dlgSources, els.dlgTerms, els.dlgNotes, els.dlgTools].forEach(setupDialog);
+    // Header tabs: Outline opens the quick outline away from the full outline; Review opens results.
+    byId("tab-outline").addEventListener("click", function (e) {
+      if (current === "outline") return;
+      e.preventDefault();
+      openOutline(e.currentTarget);
+    });
+    byId("tab-review").addEventListener("click", function (e) {
+      e.preventDefault();
+      Deck.openResults(pageWeek());
+    });
     els.btnNotes.addEventListener("click", function () { notesFor(current); openDialog(els.dlgNotes, els.btnNotes); });
     els.btnMore.addEventListener("click", function () { openDialog(els.dlgTools, els.btnMore); });
     els.btnOutline.addEventListener("click", function () { openOutline(els.btnOutline); });
@@ -584,7 +700,20 @@
   window.Deck = {
     data: data,
     order: order,
+    builtWeeks: builtWeeks,
     describe: describe,
+    course: course,
+    headlineText: headlineText,
+    lessonIds: lessonIds,
+    weekChecks: weekChecks,
+    practiceTarget: practiceTarget,
+    answeredText: answeredText,
+    activeWeek: activeWeek,
+    updateTabs: updateTabs,
+    openOutline: openOutline,
+    /* Set by checks.js: results are a state of a week's seventh question. */
+    openResults: function () {},
+    isResults: function () { return false; },
     widget: widget,
     hooks: hooks,
     go: go,
