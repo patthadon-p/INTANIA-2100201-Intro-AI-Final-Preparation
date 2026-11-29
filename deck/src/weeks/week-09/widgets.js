@@ -621,11 +621,11 @@
   Deck.widget("w09-ledger", (ctx) => {
     const H8 = F.entropy([2, 4]) * 6 / 8;
     const rows = [
-      { group: "Reports A to D (lesson 5): parent entropy 1 bit" },
+      { group: "Reports A to D", link: "#w09-c05" },
       { key: "flag", name: "Flag", parent: 1, left: 0 },
       { key: "morning", name: "Morning shift", parent: 1, left: 1 },
-      { group: "Eight reports (lesson 6): a separate parent, entropy 1 bit" },
-      { key: "eight", name: "Split from lesson 6", parent: 1, left: H8 },
+      { group: "Eight reports", link: "#w09-c06" },
+      { key: "eight", name: "Unequal split", parent: 1, left: H8 },
     ];
     const table = F.el("table", { class: "data-table" });
     table.appendChild(F.el("thead", {}, [F.el("tr", {}, ["Candidate", "Parent", "Weighted children", "Gain"].map((h) => F.el("th", { scope: "col", text: h })))]));
@@ -633,7 +633,10 @@
     const gains = {};
     rows.forEach((r) => {
       if (r.group) {
-        body.appendChild(F.el("tr", { class: "group-row" }, [F.el("th", { colspan: "4", scope: "colgroup", text: r.group })]));
+        const link = F.el("a", { href: r.link, text: r.group });
+        body.appendChild(F.el("tr", { class: "group-row" }, [
+          F.el("th", { colspan: "4", scope: "colgroup" }, [link, " · parent entropy 1 bit"]),
+        ]));
         return;
       }
       const gain = F.el("td", { class: "gain", "data-gain": r.key, text: "?" });
@@ -1039,5 +1042,647 @@
     const allBtn = ctx.button("Show all", () => { while (i < INPUTS.length) step(); }, { role: "show-all" });
     ctx.equation(ask("Predict each output, then step through the three inputs."));
     ctx.caption("Predict the outputs for (True, 2), (False, 5) and (False, 6), then step through.");
+  });
+
+  /* ---------- Exam practice ---------- */
+
+  const metric = { entropy: F.entropy, gini: F.gini };
+  const quantity = (counts) => counts.reduce((sum, count) => sum + count, 0);
+  const format = F.fmt;
+  const scoreName = (method) => method === "entropy" ? "Entropy" : "Gini";
+  const gainName = (method) => method === "entropy" ? "Information gain" : "Gini reduction";
+  const units = (method) => method === "entropy" ? " bits" : "";
+  const mix = ([r, u]) => r + " R · " + u + " U";
+  const approx = (value) => Math.abs(value - Number(format(value))) < 1e-12 ? " = " : " ≈ ";
+
+  function labHeading(container, title) {
+    container.append(F.el("h3", { text: title }));
+  }
+
+  function table(headings, rows, className = "", label = null) {
+    const toCell = (value, column, rowHead) => F.el(rowHead ? "th" : "td", {
+      scope: rowHead ? "row" : null, "data-column": column,
+    },
+      Array.isArray(value) ? value.map((line) => F.el("div", { text: line })) : [String(value)]);
+    return F.el("table", { class: "w09-lab-table " + className, "aria-label": label }, [
+      F.el("thead", {}, [F.el("tr", {}, headings.map((heading) => F.el("th", { scope: "col", text: heading })))]),
+      F.el("tbody", {}, rows.map((row) => F.el("tr", {}, row.map((value, i) => toCell(value, headings[i], i === 0))))),
+    ]);
+  }
+
+  function answerField(parent, label, role) {
+    const input = F.el("input", { type: "text", inputmode: "decimal", autocomplete: "off", "data-role": role });
+    parent.append(F.el("label", { class: "w09-lab-field" }, [F.el("span", { text: label }), input]));
+    return input;
+  }
+
+  function decimal(input) {
+    const value = input.value.trim();
+    return /^[+-]?(?:\d+[.,]?\d*|[.,]\d+)$/.test(value) ? Number(value.replace(",", ".")) : NaN;
+  }
+
+  const matches = (entered, expected) => Math.abs(entered - expected) <= 0.001 + 1e-12;
+
+  function chooseMetric(ctx, initial, update) {
+    return segment(ctx, "Criterion", [
+      { value: "entropy", text: "Entropy", role: "criterion-entropy" },
+      { value: "gini", text: "Gini", role: "criterion-gini" },
+    ], initial, update);
+  }
+
+  function impurityPractice(ctx, method) {
+    const entropy = method === "entropy";
+    const cases = [
+      { key: "binary", text: "2 / 6", counts: [2, 6], labels: ["Recheck", "Routine"] },
+      ...(entropy ? [] : [{ key: "fresh", text: "3 / 5", counts: [3, 5], labels: ["Recheck", "Routine"] }]),
+      { key: "pure", text: "0 / 8", counts: [0, 8], labels: ["Recheck", "Routine"] },
+      { key: "three", text: "3 classes", counts: [2, 4, 2], labels: ["Recheck", "Routine", "Inspect"] },
+    ];
+    let current = cases[0];
+    let level = 0;
+    let feedback = "";
+    const input = answerField(ctx.input, "Your " + scoreName(method).toLowerCase(), "answer");
+    ctx.input.prepend(F.el("h3", { text: "Work from the counts" }));
+    const totals = F.el("p", { class: "w09-lab-small" });
+    ctx.input.append(totals, F.el("p", { class: "w09-lab-small", text: "Round to three decimal places." }));
+    segment(ctx, "Case", cases.map((entry) => ({
+      value: entry.key, text: entry.text, role: "preset-" + entry.key,
+    })), current.key, (key) => {
+      current = cases.find((entry) => entry.key === key);
+      level = 0;
+      feedback = "";
+      input.value = "";
+      render();
+    });
+    ctx.button("Check work", check, { role: "check-work" });
+    const next = ctx.button("Next step", () => { level++; feedback = ""; render(); }, { role: "steps" });
+    ctx.button("Reveal solution", () => { level = 3; feedback = ""; render(); }, { primary: true, role: "reveal-solution" });
+    input.addEventListener("keydown", (event) => { if (event.key === "Enter") check(); });
+
+    function check() {
+      const value = decimal(input);
+      const expected = metric[method](current.counts);
+      feedback = !Number.isFinite(value) ? "Enter a decimal answer to check your calculation."
+        : matches(value, expected) ? "Correct. Reveal the steps to compare your arithmetic."
+        : !entropy && matches(value, 1 - expected) ? "That is the squared sum. Subtract it from 1."
+        : entropy && expected > 0 && matches(value, -expected) ? "Check the minus sign. The log of each nonzero probability here is nonpositive."
+        : "Try dividing each class count by the total and keeping full precision until the last step.";
+      ctx.caption(feedback);
+    }
+
+    function render() {
+      const n = quantity(current.counts);
+      const probabilities = current.counts.map((c) => c / n);
+      const terms = probabilities.map((p) => entropy ? (p ? -p * Math.log2(p) : 0) : p ** 2);
+      const value = metric[method](current.counts);
+      totals.textContent = n + " reports in this node";
+      const headings = ["Class", "Count", "Count ÷ " + n, entropy ? "−p log₂ p" : "p²"];
+      function termText(i) {
+        const p = probabilities[i];
+        if (!entropy) return format(p) + "² = " + format(terms[i], 6);
+        if (!p) return "0 · zero contribution";
+        return "−" + format(p) + " × (" + format(Math.log2(p), 4) + ")" + approx(terms[i]) + format(terms[i]);
+      }
+      const entries = current.counts.map((count, i) => [
+        current.labels[i], count, level >= 1 ? format(probabilities[i]) : "—",
+        level >= 2 ? termText(i) : "—",
+      ]);
+      ctx.figure.replaceChildren(table(headings, entries, "w09-node-math", scoreName(method) + " calculation"));
+      const formula = entropy ? "H = −Σ p log₂ p" : "Gini = 1 − Σ p²";
+      const step = level === 0 ? formula
+        : level === 1 ? "Proportions · " + current.counts.map((count, i) => count + "/" + n + " = " + format(probabilities[i])).join(" · ")
+        : level === 2 ? formula + " · " + terms.map((term) => format(term)).join(" + ")
+        : (entropy ? "Sum → H" : "1 − " + format(quantity(terms), 6)) + approx(value) + format(value) + units(method);
+      ctx.equation(F.eq([step]));
+      ctx.caption(feedback || [
+        "Start with the class counts. Try the answer or reveal one step.",
+        "Divide each class count by the total number of reports.",
+        entropy ? "Each class contributes −p log₂ p. A missing class contributes zero."
+          : "Square each class proportion before adding the terms.",
+        entropy ? "Add the contributions to get the entropy of this node."
+          : "Subtract the sum of squared proportions from 1.",
+      ][level]);
+      next.disabled = level === 3;
+    }
+    render();
+  }
+
+  Deck.widget("w09-entropy-practice", (ctx) => impurityPractice(ctx, "entropy"));
+  Deck.widget("w09-gini-practice", (ctx) => impurityPractice(ctx, "gini"));
+
+  function splitScore(method, parent, children) {
+    const n = quantity(parent);
+    const parentScore = metric[method](parent);
+    const parts = children.map((counts) => ({
+      counts,
+      n: quantity(counts),
+      weight: quantity(counts) / n,
+      value: metric[method](counts),
+    }));
+    const remainder = parts.reduce((sum, part) => sum + part.weight * part.value, 0);
+    return { parts, parentScore, remainder, gain: parentScore - remainder };
+  }
+
+  function reductionText(score, method) {
+    return format(score.parentScore, 6) + " − " + format(score.remainder, 6) +
+      approx(score.gain) + format(score.gain) + units(method);
+  }
+
+  Deck.widget("w09-split-practice", (ctx) => {
+    const parent = [8, 4];
+    const candidates = [[[4, 0], [4, 4]], [[7, 2], [1, 2]]];
+    let method = "entropy";
+    let selected = "";
+    let level = 0;
+    labHeading(ctx.input, "Your weighted remainders");
+    const answers = ["A", "B"].map((label) => answerField(ctx.input, "Split " + label, "answer-" + label.toLowerCase()));
+    ctx.input.append(F.el("p", { class: "w09-lab-small", text: "Round each answer to three decimal places." }));
+    const stepper = F.el("div", { class: "w09-lab-steppers" });
+    ctx.input.append(stepper);
+    const next = ctx.button("Next step", () => { level++; render(); }, { parent: stepper, role: "split-steps" });
+    chooseMetric(ctx, method, (value) => {
+      method = value;
+      selected = "";
+      choices.set(selected, false);
+      answers.forEach((input) => { input.value = ""; });
+      level = 0;
+      render();
+    });
+    const choices = segment(ctx, "Best split", [
+      { value: "A", text: "A", role: "pick-a" }, { value: "B", text: "B", role: "pick-b" },
+    ], selected, (value) => {
+      selected = value;
+      ctx.caption("You chose split " + value + ". Check your two remainders when ready.");
+    });
+    ctx.button("Check work", check, { role: "check-work" });
+    ctx.button("Reveal solution", () => { level = 3; render(); }, { primary: true, role: "reveal-solution" });
+    answers.forEach((input) => input.addEventListener("keydown", (event) => { if (event.key === "Enter") check(); }));
+
+    function scores() {
+      return candidates.map((children) => splitScore(method, parent, children));
+    }
+
+    function check() {
+      const entered = answers.map(decimal);
+      const expected = scores();
+      if (entered.some((value) => !Number.isFinite(value))) {
+        ctx.caption("Enter both weighted remainders to check your work.");
+        return;
+      }
+      for (let i = 0; i < expected.length; i++) {
+        const item = expected[i];
+        if (matches(entered[i], item.remainder)) continue;
+        const prefix = "Split " + ["A", "B"][i] + " · ";
+        if (matches(entered[i], (item.parts[0].value + item.parts[1].value) / 2)) {
+          ctx.caption(prefix + "weight each child by its size. Their sizes differ.");
+        } else if (matches(entered[i], item.gain)) {
+          ctx.caption(prefix + "that is the reduction. Enter the weighted child score before subtracting.");
+        } else {
+          ctx.caption(prefix + "use the child size for each class proportion and the parent size for each child weight.");
+        }
+        return;
+      }
+      ctx.caption(selected === "A" ? "Correct. A leaves less impurity by this criterion."
+        : selected ? "Both remainders are correct. Compare them to choose the split with the lower one."
+        : "Both remainders are correct. Choose the split that leaves less impurity.");
+    }
+
+    function render() {
+      const expected = scores();
+      const rows = expected.map((item, i) => {
+        const children = item.parts.flatMap((part) => {
+          const labels = [mix(part.counts)];
+          if (level >= 1) labels.push("p " + part.counts.map((n) => format(n / part.n)).join(", ") +
+            " · " + (method === "entropy" ? "H " : "Gini ") + format(part.value));
+          return labels;
+        });
+        return [["A", "B"][i], children, level >= 2 ? item.parts.map((part) => part.n + "/12") : "—",
+          level >= 2 ? format(item.remainder) : "—", level === 3 ? format(item.gain) : "—"];
+      });
+      ctx.figure.replaceChildren(table(["Split", "Child counts & scores", "Weights", "Remainder", gainName(method)], rows,
+        "w09-split-math", scoreName(method) + " split comparison"));
+      const a = expected[0];
+      const equation = [
+        [scoreName(method) + " remainder = Σ (child size ÷ 12) × child impurity"],
+        ["Parent " + (method === "entropy" ? "entropy" : "Gini") + approx(a.parentScore) + format(a.parentScore) + units(method)],
+        ["A · " + a.parts.map((part) => part.n + "/12 × " + format(part.value)).join(" + ") + approx(a.remainder) + format(a.remainder) + units(method)],
+        ["A · " + gainName(method), "= " + reductionText(a, method)],
+      ][level];
+      ctx.equation(F.eq(equation));
+      ctx.caption([
+        "Find each child’s impurity, then give each child its share of the parent.",
+        "Use each group’s own total to turn its counts into proportions.",
+        "Multiply each child’s score by its share of the 12 reports and add the results.",
+        "A leaves the lower weighted " + scoreName(method).toLowerCase() + " and gives the larger reduction.",
+      ][level]);
+      next.disabled = level === 3;
+    }
+    render();
+  });
+
+
+  /* ---------- Tree lab: split scoring and routing ---------- */
+
+  function classCounts(rows) {
+    const recheck = rows.filter((row) => row.outcome === "R").length;
+    return [recheck, rows.length - recheck];
+  }
+
+  function ruleText(rule) {
+    if (rule.feature === "reading") return "Reading ≤ " + rule.cut;
+    return rule.feature === "flag" ? "Unflagged?" : "Morning?";
+  }
+
+  function goesLeft(rule, row) {
+    if (rule.feature === "reading") return row.reading <= rule.cut;
+    return rule.feature === "flag" ? !row.flagged : row.morning;
+  }
+
+  const minGain = 1e-12;
+
+  function candidatesAt(rows, method) {
+    const counts = classCounts(rows);
+    const readings = [...new Set(rows.map((row) => row.reading))].sort((a, b) => a - b);
+    const rules = readings.slice(1).map((value, i) => {
+      const cut = (value + readings[i]) / 2;
+      return { feature: "reading", cut, key: "reading:" + cut };
+    });
+    rules.push({ feature: "flag", key: "flag" }, { feature: "shift", key: "shift" });
+    return rules.map((rule) => {
+      const left = [];
+      const right = [];
+      rows.forEach((row) => (goesLeft(rule, row) ? left : right).push(row));
+      const score = left.length >= 2 && right.length >= 2
+        ? splitScore(method, counts, [classCounts(left), classCounts(right)]) : null;
+      return { ...rule, left, right, score };
+    });
+  }
+
+  function bestCandidate(candidates) {
+    let best = null;
+    for (const candidate of candidates) {
+      if (candidate.score && candidate.score.gain > (best?.score.gain ?? 0) + minGain) best = candidate;
+    }
+    return best;
+  }
+
+  const lessonData = () => Deck.data.weeks["9"].dataset;
+
+  function makeNode(rows, id = "", depth = 0) {
+    const counts = classCounts(rows);
+    return { id, depth, rows, counts, vote: counts[0] > counts[1] ? "R" : "U", children: null, rule: null };
+  }
+
+  function applyToNode(node, candidate) {
+    node.rule = { feature: candidate.feature, cut: candidate.cut };
+    node.children = [
+      makeNode(candidate.left, node.id + "L", node.depth + 1),
+      makeNode(candidate.right, node.id + "R", node.depth + 1),
+    ];
+  }
+
+  function fitTree(rows, depthCap) {
+    const root = makeNode(rows);
+    function grow(node) {
+      if (node.depth >= depthCap || node.counts.includes(0)) return;
+      const best = bestCandidate(candidatesAt(node.rows, "gini"));
+      if (!best) return;
+      applyToNode(node, best);
+      node.children.forEach(grow);
+    }
+    grow(root);
+    return root;
+  }
+
+  function pathFor(root, row) {
+    const path = [];
+    let node = root;
+    while (node.children) {
+      const left = goesLeft(node.rule, row);
+      path.push({ node, left });
+      node = node.children[left ? 0 : 1];
+    }
+    path.push({ node });
+    return path;
+  }
+
+  function labelledSelect(parent, name, role, change) {
+    const select = F.el("select", { "data-role": role });
+    parent.append(F.el("label", { class: "w09-lab-field" }, [F.el("span", { text: name }), select]));
+    select.addEventListener("change", () => change(select.value));
+    return select;
+  }
+
+  function fillOptions(select, options, value) {
+    select.replaceChildren(...options.map(({ key, label, disabled }) =>
+      F.el("option", { value: key, text: label, disabled: disabled ? "" : null })));
+    select.value = value;
+  }
+
+  /* ---------- Compare candidate thresholds at the root ---------- */
+
+  Deck.widget("w09-threshold-lab", (ctx) => {
+    const rows = lessonData().training;
+    const readings = [...new Set(rows.map((row) => row.reading))];
+    let method = "gini";
+    let key = "reading:5.5";
+    let revealed = false;
+    let current;
+    let ranked;
+    let index;
+    labHeading(ctx.input, "Root · " + mix(classCounts(rows)));
+    const select = labelledSelect(ctx.input, "Split", "root-candidate", (value) => {
+      key = value;
+      revealed = false;
+      render();
+    });
+    const steppers = F.el("div", { class: "w09-lab-steppers", role: "group", "aria-label": "Threshold stepper" });
+    ctx.input.append(steppers);
+    const earlier = ctx.button("Lower", () => move(-1), { parent: steppers, role: "threshold-prev", label: "Lower threshold" });
+    const later = ctx.button("Higher", () => move(1), { parent: steppers, role: "threshold-next", label: "Higher threshold" });
+    const readout = F.el("div", { class: "w09-lab-small w09-root-counts" });
+    ctx.input.append(readout);
+    chooseMetric(ctx, method, (next) => { method = next; revealed = false; render(); });
+    ctx.button("Reveal score", () => { revealed = true; render(); }, { primary: true, role: "reveal-score" });
+
+    function move(step) {
+      const thresholds = ranked.filter((candidate) => candidate.feature === "reading");
+      key = thresholds[index + step].key;
+      revealed = false;
+      render();
+    }
+
+    function plot() {
+      ctx.figure.replaceChildren();
+      const compact = ctx.compact();
+      const w = compact ? 320 : 900;
+      const h = compact ? 244 : 320;
+      const font = compact ? 22 : 32;
+      const margin = compact ? 22 : 40;
+      const x = (value) => margin + (value - 2) * (w - 2 * margin) / 7;
+      const lineY = h - (compact ? 79 : 83);
+      const root = F.canvas(ctx.figure, w, h, "Training readings by class. 48 marks, one for each report.");
+      if (current.feature === "reading") {
+        const center = x(current.cut);
+        root.append(s("rect", { x: margin - 17, y: 12, width: center - margin + 17, height: lineY - 12, fill: "var(--tint)" }),
+          s("line", { class: "w09-threshold-guide", x1: center, x2: center, y1: 10, y2: lineY + 9 }));
+      }
+      root.append(s("line", { class: "axis", x1: margin - 12, y1: lineY, x2: w - margin + 12, y2: lineY }));
+      const perReading = new Map(readings.map((value) => [value, 0]));
+      rows.forEach((row) => {
+        const i = perReading.get(row.reading);
+        perReading.set(row.reading, i + 1);
+        const mark = F.marker(row.outcome,
+          x(row.reading) + (i % 2 === 0 ? -1 : 1) * (compact ? 7 : 13),
+          lineY - (compact ? 18 : 24) - Math.floor(i / 2) * (compact ? 31 : 43), compact ? 5 : 9);
+        mark.setAttribute("data-report", row.id);
+        if (current.feature !== "reading" && !goesLeft(current, row)) mark.classList.add("w09-other-branch");
+        mark.append(s("title", { text: row.id + " · Reading " + row.reading + " · " + NAME[row.outcome] }));
+        root.append(mark);
+      });
+      readings.forEach((value) => root.append(T(x(value), lineY + font + 4, String(value), font, "muted-text", "middle")));
+      root.append(T(w / 2, lineY + 2 * font + 8, "Reading (unitless)", font, "muted-text", "middle"));
+    }
+
+    function render() {
+      ranked = candidatesAt(rows, method);
+      current = ranked.find((item) => item.key === key);
+      const thresholds = ranked.filter((item) => item.feature === "reading");
+      index = thresholds.findIndex((item) => item.key === key);
+      earlier.disabled = index <= 0;
+      later.disabled = index === -1 || index === thresholds.length - 1;
+      const score = current.score;
+      const best = bestCandidate(ranked);
+      const options = revealed ? [...ranked].sort((a, b) => b.score.gain - a.score.gain) : ranked;
+      fillOptions(select, options.map((item) => ({
+        key: item.key, label: ruleText(item) + (revealed ? " · " + format(item.score.gain) : ""),
+      })), key);
+      readout.replaceChildren(...score.parts.map((part, i) =>
+        F.el("p", { text: (i === 0 ? "Yes" : "No") + " · " + mix(part.counts) +
+          (revealed ? " · " + part.n + "/48 × " + format(part.value) : "") })));
+      plot();
+      ctx.equation(F.eq(revealed ? [reductionText(score, method)]
+        : [ruleText(current) + " · " + (current.feature === "reading" ? "Shaded area takes Yes" : "Faded marks take No")]));
+      ctx.caption(revealed ? gainName(method) + " is " + format(score.gain) + units(method) + ". Best of "
+        + ranked.length + " candidates · " + ruleText(best) + "."
+        : "Each triangle is Recheck and each circle is Routine. Predict the improvement, then reveal the score.");
+    }
+
+    ctx.onLayout(plot);
+    render();
+  });
+
+
+  /* ---------- Draw the tree with readable counts and selectable nodes ---------- */
+
+  function drawTree(host, root, { active, walked = [], select } = {}) {
+    function item(node, answer) {
+      const selected = node.id === active;
+      const onPath = walked.includes(node.id);
+      const label = node.rule ? ruleText(node.rule) : NAME[node.vote];
+      const id = node.id || "root";
+      const box = F.el(select ? "button" : "div", {
+        class: "w09-tree-box" + (selected ? " w09-current-node" : ""),
+        type: select ? "button" : null,
+        "data-role": select ? "node-" + id : null,
+        "aria-label": select ? (node.depth ? "Depth " + node.depth + ", path " +
+          [...node.id].map((step) => step === "L" ? "Yes" : "No").join(", ") : "Root") +
+          ". " + label + ", " + node.counts[0] + " Recheck, " + node.counts[1] + " Routine" : null,
+        "aria-pressed": select ? String(selected) : null,
+        "aria-current": !select && selected ? "step" : null,
+      }, [F.el("strong", { text: label }), F.el("span", { text: mix(node.counts) })]);
+      if (select) box.addEventListener("click", () => select(node));
+      const branch = F.el("li", { class: onPath ? "w09-path" : null }, [
+        answer ? F.el("span", { class: "w09-branch", text: answer }) : null,
+        box,
+      ]);
+      if (node.children) branch.append(F.el("ul", {}, [item(node.children[0], "Yes"), item(node.children[1], "No")]));
+      return branch;
+    }
+    host.replaceChildren(F.el("ul", { class: "w09-tree", "aria-label": "Decision tree" }, [item(root)]));
+  }
+
+  Deck.widget("w09-grow-lab", (ctx) => {
+    const root = makeNode(lessonData().training);
+    const history = [];
+    let active = root;
+    let method = "gini";
+    let key = "";
+    let preview;
+    let best;
+    const detail = F.el("p", { class: "w09-lab-small" });
+    const ruleStatus = F.el("p", { class: "w09-lab-small" });
+    labHeading(ctx.input, "Selected node");
+    ctx.input.append(detail);
+    const selector = labelledSelect(ctx.input, "Split", "split-candidate", (value) => { key = value; render(); });
+    ctx.input.append(ruleStatus);
+    chooseMetric(ctx, method, (value) => { method = value; key = ""; render(); });
+    const bestButton = ctx.button("Best split", () => { key = best.key; render(); }, { role: "best-split" });
+    const applyButton = ctx.button("Apply split", () => {
+      applyToNode(active, preview);
+      history.push(active);
+      key = "";
+      render("Split applied. Select either child to see its training rows.");
+    }, { role: "apply-split", primary: true });
+    const undoButton = ctx.button("Undo", () => {
+      active = history.pop();
+      active.children = null;
+      active.rule = null;
+      key = "";
+      render("Split undone. Choose a rule for this leaf.");
+      ctx.figure.querySelector('[data-role="node-' + (active.id || "root") + '"]').focus();
+    }, { role: "undo-split" });
+
+    function render(message = "") {
+      const candidates = candidatesAt(active.rows, method);
+      best = bestCandidate(candidates);
+      const stopped = active.rule ? "This node has split. Select one of its children."
+        : active.counts.includes(0) ? "Pure node. All its reports have the same label."
+        : active.depth >= 3 ? "Depth cap reached. Use the leaf’s majority vote."
+        : !best ? "No split improves impurity with at least two reports per child." : "";
+      preview = candidates.find((item) => item.key === key);
+      detail.textContent = active.rows.length + " training reports · " + mix(active.counts) + " · depth " + active.depth;
+      fillOptions(selector, [{ key: "", label: "Choose a split" }, ...candidates.map((item) => ({
+        key: item.key,
+        label: ruleText(item) + " · " + (item.score ? format(item.score.gain) : "too few rows"),
+        disabled: !item.score || item.score.gain <= minGain,
+      }))], key);
+      selector.disabled = !!stopped;
+      bestButton.disabled = !!stopped;
+      applyButton.disabled = !!stopped || !preview?.score || preview.score.gain <= minGain;
+      undoButton.disabled = !history.length;
+      const branches = active.children?.map((child) => child.counts)
+        ?? (preview ? [classCounts(preview.left), classCounts(preview.right)] : null);
+      ruleStatus.hidden = !branches && !!stopped;
+      ruleStatus.textContent = branches ? "Yes · " + mix(branches[0]) + " / No · " + mix(branches[1])
+        : "The menu gives the " + gainName(method).toLowerCase() + " of each candidate.";
+      const hadFocus = ctx.figure.contains(document.activeElement);
+      drawTree(ctx.figure, root, { active: active.id, select: (node) => { active = node; key = ""; render(); } });
+      if (hadFocus) ctx.figure.querySelector('[data-role="node-' + (active.id || "root") + '"]').focus();
+      ctx.equation(F.eq(preview?.score && !stopped
+        ? [reductionText(preview.score, method)]
+        : ["Reduction = parent impurity − weighted child impurity"]));
+      ctx.caption(message || stopped || "Choose a candidate or preview the best split for this node.");
+    }
+    render();
+  });
+
+  function testDetail(rule, row, left) {
+    if (rule.feature === "reading") return row.reading + (left ? " ≤ " : " > ") + rule.cut;
+    if (rule.feature === "flag") return row.flagged ? "Flag present" : "No flag";
+    return row.morning ? "Morning shift" : "Evening shift";
+  }
+
+  Deck.widget("w09-trace-lab", (ctx) => {
+    const { training, validation } = lessonData();
+    const model = fitTree(training, 3);
+    const boundary = { id: "boundary", reading: 5.5, flagged: true, morning: true };
+    const cases = [boundary, validation.find((row) => row.id === "V21"), validation.find((row) => row.id === "V14")];
+    let current = boundary;
+    let path = pathFor(model, current);
+    let step = 0;
+    let predicted = "";
+    let showLabel = false;
+    labHeading(ctx.input, "Report to trace");
+    const selector = labelledSelect(ctx.input, "Report", "report", (id) => {
+      current = cases.find((row) => row.id === id);
+      path = pathFor(model, current);
+      step = 0;
+      predicted = "";
+      showLabel = false;
+      choices.set(predicted, false);
+      render();
+    });
+    fillOptions(selector, cases.map((row) => ({ key: row.id, label: row === boundary ? "Exactly 5.5" : row.id })), current.id);
+    const card = F.el("div", { class: "w09-report-card w09-lab-small" });
+    ctx.input.append(card);
+
+    const choices = segment(ctx, "Predict", [
+      { value: "R", text: "Recheck", role: "predict-r" }, { value: "U", text: "Routine", role: "predict-u" },
+    ], predicted, (value) => { predicted = value; render(); });
+    const next = ctx.button("Step path", () => { step++; render(); }, { primary: true, role: "step-path" });
+    const reveal = ctx.button("Reveal label", () => { showLabel = true; render(); }, { role: "reveal-label" });
+
+    function render() {
+      const active = path[step].node;
+      const finished = step === path.length - 1;
+      const previous = path[step - 1];
+      card.replaceChildren(
+        F.el("p", { text: "Reading " + current.reading + " · " + (current.flagged ? "Flagged" : "No flag") }),
+        F.el("p", { text: current.morning ? "Morning shift" : "Evening shift" }),
+        F.el("p", { text: current === boundary ? "Threshold example" : current.id + " · " +
+          (showLabel ? "Actual " + NAME[current.outcome] : "Label hidden") }),
+      );
+      drawTree(ctx.figure, model, { active: active.id, walked: path.slice(0, step + 1).map(({ node }) => node.id) });
+      next.disabled = finished;
+      reveal.disabled = !finished || showLabel || current === boundary;
+      const bandText = previous ? [
+        testDetail(previous.node.rule, current, previous.left) + " · " + (previous.left ? "Yes" : "No"),
+        "→ " + (finished ? mix(active.counts) + " → " + NAME[active.vote] : ruleText(active.rule)),
+      ] : ["Start at the root · " + ruleText(model.rule)];
+      ctx.equation(F.eq(bandText));
+      if (showLabel) {
+        ctx.caption("Actual label " + NAME[current.outcome] + ". The tree " +
+          (active.vote === current.outcome ? "classified this report correctly." : "misclassified this report."));
+      } else if (finished) {
+        ctx.caption("The leaf votes " + NAME[active.vote] + "." + (predicted
+          ? " Your prediction " + (predicted === active.vote ? "matches." : "differs.") : ""));
+      } else {
+        ctx.caption(step ? "Use the report’s features to answer the next highlighted question."
+          : "Predict the label or step through to see how this report travels.");
+      }
+    }
+    render();
+  });
+
+  Deck.widget("w09-validate-lab", (ctx) => {
+    const { training, validation } = lessonData();
+    const models = [1, 2, 3, 4].map((depth) => fitTree(training, depth));
+    const accuracy = (model, rows) => rows.filter((row) => pathFor(model, row).at(-1).node.vote === row.outcome).length;
+    const scores = models.map((model) => ({ train: accuracy(model, training), held: accuracy(model, validation) }));
+    const best = scores.reduce((pick, row, i) => row.held > scores[pick].held ? i : pick, 0);
+    const caseRow = validation.find((row) => row.id === "V14");
+    let depth = 0;
+    let revealed = false;
+    let inspected = false;
+    labHeading(ctx.input, "Evaluation sets");
+    ctx.input.append(F.el("p", { class: "w09-lab-small", text: "48 training · 24 held out · Gini splits" }));
+    const detail = F.el("div", { class: "w09-report-card w09-lab-small" });
+    ctx.input.append(detail);
+    segment(ctx, "Predict best cap", models.map((_, i) => ({
+      value: i + 1, text: String(i + 1), role: "depth-" + (i + 1),
+    })), depth, (value) => { depth = value; render(); });
+    ctx.button("Reveal validation", () => { revealed = true; render(); }, { role: "reveal-validation", primary: true });
+    const inspect = ctx.button("Inspect V14", () => { inspected = !inspected; render(); }, { role: "inspect-report", pressed: false });
+
+    function render() {
+      ctx.figure.replaceChildren(table(["Depth cap", "Training correct", "Validation correct"], scores.map((score, i) => [
+        i + 1, score.train + "/" + training.length, revealed ? score.held + "/" + validation.length : "—",
+      ]), "w09-validation", "Accuracy by maximum tree depth"));
+      inspect.disabled = !revealed;
+      inspect.setAttribute("aria-pressed", String(inspected));
+      detail.replaceChildren();
+      if (inspected) {
+        detail.append(F.el("p", { text: "V14 · Actual " + NAME[caseRow.outcome] }));
+        for (const i of [2, 3]) {
+          const path = pathFor(models[i], caseRow);
+          const last = path.at(-1).node;
+          const tests = path.slice(0, -1).map(({ node, left }) => testDetail(node.rule, caseRow, left));
+          detail.append(F.el("p", { text: "Depth " + (i + 1) + " · " + mix(last.counts) + " → " + NAME[last.vote] }));
+          const steps = F.el("details", { name: "w09-validation-path" }, [
+            F.el("summary", { text: "Path at depth " + (i + 1) }),
+            F.el("p", { text: tests.join(" → ") }),
+          ]);
+          detail.append(steps);
+        }
+      }
+      ctx.equation(F.eq(revealed ? ["Best validation · depth " + (best + 1) + " → " + scores[best].held + "/" + validation.length]
+        : ["Validation accuracy = held-out reports correct ÷ " + validation.length]));
+      ctx.caption(inspected ? "Depth 4 sends V14 to a tied leaf. This exercise uses Routine for ties."
+        : revealed ? "The deeper tree fits more training rows. Depth " + (best + 1) + " classifies the most held-out rows correctly."
+        : depth ? "You chose depth " + depth + ". Reveal the validation counts to compare."
+        : "Predict which depth cap will give the most correct predictions on held-out data.");
+    }
+    render();
   });
 })();

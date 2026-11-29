@@ -228,7 +228,8 @@ class BuildOutputTest(unittest.TestCase):
         data = json.loads(m.group(1))
         self.assertEqual([w["week"] for w in data["course"]], [8, 9, 10, 11, 12, 13])
         self.assertEqual([w["built"] for w in data["course"]], [False, True] + [False] * 4)
-        self.assertEqual(data["course"][1]["contentIds"], [f"w09-c{i:02d}" for i in range(1, 13)])
+        order = (1, 2, 3, 4, 13, 5, 6, 7, 8, 9, 10, 14, 15, 11, 12, 16, 17, 18, 19)
+        self.assertEqual(data["course"][1]["contentIds"], [f"w09-c{i:02d}" for i in order])
         self.assertEqual(len(data["weeks"]["9"]["checks"]), 7)
 
     def test_script_close_inside_data_is_escaped(self):

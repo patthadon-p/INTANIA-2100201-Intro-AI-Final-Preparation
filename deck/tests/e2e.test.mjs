@@ -9,6 +9,8 @@ import { chromium } from "playwright-core";
 const FILE = new URL("../dist/week-09.html", import.meta.url);
 const URL_BASE = FILE.href;
 const WIDE = { width: 1600, height: 900 };
+const WEEK9_LESSONS = [1, 2, 3, 4, 13, 5, 6, 7, 8, 9, 10, 14, 15, 11, 12, 16, 17, 18, 19]
+  .map((n) => `w09-c${String(n).padStart(2, "0")}`);
 
 let browser;
 before(async () => {
@@ -62,7 +64,7 @@ describe("shell", () => {
     await page.click("#nav-next");
     await settled(page, "w09-c01");
     assert.equal(await hashOf(page), "#w09-c01");
-    assert.equal(await page.locator("#where").innerText(), "Week 9 · Content 1 of 12");
+    assert.equal(await page.locator("#where").innerText(), "Week 9 · Content 1 of 19");
     assert.ok(await shown(page.locator("section#w09-c01")));
     assert.ok(!(await page.locator("section#w09-title").isVisible()));
     await page.click("#nav-prev");
@@ -84,7 +86,7 @@ describe("shell", () => {
   });
 
   test("an unknown fragment returns to the outline with a message", async () => {
-    const { page, context, errors } = await open("#w09-c13");
+    const { page, context, errors } = await open("#w09-c99");
     assert.ok(await page.locator("section#outline").isVisible());
     assert.match(await page.locator("#outline-message").innerText(), /doesn.t match a slide/);
     assert.deepEqual(errors, []);
@@ -102,9 +104,12 @@ describe("shell", () => {
 
   test("arrow keys navigate when focus is on the shell", async () => {
     const { page, context } = await open("#w09-c01");
+    await settled(page, "w09-c01");
     await page.keyboard.press("ArrowRight");
+    await settled(page, "w09-c02");
     assert.equal(await hashOf(page), "#w09-c02");
     await page.keyboard.press("ArrowLeft");
+    await settled(page, "w09-c01");
     assert.equal(await hashOf(page), "#w09-c01");
     await context.close();
   });
@@ -125,7 +130,7 @@ describe("shell", () => {
     await page.click("#btn-outline");
     const dlg = page.locator("#dlg-outline");
     assert.ok(await dlg.isVisible());
-    assert.equal(await dlg.locator("ol.lesson-list a").count(), 12);
+    assert.equal(await dlg.locator("ol.lesson-list a").count(), 19);
     for (const href of ["#outline", "#w09-title", "#w09-summary", "#w09-q01"]) assert.equal(await dlg.locator(`a[href="${href}"]`).count(), 1, href);
     await dlg.locator('a[href="#w09-c07"]').click();
     assert.equal(await hashOf(page), "#w09-c07");
@@ -300,14 +305,13 @@ describe("checks", () => {
   });
 });
 
-const BUILT_CONTENT = 12;
 const caption = (page, id) => page.locator(`section#${id} .caption`).innerText();
 const role = (page, id, r) => page.locator(`section#${id} [data-role="${r}"]`);
 
 describe("week 9 slides 1-6", () => {
   test("every week 9 screen renders without script errors and content slides start with a caption", async () => {
     const { page, context, errors } = await open("#w09-title");
-    for (const id of ["w09-title", ...Array.from({ length: BUILT_CONTENT }, (_, i) => `w09-c${String(i + 1).padStart(2, "0")}`), "w09-summary"]) {
+    for (const id of ["w09-title", ...WEEK9_LESSONS, "w09-summary"]) {
       await page.goto(URL_BASE + "#" + id);
       await settled(page, id);
       if (id.includes("-c")) assert.notEqual((await caption(page, id)).trim(), "", `${id} has no starting caption`);
@@ -594,7 +598,7 @@ describe("footer tools, notes and equation lifecycle", () => {
     assert.doesNotMatch(await band.innerText(), /0\.811/);
     await role(page, "w09-c04", "r-2").click();
     await page.click("#nav-next");
-    await settled(page, "w09-c05");
+    await settled(page, "w09-c13");
     await page.click("#nav-prev");
     await settled(page, "w09-c04");
     assert.doesNotMatch(await band.innerText(), /0\.811/);
@@ -638,7 +642,7 @@ describe("footer tools, notes and equation lifecycle", () => {
 
   test("the phone footer fits: a short location and Next stay on screen", async () => {
     const { page, context } = await open("#w09-c04", { viewport: PHONE });
-    assert.equal(await page.locator("#where").innerText(), "4 / 12");
+    assert.equal(await page.locator("#where").innerText(), "4 / 19");
     const next = await page.locator("#nav-next").boundingBox();
     assert.ok(next.x + next.width <= PHONE.width, `Next ends at ${next.x + next.width}`);
     await context.close();
@@ -648,8 +652,12 @@ describe("footer tools, notes and equation lifecycle", () => {
 /* Each lesson's main action, used to reach its revealed state. */
 const REVEAL = {
   "w09-c01": ["separate"], "w09-c02": ["show-path"], "w09-c03": ["run-all"], "w09-c04": ["r-4"],
+  "w09-c13": ["reveal-solution"],
   "w09-c05": ["split-flag", "sort"], "w09-c06": ["weighted"], "w09-c07": ["subtract"], "w09-c08": ["expand"],
-  "w09-c09": ["split-info", "route-e"], "w09-c10": ["p-25"], "w09-c11": ["reveal", "post"], "w09-c12": ["show-all"],
+  "w09-c09": ["split-info", "route-e"], "w09-c10": ["p-25"], "w09-c14": ["reveal-solution"], "w09-c15": ["reveal-solution"],
+  "w09-c11": ["reveal", "post"], "w09-c12": ["show-all"], "w09-c16": ["reveal-score"],
+  "w09-c17": ["best-split", "apply-split"], "w09-c18": ["step-path", "step-path", "step-path"],
+  "w09-c19": ["reveal-validation"],
 };
 const band = (page, id) => page.locator(`section#${id} .equation-band`).innerText();
 
@@ -784,6 +792,225 @@ describe("week 9 worked-example lessons", () => {
     }
     assert.equal(await page.locator('section#w09-summary a.btn.primary').getAttribute("href"), "#w09-q01");
     await context.close();
+  });
+});
+
+describe("week 9 tree lab and calculation practice", () => {
+  test("gain ledger links to the source examples after lesson insertion", async () => {
+    const { page, context } = await open("#w09-c07");
+    try {
+      const examples = page.locator("#w09-c07 .fig-body a");
+      assert.deepEqual(await examples.evaluateAll((links) => links.map((link) => link.hash)), ["#w09-c05", "#w09-c06"]);
+      await examples.last().click();
+      await settled(page, "w09-c06");
+    } finally { await context.close(); }
+  });
+
+  test("new lessons keep old links and saved checks and lead into Week 10", async () => {
+    const context = await browser.newContext({ viewport: WIDE, offline: true });
+    try {
+      const page = await context.newPage();
+      await page.addInitScript(() => localStorage.setItem("deck-2100201-v1", JSON.stringify({
+        v: 1, last: "w09-c10", checks: { "w09-q06": { first: "A", latest: "A", correct: true, marked: true } },
+      })));
+      const deck = new URL("../dist/deck.html", import.meta.url).href;
+      await page.goto(deck + "#w09-c04");
+      await settled(page, "w09-c04");
+      for (const target of WEEK9_LESSONS.slice(4).concat("w09-summary")) {
+        await page.click("#nav-next");
+        await settled(page, target);
+      }
+      await page.evaluate(() => { location.hash = "w09-q06"; });
+      await settled(page, "w09-q06");
+      const question = card(page, "w09-q06");
+      assert.equal(await question.getAttribute("lang"), "th");
+      assert.ok(await question.locator('input[value="A"]').isChecked());
+      assert.match(await question.locator(".check-result").innerText(), /ถูกต้อง/);
+      await question.locator(".lang-toggle").click();
+      assert.equal(await question.getAttribute("lang"), "en");
+      await role(page, "w09-q06", "revisit").click();
+      await settled(page, "w09-c10");
+      await page.evaluate(() => { location.hash = "w09-q07"; });
+      await settled(page, "w09-q07");
+      await page.click("#nav-next");
+      assert.ok(await shown(page.locator("#w09-q07 .end-panel")));
+      await page.click("#nav-next");
+      await settled(page, "w10-title");
+    } finally { await context.close(); }
+  });
+
+  test("entropy practice accepts rounding and reveals the count-to-log steps", async () => {
+    const id = "w09-c13";
+    const { page, context } = await open(`#${id}`);
+    try {
+      const answer = role(page, id, "answer");
+      await answer.fill("0.811");
+      await answer.press("ArrowRight");
+      assert.equal(await hashOf(page), `#${id}`);
+      await role(page, id, "check-work").press("Enter");
+      assert.match(await caption(page, id), /correct/i);
+      await role(page, id, "steps").click();
+      assert.match(await band(page, id), /proportions/i);
+      await role(page, id, "steps").click();
+      assert.match(await page.locator(`#${id} .fig-body`).innerText(), /−0\.25 × \(-2\) = 0\.5/);
+      await role(page, id, "preset-pure").click();
+      await role(page, id, "reveal-solution").click();
+      assert.match(await band(page, id), /0 bits/);
+      assert.match(await page.locator(`#${id} .fig-body`).innerText(), /zero contribution/);
+      await role(page, id, "preset-three").click();
+      await role(page, id, "reveal-solution").click();
+      assert.match(await band(page, id), /1\.5 bits/);
+      await page.locator(`#${id} [data-reset]`).click();
+      assert.equal(await answer.inputValue(), "");
+      assert.equal(await role(page, id, "preset-binary").getAttribute("aria-pressed"), "true");
+    } finally { await context.close(); }
+  });
+
+  test("Gini practice distinguishes the squared sum from the impurity", async () => {
+    const id = "w09-c14";
+    const { page, context } = await open(`#${id}`);
+    try {
+      await role(page, id, "preset-fresh").click();
+      const answer = role(page, id, "answer");
+      await role(page, id, "check-work").click();
+      assert.match(await caption(page, id), /enter/i);
+      await answer.fill("0.53125");
+      await role(page, id, "check-work").click();
+      assert.match(await caption(page, id), /subtract/i);
+      await role(page, id, "reveal-solution").click();
+      assert.match(await band(page, id), /0\.469/);
+      await role(page, id, "preset-three").click();
+      await role(page, id, "reveal-solution").click();
+      assert.match(await band(page, id), /0\.625/);
+    } finally { await context.close(); }
+  });
+
+  test("split practice weights unequal children and separates practice from check scores", async () => {
+    const id = "w09-c15";
+    const { page, context } = await open(`#${id}`);
+    try {
+      const checksBefore = (await saved(page))?.checks;
+      await role(page, id, "answer-a").fill("0.5");
+      await role(page, id, "answer-b").fill("0.803");
+      await role(page, id, "pick-a").click();
+      await role(page, id, "check-work").click();
+      assert.match(await caption(page, id), /size|weight/i);
+      await role(page, id, "split-steps").click();
+      assert.match(await band(page, id), /Parent entropy.*0\.918.*bits/);
+      const remainder = page.locator(`#${id} td[data-column="Remainder"]`).first();
+      assert.equal(await remainder.textContent(), "—");
+      await role(page, id, "split-steps").click();
+      assert.match(await band(page, id), /0\.667/);
+      assert.equal(await page.locator(`#${id} td[data-column="Information gain"]`).first().textContent(), "—");
+      await role(page, id, "reveal-solution").click();
+      assert.match(await band(page, id), /0\.252/);
+      await role(page, id, "criterion-gini").click();
+      assert.equal(await role(page, id, "answer-a").inputValue(), "");
+      assert.equal(await remainder.textContent(), "—");
+      await role(page, id, "answer-a").fill("0.333");
+      await role(page, id, "answer-b").fill("0.370");
+      await role(page, id, "pick-a").click();
+      await role(page, id, "check-work").click();
+      assert.match(await caption(page, id), /correct/i);
+      await role(page, id, "reveal-solution").click();
+      assert.match(await band(page, id), /0\.444444 − 0\.333333 ≈ 0\.111/);
+      assert.deepEqual((await saved(page))?.checks, checksBefore);
+    } finally { await context.close(); }
+  });
+
+  test("a legal threshold is keyboard-selectable and reroutes all 48 reports", async () => {
+    const id = "w09-c16";
+    const { page, context } = await open(`#${id}`);
+    try {
+      const plot = page.locator(`#${id} svg`);
+      assert.equal(await plot.locator("[data-report]").count(), 48);
+      await role(page, id, "reveal-score").click();
+      assert.match(await band(page, id), /0\.147/);
+      assert.match(await page.locator(`#${id} .working-input`).innerText(), /4 R.*20 U/s);
+      await role(page, id, "threshold-next").press("Enter");
+      assert.match(await page.locator(`#${id} .working-input`).innerText(), /6\.5/);
+      await role(page, id, "reveal-score").click();
+      assert.match(await band(page, id), /0\.141/);
+      await role(page, id, "criterion-entropy").click();
+      await role(page, id, "reveal-score").click();
+      assert.match(await band(page, id), /0\.216.*bits/);
+    } finally { await context.close(); }
+  });
+
+  test("tree growth scores the selected subset, preserves siblings and can undo", async () => {
+    const id = "w09-c17";
+    const { page, context } = await open(`#${id}`);
+    try {
+      await role(page, id, "split-candidate").selectOption("reading:6.5");
+      await role(page, id, "apply-split").click();
+      const left = role(page, id, "node-L");
+      const right = role(page, id, "node-R");
+      assert.match(await left.innerText(), /8 R.*24 U/s);
+      assert.match(await right.innerText(), /13 R.*3 U/s);
+      await left.press("Enter");
+      assert.match(await left.getAttribute("aria-label"), /Depth 1, path Yes/);
+      assert.match(await right.getAttribute("aria-label"), /Depth 1, path No/);
+      assert.match(await page.locator(`#${id} .working-input`).innerText(), /32 training reports/);
+      assert.equal(await role(page, id, "split-candidate").locator('option[value="reading:8"]').count(), 0);
+      await role(page, id, "best-split").click();
+      await role(page, id, "apply-split").click();
+      assert.ok(await role(page, id, "node-LL").isVisible());
+      assert.match(await right.innerText(), /13 R.*3 U/s);
+      await role(page, id, "undo-split").click();
+      assert.ok(!(await role(page, id, "node-LL").isVisible()));
+      assert.equal(await left.getAttribute("aria-pressed"), "true");
+      await role(page, id, "undo-split").click();
+      await role(page, id, "best-split").click();
+      await role(page, id, "apply-split").click();
+      await left.click();
+      await role(page, id, "best-split").click();
+      await role(page, id, "apply-split").click();
+      await role(page, id, "node-LL").click();
+      assert.ok(await role(page, id, "apply-split").isDisabled());
+      assert.match(await caption(page, id), /pure/i);
+      await role(page, id, "node-LR").click();
+      assert.ok(await role(page, id, "split-candidate").locator('option[value="flag"]').isDisabled());
+      await role(page, id, "best-split").click();
+      await role(page, id, "apply-split").click();
+      await role(page, id, "node-LRL").click();
+      assert.ok(await role(page, id, "apply-split").isDisabled());
+      assert.match(await caption(page, id), /depth cap/i);
+    } finally { await context.close(); }
+  });
+
+  test("the fitted tree traces equality and reveals a held-out mistake after the path", async () => {
+    const id = "w09-c18";
+    const { page, context } = await open(`#${id}`);
+    try {
+      await role(page, id, "predict-r").click();
+      await role(page, id, "step-path").click();
+      assert.match(await band(page, id), /5\.5 ≤ 5\.5/);
+      for (let step = 0; step < 2; step++) await role(page, id, "step-path").click();
+      assert.match(await band(page, id), /4 R.*2 U.*Recheck/s);
+      await role(page, id, "report").selectOption("V21");
+      assert.match(await page.locator(`#${id} .working-input`).innerText(), /label hidden/i);
+      assert.ok(await role(page, id, "reveal-label").isDisabled());
+      for (let step = 0; step < 3; step++) await role(page, id, "step-path").click();
+      assert.match(await band(page, id), /1 R.*5 U.*Routine/s);
+      await role(page, id, "reveal-label").click();
+      assert.match(await caption(page, id), /Recheck.*misclassified/i);
+    } finally { await context.close(); }
+  });
+
+  test("validation compares the same held-out reports and exposes the deeper tie", async () => {
+    const id = "w09-c19";
+    const { page, context } = await open(`#${id}`);
+    try {
+      assert.doesNotMatch(await page.locator(`#${id} .fig-body`).innerText(), /22\/24/);
+      await role(page, id, "depth-3").click();
+      await role(page, id, "reveal-validation").click();
+      const scores = await page.locator(`#${id} table tbody tr`).allTextContents();
+      for (const [index, train, valid] of [[0, 37, 20], [1, 37, 18], [2, 43, 22], [3, 45, 21]]) {
+        assert.match(scores[index], new RegExp(`${train}/48.*${valid}/24`));
+      }
+      await role(page, id, "inspect-report").click();
+      assert.match(await page.locator(`#${id} .working-input`).innerText(), /V14.*Recheck.*1 R.*1 U.*Routine/s);
+    } finally { await context.close(); }
   });
 });
 
@@ -984,8 +1211,12 @@ describe("built files", () => {
         JSON.parse(document.getElementById("deck-data").textContent).course.filter((c) => c.built).map((c) => c.week),
       ]);
       const pad = (n) => String(n).padStart(2, "0");
-      const screens = (w) => [`w${pad(w)}-title`, ...(w === 10 ? WEEK10_LESSONS : Array.from({ length: 12 }, (_, i) => `w${pad(w)}-c${pad(i + 1)}`)), `w${pad(w)}-summary`, ...Array.from({ length: 7 }, (_, i) => `w${pad(w)}-q${pad(i + 1)}`)];
+      const lessons = (w) => ({ 9: WEEK9_LESSONS, 10: WEEK10_LESSONS })[w]
+        ?? Array.from({ length: 12 }, (_, i) => `w${pad(w)}-c${pad(i + 1)}`);
+      const screens = (w) => [`w${pad(w)}-title`, ...lessons(w), `w${pad(w)}-summary`, ...Array.from({ length: 7 }, (_, i) => `w${pad(w)}-q${pad(i + 1)}`)];
       assert.deepEqual(ids, ["outline", ...weeks.flatMap(screens)], name);
+      if (name === "week-09.html") assert.equal(ids.length, 29);
+      if (name === "deck.html") assert.equal(ids.length, 137);
       if (name === "deck.html") assert.deepEqual(weeks.map(pad).map((w) => `week-${w}.html`), weekFiles, "deck.html holds every built week");
       const lastCheck = `w${pad(weeks.at(-1))}-q07`;
       await page.goto(new URL(`../dist/${name}`, import.meta.url).href + "#" + lastCheck);
