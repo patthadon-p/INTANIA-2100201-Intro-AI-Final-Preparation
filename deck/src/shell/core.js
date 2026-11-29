@@ -3,7 +3,7 @@
 (function (root) {
   "use strict";
 
-  var CONTENT = 12;
+  var DEFAULT_CONTENT = 12;
   var CHECKS = 7;
   var STATE_VERSION = 1;
   var ID = /^w(\d\d)-(title|summary|c(\d\d)|q(\d\d))$/;
@@ -12,11 +12,13 @@
     return (n < 10 ? "0" : "") + n;
   }
 
-  function weekIds(week) {
+  function weekIds(week, contentIds) {
     var p = "w" + pad(week) + "-";
-    var ids = [p + "title"];
-    for (var c = 1; c <= CONTENT; c++) ids.push(p + "c" + pad(c));
-    ids.push(p + "summary");
+    if (!contentIds) {
+      contentIds = [];
+      for (var c = 1; c <= DEFAULT_CONTENT; c++) contentIds.push(p + "c" + pad(c));
+    }
+    var ids = [p + "title"].concat(contentIds, p + "summary");
     for (var q = 1; q <= CHECKS; q++) ids.push(p + "q" + pad(q));
     return ids;
   }
@@ -40,7 +42,7 @@
     return { prev: i > 0 ? order[i - 1] : null, next: i < order.length - 1 ? order[i + 1] : null };
   }
 
-  function describe(id) {
+  function describe(id, contentIds) {
     var m = ID.exec(id);
     if (!m) return { week: null, kind: "outline", index: null, total: null, label: "Course outline" };
     var week = Number(m[1]);
@@ -50,8 +52,9 @@
       return { week: week, kind: "summary", index: null, total: null, label: head + "Conclusion" };
     }
     if (m[3]) {
-      var c = Number(m[3]);
-      return { week: week, kind: "content", index: c, total: CONTENT, label: head + "Content " + c + " of " + CONTENT };
+      var c = contentIds ? contentIds.indexOf(id) + 1 : Number(m[3]);
+      var total = contentIds ? contentIds.length : DEFAULT_CONTENT;
+      return { week: week, kind: "content", index: c, total: total, label: head + "Content " + c + " of " + total };
     }
     var q = Number(m[4]);
     return { week: week, kind: "check", index: q, total: CHECKS, label: head + "Check " + q + " of " + CHECKS };

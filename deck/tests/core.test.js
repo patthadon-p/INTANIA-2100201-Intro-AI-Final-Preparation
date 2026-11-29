@@ -4,6 +4,10 @@ const assert = require("node:assert/strict");
 const Core = require("../src/shell/core.js");
 
 const known = new Set(Core.weekIds(9));
+const week10Content = [
+  "w10-c01", "w10-c02", "w10-c03", "w10-c13", "w10-c14", "w10-c05", "w10-c04", "w10-c06",
+  "w10-c07", "w10-c08", "w10-c09", "w10-c10", "w10-c11", "w10-c15", "w10-c12",
+];
 
 test("weekIds lists title, 12 content slides, conclusion and 7 checks in order", () => {
   const ids = Core.weekIds(9);
@@ -25,6 +29,16 @@ test("parseHash maps empty and #outline to the outline", () => {
 
 test("parseHash accepts known slide IDs", () => {
   assert.deepEqual(Core.parseHash("#w09-c04", known), { id: "w09-c04", unknown: false });
+});
+
+test("ordered lessons preserve deep links and determine sequential navigation", () => {
+  const order = Core.weekIds(10, week10Content);
+  assert.deepEqual(order.slice(0, 17), ["w10-title", ...week10Content, "w10-summary"]);
+  assert.equal(order.length, 24);
+  assert.equal(order[17], "w10-q01");
+  assert.deepEqual(Core.parseHash("#w10-c05", new Set(order)), { id: "w10-c05", unknown: false });
+  assert.deepEqual(Core.neighbors("w10-c05", order), { prev: "w10-c14", next: "w10-c04" });
+  assert.deepEqual(Core.neighbors("w10-c12", order), { prev: "w10-c15", next: "w10-summary" });
 });
 
 test("parseHash sends unknown or malformed fragments to the outline", () => {
@@ -51,6 +65,14 @@ test("describe labels each kind of screen", () => {
     { week: 12, kind: "content" }
   );
   assert.equal(Core.describe("outline").kind, "outline");
+});
+
+test("content labels use a lesson's ordinal instead of its route suffix", () => {
+  assert.deepEqual(Core.describe("w10-c12", week10Content), {
+    week: 10, kind: "content", index: 15, total: 15, label: "Week 10 · Content 15 of 15",
+  });
+  assert.equal(Core.describe("w10-c05", week10Content).label, "Week 10 · Content 6 of 15");
+  assert.equal(Core.describe("w10-q05", week10Content).label, "Week 10 · Check 5 of 7");
 });
 
 test("recordAnswer keeps the first answer and does not mutate the old state", () => {

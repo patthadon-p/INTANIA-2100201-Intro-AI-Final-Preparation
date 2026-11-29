@@ -6,6 +6,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 DECK = Path(__file__).resolve().parents[1]
 REPO = DECK.parent
@@ -114,6 +115,87 @@ class ParseTermsTest(unittest.TestCase):
         self.assertEqual(terms[-1]["en"], "pre-pruning, post-pruning")
 
 
+class ChapterSlidesTest(unittest.TestCase):
+    CONTENT = [
+        "w10-c01", "w10-c02", "w10-c03", "w10-c13", "w10-c14", "w10-c05", "w10-c04", "w10-c06",
+        "w10-c07", "w10-c08", "w10-c09", "w10-c10", "w10-c11", "w10-c15", "w10-c12",
+    ]
+    STORYBOARD = WEEK9_MD.replace("w09-", "w10-")
+
+    def fixture_slides(self, content=None):
+        ids = self.CONTENT if content is None else content
+        lessons = "\n".join(f"<section data-kind='content' id='{id}'></section>" for id in ids)
+        return (
+            '<section id="w10-title" data-kind="title"></section>\n'
+            + lessons
+            + '\n<!-- <section id="w10-c99" data-kind="content"></section> -->\n'
+            + '<section id="w10-summary" data-kind="summary"></section>'
+        )
+
+    def render_fixture(self, slides, storyboard=None, dataset=None):
+        with tempfile.TemporaryDirectory() as tmp:
+            fixture = Path(tmp)
+            week = fixture / "week-10"
+            week.mkdir()
+            (week / "slides.html").write_text(slides, encoding="utf-8")
+            md = self.STORYBOARD if storyboard is None else storyboard
+            (fixture / "week-10.md").write_text(md, encoding="utf-8")
+            if dataset is not None:
+                (week / "data.json").write_text(json.dumps(dataset), encoding="utf-8")
+            with patch.object(build, "SPEC", fixture), patch.object(build, "week_dir", return_value=week):
+                output = build.render([10], build.load_course())
+        return json.loads(re.search(r'<script type="application/json" id="deck-data">(.*?)</script>', output, re.S).group(1))
+
+    def test_chapter_metadata_preserves_rendered_section_order(self):
+        data = self.render_fixture(self.fixture_slides())
+        chapter = next(c for c in data["course"] if c["week"] == 10)
+        self.assertEqual(chapter["contentIds"], self.CONTENT)
+        self.assertNotIn("dataset", data["weeks"]["10"])
+
+    def test_optional_chapter_dataset_is_embedded(self):
+        dataset = {"samples": [{"id": "S01", "value": 2.5}], "escaped": "</script>"}
+        data = self.render_fixture(self.fixture_slides(), dataset=dataset)
+        self.assertEqual(data["weeks"]["10"]["dataset"], dataset)
+
+    def test_duplicate_chapter_routes_are_rejected(self):
+        slides = self.fixture_slides([*self.CONTENT, "w10-c05"])
+        with self.assertRaisesRegex(ValueError, r"duplicate.*w10-c05"):
+            self.render_fixture(slides)
+
+    def test_invalid_content_routes_are_rejected(self):
+        for invalid in ("w09-c13", "w10-c00", "w10-c1", "w10-c100", "w10-summary"):
+            with self.subTest(invalid=invalid), self.assertRaisesRegex(ValueError, re.escape(invalid)):
+                self.render_fixture(self.fixture_slides(self.CONTENT + [invalid]))
+
+    def test_missing_title_or_summary_is_rejected(self):
+        for kind in ("title", "summary"):
+            with self.subTest(kind=kind), self.assertRaisesRegex(ValueError, f"w10-{kind}"):
+                self.render_fixture(self.fixture_slides().replace(
+                    f'<section id="w10-{kind}" data-kind="{kind}"></section>', ""
+                ))
+
+    def test_primary_revisit_needs_a_rendered_content_slide(self):
+        slides = self.fixture_slides([id for id in self.CONTENT if id != "w10-c02"])
+        with self.assertRaisesRegex(ValueError, "w10-q01: revisit w10-c02"):
+            self.render_fixture(slides)
+
+    def test_secondary_revisit_needs_a_rendered_content_slide(self):
+        md = self.STORYBOARD.replace("Revisit w10-c02", "Revisit w10-c02, w10-c16", 1)
+        with self.assertRaisesRegex(ValueError, "w10-q01: revisit w10-c16"):
+            self.render_fixture(self.fixture_slides(), storyboard=md)
+
+    def test_glossary_needs_a_rendered_content_slide(self):
+        md, terms = self.STORYBOARD.split("## Terms", 1)
+        md += "## Terms" + terms.replace("w10-c02", "w10-c16", 1)
+        with self.assertRaisesRegex(ValueError, "term.*w10-c16"):
+            self.render_fixture(self.fixture_slides(), storyboard=md)
+
+    def test_check_ids_match_the_generated_routes(self):
+        md = self.STORYBOARD.replace("### w10-q02", "### w10-q01", 1)
+        with self.assertRaisesRegex(ValueError, "w10-q02.*w10-q01"):
+            self.render_fixture(self.fixture_slides(), storyboard=md)
+
+
 class BuildOutputTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -144,6 +226,7 @@ class BuildOutputTest(unittest.TestCase):
         data = json.loads(m.group(1))
         self.assertEqual([w["week"] for w in data["course"]], [8, 9, 10, 11, 12, 13])
         self.assertEqual([w["built"] for w in data["course"]], [False, True] + [False] * 4)
+        self.assertEqual(data["course"][1]["contentIds"], [f"w09-c{i:02d}" for i in range(1, 13)])
         self.assertEqual(len(data["weeks"]["9"]["checks"]), 7)
 
     def test_script_close_inside_data_is_escaped(self):

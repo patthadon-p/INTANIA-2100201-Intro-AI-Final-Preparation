@@ -544,3 +544,114 @@ svg .edge-label { fill: var(--muted); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
+
+/* Week 10 point clouds and plot controls. */
+[data-week="10"] .w10-panels {
+  display: grid;
+  width: 100%;
+  height: min(100%, calc(410 * var(--u)));
+  min-height: 0;
+  gap: calc(12 * var(--u));
+  grid-template-columns: minmax(0, 1fr);
+}
+
+[data-week="10"] .w10-two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+[data-week="10"] .w10-panel {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+
+[data-week="10"] .w10-panel canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  font: var(--fs-meta) var(--font);
+}
+
+[data-week="10"] .working-input { gap: calc(6 * var(--u)); }
+
+[data-week="10"] .w10-field > span { white-space: nowrap; }
+
+[data-week="10"] .w10-field {
+  display: flex;
+  align-items: baseline;
+  gap: calc(10 * var(--u));
+  font-size: var(--fs-meta);
+  min-width: 0;
+}
+
+[data-week="10"] .w10-field :is(input, select) {
+  min-width: 0;
+  flex: 1 1 auto;
+  max-width: 100%;
+  padding: calc(3 * var(--u)) calc(7 * var(--u));
+  border: var(--line) solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--canvas);
+  color: var(--ink);
+  accent-color: var(--accent);
+  font: inherit;
+}
+
+[data-week="10"] .w10-field input[type="number"] {
+  width: 5em;
+}
+
+[data-week="10"] .w10-coordinate {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(8 * var(--u));
+}
+
+[data-week="10"] .w10-profile, [data-week="10"] .w10-readout {
+  font-size: var(--fs-meta);
+  line-height: 1.12;
+}
+
+[data-week="10"] .w10-profile div {
+  display: flex;
+  justify-content: space-between;
+  gap: calc(8 * var(--u));
+  border-bottom: var(--line) solid var(--rule);
+  padding: calc(1 * var(--u)) 0;
+}
+
+[data-week="10"] .w10-profile dd {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-week="10"] .w10-center {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  transform: translate(-50%, -50%);
+  width: calc(32 * var(--u));
+  height: calc(32 * var(--u));
+  padding: 0;
+  border: var(--line) solid var(--center-color);
+  border-radius: 50%;
+  background: var(--canvas);
+  color: var(--center-color);
+  font: 700 var(--fs-meta) var(--font);
+  line-height: 1;
+  cursor: grab;
+  touch-action: none;
+}
+
+[data-week="10"] .w10-center:active { cursor: grabbing; }
+[data-week="10"] .w10-selected-center { box-shadow: 0 0 0 var(--line) var(--center-color); }
+
+@media (max-width: 899px), (orientation: portrait) {
+  [data-week="10"] .w10-panels { height: 330px; }
+  [data-week="10"] .w10-two { grid-template-columns: 1fr; height: 650px; }
+  [data-week="10"] .w10-panel canvas { font-size: 17px; }
+  [data-week="10"] .w10-center { width: 30px; height: 30px; }
+}

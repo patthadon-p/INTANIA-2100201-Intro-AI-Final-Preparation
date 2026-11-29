@@ -1,728 +1,1231 @@
-/* Week 10 monitoring-site examples. Each widget owns its state until Reset. */
+/* Week 10 visual walkthroughs. The release bundle contains the fitted data. */
 (function () {
   "use strict";
 
-  const F = DeckFig;
-  const { svg, el } = F;
-  const mount = (id, widget) => Deck.widget("w10-" + id, widget);
-  const sites = [
-    { id: "A", value: 0, conductivity: 410, oxygen: 8.4 },
-    { id: "B", value: 2, conductivity: 420, oxygen: 8.3 },
-    { id: "C", value: 8, conductivity: 450, oxygen: 8.0 },
-    { id: "D", value: 10, conductivity: 460, oxygen: 7.9 },
-  ];
-  const colors = ["var(--accent)", "var(--teal)", "var(--rust)", "var(--muted)"];
-  const numberX = (value) => 130 + 56 * value;
+  const squared = (a, b) => a.reduce((sum, value, i) => sum + (value - b[i]) ** 2, 0);
+  const sum = (values) => values.reduce((total, value) => total + value, 0);
+  const dot = (a, b) => sum(a.map((value, i) => value * b[i]));
+  const copyPoints = (points) => points.map((point) => [...point]);
 
-  function plot(ctx, description, width = 820, height = 310) {
-    ctx.figure.replaceChildren();
-    return F.canvas(ctx.figure, width, height, description);
-  }
-
-  function text(x, y, label, cls, anchor = "start") {
-    return svg("text", { x, y, text: label, class: cls, "text-anchor": anchor });
-  }
-
-  function line(x1, y1, x2, y2, stroke = "var(--ink)", width = 3, dash) {
-    return svg("line", { x1, y1, x2, y2, stroke, "stroke-width": width, "stroke-dasharray": dash });
-  }
-
-  function point(x, y, color = "var(--ink)", r = 8) {
-    return svg("circle", { cx: x, cy: y, r, fill: color });
-  }
-
-  function center(x, y, color, attrs = {}) {
-    return svg("polygon", {
-      points: [[x, y - 15], [x + 15, y], [x, y + 15], [x - 15, y]].map((p) => p.join(",")).join(" "),
-      fill: "var(--canvas)", stroke: color, "stroke-width": 4, ...attrs,
-    });
-  }
-
-  function band(ctx, parts, caption) {
-    ctx.equation(F.eq(parts));
-    ctx.caption(caption);
-  }
-
-  function options(ctx, label, values, initial, render) {
-    const group = ctx.group(label);
-    const buttons = values.map(([name, role, value]) => ctx.button(name, () => {
-      buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(values[i][2] === value)));
-      render(value);
-    }, { parent: group, role, pressed: initial === value }));
-  }
-
-  function siteLine(root, subset = sites, y = 125, selected) {
-    root.append(line(numberX(0) - 27, y, numberX(10) + 27, y));
-    subset.forEach(({ id, value }) => {
-      const x = numberX(value);
-      if (selected === id) root.append(svg("circle", { cx: x, cy: y, r: 16, fill: "none", stroke: colors[0], "stroke-width": 3 }));
-      root.append(point(x, y, selected === id ? colors[0] : "var(--ink)"),
-        text(x, y - 24, id, selected === id ? "accent-text" : "bold", "middle"),
-        text(x, y + 49, String(value), "muted-text", "middle"));
-    });
-  }
-
-  function table(label, headings, rows, highlighted) {
-    return el("table", { class: "data-table", "aria-label": label }, [
-      el("thead", {}, [el("tr", {}, headings.map((name) => el("th", { scope: "col", text: name })))]),
-      el("tbody", {}, rows.map((row) => el("tr", { class: row[0] === highlighted ? "is-chosen" : null },
-        row.map((value, i) => el(i === 0 ? "th" : "td", { text: value, scope: i === 0 ? "row" : null }))))),
-    ]);
-  }
-
-  function readingRows() {
-    return sites.map(({ id, conductivity, oxygen }) => [id, conductivity, oxygen.toFixed(1)]);
-  }
-
-  function projectedSites(root, x, y, width, height) {
-    root.append(line(x, y, x, y + height), line(x, y + height, x + width, y + height));
-    [[0.14, 0.32], [0.32, 0.21], [0.66, 0.63], [0.85, 0.80]].forEach(([u, v], i) => {
-      const px = x + width * u;
-      const py = y + height * v;
-      root.append(point(px, py, i === 1 ? colors[0] : "var(--ink)", i === 1 ? 10 : 7),
-        text(px + 14, py + 8, sites[i].id, i === 1 ? "accent-text" : "muted-text"));
-    });
-  }
-
-  mount("title", (ctx) => {
-    const root = plot(ctx, "Four sites on a reading strip. Site B is highlighted in both its group and a representation.", 820, 320);
-    siteLine(root, sites, 66, "B");
-    root.append(
-      text(128, 164, "Group", "accent-text"),
-      line(125, 272, 291, 272, colors[0], 4),
-      line(125, 255, 125, 272, colors[0], 4),
-      line(291, 255, 291, 272, colors[0], 4),
-      point(160, 241), point(256, 241, colors[0], 11),
-      text(160, 218, "A", null, "middle"), text(256, 218, "B", "accent-text", "middle"),
-      text(462, 171, "Represent", "accent-text"),
-    );
-    projectedSites(root, 464, 187, 236, 110);
-  });
-
-  mount("c01", (ctx) => {
-    let mode = "";
-    let swapped = false;
-    ctx.input.replaceChildren(el("h3", { text: "Conductivity and dissolved oxygen" }),
-      table("Unlabelled site readings", ["Site", "µS/cm", "O₂ mg/L"], readingRows(), "B"));
-    options(ctx, "Output", [["Group", "group", "group"], ["Project", "project", "project"]], mode, (value) => {
-      mode = value;
-      render();
-    });
-    const swap = ctx.button("Swap group IDs", () => {
-      swapped = !swapped;
-      swap.setAttribute("aria-pressed", String(swapped));
-      render();
-    }, { role: "swap-ids", pressed: false });
-    function render() {
-      swap.disabled = mode !== "group";
-      if (mode === "group") {
-        const ids = swapped ? [2, 1] : [1, 2];
-        ctx.figure.replaceChildren(table("Sites and cluster IDs", ["Site", "Cluster ID"],
-          sites.map(({ id }, i) => [id, ids[i < 2 ? 0 : 1]]), "B"));
-        band(ctx, ["A/B → group " + ids[0], "·", "C/D → group " + ids[1]], "A/B share group " + ids[0] + ", and C/D share group " + ids[1] + ". Renaming leaves membership intact.");
-      } else if (mode === "project") {
-        const root = plot(ctx, "Schematic projection with one point per original site; B is highlighted.");
-        projectedSites(root, 156, 22, 488, 228);
-        root.append(text(409, 295, "Axis 1", "muted-text", "middle"), text(55, 69, "Axis 2", "muted-text"));
-        band(ctx, ["Each reading row", "→ one coordinate pair"], "The view assigns a position to each site.");
-      } else {
-        const root = plot(ctx, "Site B will be shown in a group or as a point.");
-        root.append(text(410, 88, "Site B", "accent-text", "middle"),
-          line(410, 103, 410, 139, colors[0]), line(242, 139, 578, 139, colors[0]),
-          line(242, 139, 242, 175, colors[0]), line(578, 139, 578, 175, colors[0]),
-          text(242, 218, "Group ID", "bold", "middle"), text(578, 218, "Coordinates", "bold", "middle"));
-        band(ctx, ["One measurement row", "→ choose an output"], "The original readings are the input for both tasks.");
-      }
-    }
-    render();
-  });
-
-  mount("c02", (ctx) => {
-    let squared = false;
-    let inspected = null;
-    let assigned = false;
-    const starts = [0, 8];
-    const distances = starts.map((c) => Math.abs(2 - c));
-    options(ctx, "Compare", [["Distance", "distance", false], ["Squared", "squared", true]], squared, (value) => {
-      squared = value;
-      render();
-    });
-    options(ctx, "Inspect center", [["0", "inspect-left", 0], ["8", "inspect-right", 1]], inspected, (value) => {
-      inspected = value;
-      render();
-    });
-    const reveal = ctx.button("Reveal assignments", () => {
-      assigned = true;
-      render();
-    }, { role: "assign", primary: true });
-    function render() {
-      const values = distances.map((d) => squared ? d * d : d);
-      const root = plot(ctx, "Site B distances to centers 0 and 8: " + values.join(" and ") +
-        (squared ? " squared units." : " units."));
-      siteLine(root, sites, 125, "B");
-      starts.forEach((value, i) => {
-        const x = numberX(value);
-        const y = 211 + i * 61;
-        const active = inspected === i;
-        root.append(center(x, 42, colors[i]), line(x, 59, x, 95, colors[i], 3, "6 6"),
-          line(x, y, numberX(2), y, colors[i], active ? 7 : 3),
-          line(x, y - 9, x, y + 9, colors[i], 3),
-          line(numberX(2), y - 9, numberX(2), y + 9, colors[i], 3),
-          text((x + numberX(2)) / 2, y - 11, String(values[i]), active ? "result-text" : "muted-text", "middle"));
-      });
-      if (assigned) {
-        [[0, 2], [8, 10]].forEach(([a, b], i) =>
-          root.append(line(numberX(a), 76, numberX(b), 76, colors[i], 5)));
-      }
-      const calc = squared ? ["(2 − 0)² = 4", "·", "(2 − 8)² = 36"] : ["|2 − 0| = 2", "·", "|2 − 8| = 6"];
-      band(ctx, assigned ? [...calc, "·", "A/B → 0 · C/D → 8"] : calc,
-        assigned ? "A/B go to 0 and C/D go to 8 under either comparison." :
-          inspected === null ? "B’s " + (squared ? "squared distances" : "distances") + " are " + values.join(" and ") + "." :
-            "B’s " + (squared ? "squared distance" : "distance") + " to center " + starts[inspected] + " is " + values[inspected] + ".");
-      reveal.disabled = assigned;
-    }
-    render();
-  });
-
-  mount("c03", (ctx) => {
-    const centers = [0, 8];
-    const means = [1, 9];
-    let dragged = null;
-    let reassigned = false;
-    const root = plot(ctx, "", 820, 340);
-    root.style.touchAction = "none";
-    const buttons = means.map((mean, i) => ctx.button("Move " + (i === 0 ? "left" : "right") + " to mean", () => {
-      move(i, mean);
-    }, { role: i === 0 ? "mean-left" : "mean-right", primary: true }));
-    const stops = means.map((mean, i) => {
-      const label = i === 0 ? "Left center" : "Right center";
-      const select = el("select", { class: "btn", "aria-label": label },
-        [mean - 1, mean, mean + 1].map((value) => el("option", { value, text: String(value) })));
-      select.addEventListener("change", () => { move(i, Number(select.value)); });
-      return select;
-    });
-    ctx.input.append(el("p", {}, [
-      el("label", {}, ["Left ", stops[0]]), " · ", el("label", {}, ["Right ", stops[1]]),
-    ]));
-    const assign = ctx.button("Assign again", () => {
-      reassigned = true;
-      render();
-    }, { role: "reassign" });
-
-    function move(i, value) {
-      if (centers[i] === value) return;
-      centers[i] = value;
-      reassigned = false;
-      render();
-    }
-
-    root.addEventListener("pointerdown", (event) => {
-      const marker = event.target.closest("[data-center]");
-      if (!marker || event.button !== 0) return;
-      dragged = Number(marker.getAttribute("data-center"));
-      root.setPointerCapture(event.pointerId);
-    });
-    root.addEventListener("pointermove", (event) => {
-      if (dragged === null) return;
-      const { x } = new DOMPoint(event.clientX, event.clientY).matrixTransform(root.getScreenCTM().inverse());
-      const delta = Math.round((x - numberX(means[dragged])) / 56);
-      move(dragged, means[dragged] + Math.max(-1, Math.min(1, delta)));
-    });
-    root.addEventListener("lostpointercapture", () => { dragged = null; });
-
-    function render() {
-      root.replaceChildren();
-      siteLine(root, sites, 100);
-      const distances = sites.map(({ value }, i) => Math.abs(value - centers[i < 2 ? 0 : 1]));
-      const inertia = distances.reduce((sum, distance) => sum + distance ** 2, 0);
-      const groups = [[], []];
-      sites.forEach(({ id, value }) => groups[Math.abs(value - centers[0]) <= Math.abs(value - centers[1]) ? 0 : 1].push(id));
-      centers.forEach((value, i) => {
-        const cx = numberX(value);
-        const y = 272;
-        root.append(line(cx, 176, cx, y - 15, colors[i], 2, "5 6"));
-        sites.slice(2 * i, 2 * i + 2).forEach((site, k) => {
-          const sx = numberX(site.value);
-          const level = 195 + 45 * k;
-          const d = distances[2 * i + k];
-          root.append(line(sx, 159, sx, level, colors[i], 2, "5 6"));
-          root.append(d ? line(sx, level, cx, level, colors[i], 5) : point(cx, level, colors[i], 5));
-          root.append(text(d ? (sx + cx) / 2 : cx + (k === 0 ? -21 : 21), level - 9, String(d),
-            "muted-text", "middle"));
-        });
-        root.append(center(cx, y, colors[i], { "data-center": String(i), style: "cursor: ew-resize" }),
-          text(cx, 321, "Center " + value, "bold", "middle"));
-      });
-      root.setAttribute("aria-label", "Centers at " + centers.join(" and ") + ". Squared distances sum to " + inertia + ".");
-      band(ctx, ["Centers: " + centers.join(", "), "·", distances.map((d) => d + "²").join(" + "), "→ Inertia = " + inertia],
-        reassigned ? groups.map((ids) => ids.join("/")).join(" and ") + " still share their respective centers." :
-          "Inertia is " + inertia + " at centers " + centers.join(" and ") + ". Each mean minimizes its group’s contribution.");
-      buttons.forEach((button, i) => {
-        button.disabled = centers[i] === means[i];
-        stops[i].value = centers[i];
-      });
-      assign.disabled = reassigned;
-    }
-    render();
-  });
-
-  mount("c04", (ctx) => {
-    const differences = [[20, 0], [0, 2]];
-    const sd = [40, 1];
-    let standardized = false;
-    ctx.button("Standardized", (button) => {
-      standardized = !standardized;
-      button.setAttribute("aria-pressed", String(standardized));
-      render();
-    }, { role: "standardize", primary: true, pressed: false });
-    function render() {
-      const contributions = differences.map((row) => row.map((d, i) => (d / (standardized ? sd[i] : 1)) ** 2));
-      const totals = contributions.map(([a, b]) => a + b);
-      const nearest = totals[0] < totals[1] ? "A" : "B";
-      ctx.figure.replaceChildren(table("Squared distance contributions and totals",
-        ["Candidate", "Conductivity", "Temperature", "Total"], contributions.map((row, i) =>
-          ["AB"[i], ...row, totals[i]]), nearest));
-      const terms = standardized ? ["A: (20/40)² + 0² = 0.25", "·", "B: 0² + (2/1)² = 4"] :
-        ["A: 20² + 0² = 400", "·", "B: 0² + 2² = 4"];
-      band(ctx, [...terms, "→ nearer: " + nearest],
-        standardized ? "A is closer after scaling each difference by its own SD." : "B is closer on the raw scale, where conductivity has more influence.");
-    }
-    render();
-  });
-
-  mount("c05", (ctx) => {
-    const best = [68, 4, 2, 0];
-    const groups = ["A/B/C/D", "A/B · C/D", "A/B · C · D", "A · B · C · D"];
-    let shown = 0;
-    let metric = "";
-    const next = ctx.button("Next k", () => {
-      shown += 1;
-      metric = "";
-      render();
-    }, { role: "next-k", primary: true });
-    ctx.button("Silhouette", () => { metric = "silhouette"; render(); }, { role: "silhouette" });
-    ctx.button("ARI", () => { metric = "ari"; render(); }, { role: "ari" });
-    function render() {
-      const root = plot(ctx, "Elbow chart. " + best.slice(0, shown).map((v, i) => "k " + (i + 1) + ": " + v).join(", "), 820, 317);
-      const x = (i) => 181 + i * 166;
-      const y = (v) => 244 - v * 2.22;
-      root.append(line(125, 63, 125, 245), line(125, 245, 753, 245), text(6, 44, "Inertia", "muted-text"));
-      root.append(text(96, 97, "68", "muted-text", "end"), text(96, 252, "0", "muted-text", "end"));
-      best.forEach((_, i) => root.append(text(x(i), 291, "k = " + (i + 1), "muted-text", "middle")));
-      if (shown) root.append(text(405, 44, groups[shown - 1], "bold", "middle"));
-      best.slice(0, shown).forEach((v, i) => {
-        if (i) root.append(line(x(i - 1), y(best[i - 1]), x(i), y(v), i === 1 ? colors[0] : "var(--muted)", i === 1 ? 6 : 3));
-        root.append(point(x(i), y(v), colors[0]), text(x(i), y(v) - 14, String(v), "result-text", "middle"));
-      });
-      const detail = metric === "silhouette" ? ["Silhouette", "→ cohesion and separation (−1 to 1)"] :
-        metric === "ari" ? ["ARI", "→ agreement with independent labels"] :
-          shown ? ["k = " + shown, "→ best inertia = " + best[shown - 1]] : ["Best inertia", "→ compare k = 1, 2, 3, 4"];
-      const takeaway = metric === "silhouette" ? "Silhouette probes cohesion and separation within the data." :
-        metric === "ari" ? "ARI compares the groups with a second set of assignments, adjusting for chance." :
-          shown ? "At k = " + shown + ", the best inertia is " + best[shown - 1] + "." +
-            (shown >= 2 ? " The largest drop came at k = 2." : "") : "Plot the best fit for each number of centers.";
-      band(ctx, detail, takeaway);
-      next.disabled = shown === best.length;
-    }
-    render();
-  });
-
-  mount("c06", (ctx) => {
-    let merged = false;
-    let rule = "";
-    const definitions = { single: [6, "min(8, 6)"], complete: [8, "max(8, 6)"], average: [7, "(8 + 6) ÷ 2"] };
-    const first = ctx.button("Merge A and B", () => {
-      merged = true;
-      render();
-    }, { role: "first-merge", primary: true });
-    const names = [["Single", "single"], ["Complete", "complete"], ["Average", "average"]];
-    options(ctx, "Linkage", names.map(([name, key]) => [name, key, key]), rule, (value) => {
-      rule = value;
-      render();
-    });
-    function render() {
-      const root = plot(ctx, merged ? "A and B merge at height 2. The gaps to C are 8 and 6." : "Sites A, B and C are singletons.");
-      siteLine(root, sites.slice(0, 3), 146);
-      if (merged) {
-        const a = numberX(0), b = numberX(2), c = numberX(8);
-        root.append(line(a, 110, a, 77, colors[0]), line(b, 110, b, 77, colors[0]),
-          line(a, 77, b, 77, colors[0], 5), text((a + b) / 2, 56, "Merge at 2", "accent-text", "middle"));
-        [[a, 8, "complete"], [b, 6, "single"]].forEach(([start, distance, uses], i) => {
-          const active = rule === uses || rule === "average";
-          const y = 225 + i * 61;
-          root.append(line(start, y, c, y, active ? colors[0] : "var(--muted)", active ? 6 : 3),
-            text((start + c) / 2, y - 9, String(distance), active ? "result-text" : "muted-text", "middle"));
-        });
-      }
-      const pair = definitions[rule];
-      band(ctx, pair ? [rule[0].toUpperCase() + rule.slice(1), "→ next height = " + pair[1] + " = " + pair[0]] :
-        merged ? ["A/B join at height 2", "·", "cross-pair distances: 8 and 6"] : ["A, B, C", "→ start with three singletons"],
-        pair ? "The " + rule + " rule joins the last site at height " + pair[0] + "." :
-          merged ? "A and B joined at 2. The gaps from C to A and B are 8 and 6." : "A and B have the smallest separation.");
-      first.disabled = merged;
-      names.forEach(([, role]) => { ctx.controls.querySelector('[data-role="' + role + '"]').disabled = !merged; });
-    }
-    render();
-  });
-
-
-  mount("c07", (ctx) => {
-    let cut = 4;
-    let flipped = false;
-    let phase = 3;
-    options(ctx, "Cut height", [["1", "cut-1", 1], ["4", "cut-4", 4], ["7", "cut-7", 7]], cut, (value) => {
-      cut = value;
-      phase = 3;
-      render();
-    });
-    ctx.button("Flip branch", (button) => {
-      flipped = !flipped;
-      button.setAttribute("aria-pressed", String(flipped));
-      render();
-    }, { role: "flip", pressed: false });
-    const replay = ctx.button("Replay merges", () => {
-      phase = phase % 3 + 1;
-      render();
-    }, { role: "replay" });
-    function render() {
-      const leafOrder = flipped ? ["B", "A", "C", "D"] : ["A", "B", "C", "D"];
-      const xs = [184, 338, 512, 666];
-      const mids = [(xs[0] + xs[1]) / 2, (xs[2] + xs[3]) / 2];
-      const y = (height) => 253 - 30 * height;
-      const groups = cut === 1 ? 4 : cut === 4 ? 2 : 1;
-      const color = (i) => phase !== 3 ? colors[0] :
-        groups === 1 ? colors[0] : groups === 2 ? colors[i < 2 ? 0 : 1] : colors["ABCD".indexOf(leafOrder[i])];
-      const root = plot(ctx, phase === 3 ?
-        "Single-linkage tree at cut " + cut + " gives " + groups + " groups. Leaf order " + leafOrder.join(", ") + "." :
-        "Merge replay: " + (phase === 1 ? "A and B have merged." : "A/B and C/D have merged."));
-      root.append(line(108, 32, 108, y(0)), text(8, 46, "Height", "muted-text"));
-      [0, 2, 6].forEach((h) => {
-        root.append(line(97, y(h), 108, y(h)), text(88, y(h) + 10, String(h), "muted-text", "end"));
-      });
-      xs.forEach((x, i) => {
-        const active = phase >= (i < 2 ? 1 : 2);
-        if (active) root.append(line(x, y(0), x, y(2),
-          phase === 3 && cut === 1 ? "var(--muted)" : color(i), 4));
-        root.append(point(x, y(0), color(i)), text(x, 294, leafOrder[i], "bold", "middle"));
-      });
-      mids.forEach((mid, i) => {
-        if (phase < i + 1) return;
-        const joined = phase === 3 && cut >= 4;
-        root.append(line(xs[i * 2], y(2), xs[i * 2 + 1], y(2), joined ? color(i * 2) : "var(--muted)", 4));
-        if (phase === 3) root.append(line(mid, y(2), mid, y(6), cut === 7 ? colors[0] : "var(--muted)", 4));
-      });
-      if (phase === 3) {
-        root.append(line(mids[0], y(6), mids[1], y(6), cut === 7 ? colors[0] : "var(--muted)", 4),
-          line(120, y(cut), 699, y(cut), "var(--rust)", 3, "10 7"),
-          text(714, y(cut) + 9, "Cut " + cut, "bad-text"));
-      }
-      replay.textContent = phase < 3 ? "Next merge" : "Replay merges";
-      const grouping = cut === 1 ? "A · B · C · D" : cut === 4 ? "A/B · C/D" : "A/B/C/D";
-      band(ctx, phase === 3 ? ["Cut at " + cut, "→ " + (groups === 1 ? "1 group" : groups + " groups"), "·", grouping] :
-        [phase === 1 ? "A/B merge first at height 2" : "C/D also merge at height 2"],
-        phase === 3 ? "Cut at " + cut + " for " + groups + (groups === 1 ? " group. " : " groups. ") +
-          "Leaf order: " + leafOrder.join(", ") + "." :
-          phase === 1 ? "A/B merge first at height 2." : "C/D merge next at the same height.");
-    }
-    render();
-  });
-
-  // The three centered PCA sites all lie at (t,t), t = -1, 0, 1.
-  function pcaPlot(root, angle, selected, reversed = false, showComponents = false) {
-    const origin = { x: 438, y: 157 };
-    const rad = angle * Math.PI / 180;
-    const dx = Math.cos(rad), dy = Math.sin(rad);
-    const at = (x, y) => [origin.x + x, origin.y - y];
-    const axis = (a, b, length, color, width, dash) =>
-      line(...at(-a * length, -b * length), ...at(a * length, b * length), color, width, dash);
-    root.append(axis(1, 0, 245, "var(--rule)", 3), axis(0, 1, 129, "var(--rule)", 3),
-      text(13, 40, "Dissolved solids", "muted-text"), text(603, 299, "Conductivity", "muted-text"));
-    if (showComponents) {
-      const [px, py] = at(-dy * 152, dx * 152);
-      root.append(axis(-dy, dx, 145, "var(--muted)", 3, "7 6"), text(px - 65, py + 5, "PC2", "muted-text"));
-    }
-    root.append(axis(dx, dy, 156, colors[0], 5));
-    if (showComponents) {
-      const direction = reversed ? -1 : 1;
-      const [tipX, tipY] = at(dx * 156 * direction, dy * 156 * direction);
-      const tangentX = dx * direction, tangentY = -dy * direction;
-      root.append(line(tipX, tipY, tipX - 20 * tangentX - 9 * tangentY, tipY - 20 * tangentY + 9 * tangentX, colors[0], 4),
-        line(tipX, tipY, tipX - 20 * tangentX + 9 * tangentY, tipY - 20 * tangentY - 9 * tangentX, colors[0], 4),
-        text(tipX + (reversed ? -55 : 24), tipY + (reversed ? 24 : 2), "PC1", "accent-text"));
-    }
-    [-1, 0, 1].forEach((t, i) => {
-      const [x, y] = at(t * 83, t * 83);
-      const score = t * 83 * (dx + dy);
-      const [sx, sy] = at(dx * score, dy * score);
-      if (Math.hypot(x - sx, y - sy) > 2) {
-        root.append(line(x, y, sx, sy, "var(--teal)", 3, "7 5"), point(sx, sy, "var(--teal)", 5));
-      }
-      root.append(point(x, y, selected && i === 2 ? "var(--rust)" : "var(--ink)", selected && i === 2 ? 12 : 8),
-        text(x + 15, y + 6, "ABC"[i], selected && i === 2 ? "bad-text" : "bold"));
-    });
-  }
-
-  mount("c08", (ctx) => {
-    let angle = 0;
-    const variances = { 0: [1, "−1, 0, 1"], 45: [2, "−√2, 0, √2"], 135: [0, "0, 0, 0"] };
-    options(ctx, "Projection axis", [0, 45, 135].map((value) => [value + "°", "rotate-" + value, value]), angle, (value) => {
-      angle = value;
-      render();
-    });
-    function render() {
-      const [variance, scores] = variances[angle];
-      const root = plot(ctx, "Projection at " + angle + " degrees. Scores " + scores + ". Sample variance " + variance + ".");
-      pcaPlot(root, angle, false, false, angle === 45);
-      band(ctx, [angle + "°", "·", "Scores: " + scores, "→ sample variance = " + variance],
-        angle === 45 ? "PC1 captures the most variance (2). PC2 is perpendicular." :
-          angle === 135 ? "All three sites project to the origin, giving variance 0." :
-            "On the horizontal axis the projected scores have variance 1.");
-    }
-    render();
-  });
-
-  mount("c09", (ctx) => {
-    let selected = false;
-    let reversed = false;
-    const select = ctx.button("Select site C", () => {
-      selected = true;
-      render();
-    }, { role: "select-site", primary: true });
-    ctx.button("Reverse axis", (button) => {
-      reversed = !reversed;
-      button.setAttribute("aria-pressed", String(reversed));
-      render();
-    }, { role: "reverse", pressed: false });
-    function render() {
-      const sign = reversed ? "−" : "";
-      const direction = "(" + sign + "1/√2, " + sign + "1/√2)";
-      ctx.input.querySelector("[data-pca-direction]").textContent = "PC1 direction: " + direction;
-      const root = plot(ctx, "PC1 with " + (reversed ? "reversed" : "positive") + " direction. The projected site positions stay fixed.", 820, 355);
-      pcaPlot(root, 45, selected, reversed, true);
-      root.append(line(211, 304, 608, 304, "var(--muted)"),
-        text(16, 313, "PC1 scores", "muted-text"));
-      [250, 409, 568].forEach((x, i) => {
-        root.append(line(x, 296, x, 312), text(x, 345,
-          i === 1 ? "0" : selected ? (i === (reversed ? 2 : 0) ? "−√2" : "√2") : "—",
-          selected && i === 2 ? "bad-text" : "muted-text", "middle"));
-      });
-      band(ctx, selected ? ["C · PC1 = (1 × " + sign + "1/√2) + (1 × " + sign + "1/√2)", "= " + sign + "√2"] :
-        ["PC1 direction", "= " + direction],
-        reversed ? (selected ? "C’s score is now −√2. " : "") + "Reversing the direction keeps the projected sites in place." :
-          selected ? "C scores √2 along the component’s current direction." : "Select a site to read its signed coordinate.");
-      select.disabled = selected;
-    }
-    render();
-  });
-
-  mount("c10", (ctx) => {
-    let study = false;
-    let selected = false;
-    const select = ctx.button("Select PC1", () => {
-      selected = !selected;
-      select.setAttribute("aria-pressed", String(selected));
-      render();
-    }, { primary: true, role: "select-variance", pressed: false });
-    const next = ctx.button("Study example", () => {
-      study = !study;
-      selected = false;
-      select.setAttribute("aria-pressed", "false");
-      render();
-    }, { role: "switch-example" });
-    function render() {
-      const values = study ? [72, 18, 10] : [15, 3];
-      const total = values.reduce((sum, v) => sum + v, 0);
-      const count = study ? 2 : 1;
-      const root = plot(ctx, "Component variances " + values.join(", ") + ". " + (selected ? "Selection applied." : "All components shown."), 820, 320);
-      root.append(line(133, 35, 133, 187), line(133, 187, 717, 187), text(9, 43, study ? "Share" : "Variance", "muted-text"));
-      values.forEach((v, i) => {
-        const x = 237 + 182 * i;
-        const height = v * 128 / values[0];
-        root.append(svg("rect", {
-          x: x - 42, y: 187 - height, width: 84, height, rx: 4,
-          fill: selected && i < count ? colors[0] : "var(--tint)", stroke: colors[0], "stroke-width": 2,
-        }), text(x, 177 - height, v + (study ? "%" : ""), "result-text", "middle"),
-        text(x, 226, "PC" + (i + 1), "muted-text", "middle"));
-      });
-      let x = 134;
-      values.forEach((value, i) => {
-        const width = value * 580 / total;
-        root.append(svg("rect", {
-          x, y: 260, width, height: 35, fill: selected && i < count ? colors[0] : "var(--tint)",
-          stroke: "var(--accent)", "stroke-width": 2,
-        }));
-        x += width;
-      });
-      root.append(text(47, 286, "Total", "muted-text"), text(729, 286, total + (study ? "%" : ""), "bold"));
-      select.textContent = study ? "Select PC1 and PC2" : "Select PC1";
-      next.textContent = study ? "Lecture example" : "Study example";
-      const parts = study ? selected ? ["72% + 18% = 90%", "·", "10% omitted"] : ["72% + 18% + 10% = 100%"] :
-        selected ? ["PC1:", "15/18 ≈ 83%"] : ["Total variance:", "15 + 3 = 18"];
-      const takeaway = selected ? study ? "Two axes retain 90%. The omitted axis accounts for the remaining 10%." :
-        "The first axis retains about 83% of the total." : study ? "Choose components from shares of 72%, 18%, and 10%." :
-          "Choose from two components with total variance 18.";
-      band(ctx, parts, takeaway);
-    }
-    render();
-  });
-
-
-  // Four fixed schematic maps. A/C/D stay near B in both starts at 5.
-  const maps = {
-    5: [
-      ["AB.EFG.", "CD.HIJ.", "...MNO.", "KL.RST.", "PQUV.WX"],
-      ["EFG.HIJ", "KLM.NOP", "QRS....", "TU...AB", "VWX..CD"],
-    ],
-    12: [
-      ["AE.BFG.", "KC.DIJ.", "...MNO.", "HL.RST.", "PQUV.WX"],
-      ["EFA.DIJ", "KBM.NOP", "QRS....", "TU...GH", "VWX..CL"],
-    ],
-  };
-
-  mount("c11", (ctx) => {
-    let start = 1;
-    let perplexity = 5;
-    let focused = false;
-    ctx.button("Focus B", (button) => {
-      focused = !focused;
-      button.setAttribute("aria-pressed", String(focused));
-      render();
-    }, { primary: true, role: "focus-b", pressed: false });
-    options(ctx, "Initialization", [["Start 1", "start-1", 1], ["Start 2", "start-2", 2]], start, (value) => {
-      start = value;
-      render();
-    });
-    options(ctx, "Perplexity", [["5", "perplexity-5", 5], ["12", "perplexity-12", 12]], perplexity, (value) => {
-      perplexity = value;
-      render();
-    });
-
-    function drawMap(root, rows, x, index) {
-      const active = start === index + 1;
-      root.append(text(x + 24, 40, "Start " + (index + 1) + (active ? " · selected" : ""), active ? "accent-text" : "muted-text"));
-      root.append(line(x + 22, 64, x + 22, 292, "var(--muted)", active ? 4 : 2),
-        line(x + 22, 292, x + 400, 292, "var(--muted)", active ? 4 : 2));
-      rows.forEach((row, y) => [...row].forEach((letter, i) => {
-        if (letter === ".") return;
-        // Offset within each cell while preserving the fixed neighborhood.
-        const code = letter.charCodeAt(0) - 65;
-        const px = x + 48 + i * 51 + (code * 3 % 11) - 5;
-        const py = 84 + y * 47 + (code * 7 % 5) - 2;
-        const selected = letter === "B";
-        const neighbour = focused && perplexity === 5 && "ACD".includes(letter);
-        if (focused && selected) {
-          root.append(svg("circle", { cx: px, cy: py - 7, r: 13, fill: "none", stroke: "var(--rust)", "stroke-width": 2 }));
+  function assign(points, centers) {
+    return points.map((point) => {
+      let label = 0;
+      let best = squared(point, centers[0]);
+      for (let i = 1; i < centers.length; i++) {
+        const distance = squared(point, centers[i]);
+        if (distance < best) {
+          label = i;
+          best = distance;
         }
-        root.append(point(px, py - 7, selected ? "var(--rust)" : neighbour ? colors[0] : "var(--muted)", selected ? 8 : 4),
-          text(px + 9, py + 1, letter, selected ? "bad-text" : neighbour ? "accent-text" : "muted-text"));
+      }
+      return label;
+    });
+  }
+
+  function counts(labels, k) {
+    const result = Array(k).fill(0);
+    for (const label of labels) result[label]++;
+    return result;
+  }
+
+  function means(points, labels, centers) {
+    const sizes = counts(labels, centers.length);
+    const totals = centers.map((center) => center.map(() => 0));
+    points.forEach((point, index) => {
+      const subtotal = totals[labels[index]];
+      point.forEach((value, d) => { subtotal[d] += value; });
+    });
+    return totals.map((total, i) => sizes[i] ? total.map((value) => value / sizes[i]) : [...centers[i]]);
+  }
+
+  function inertia(points, labels, centers) {
+    const subtotals = centers.map(() => 0);
+    points.forEach((point, i) => { subtotals[labels[i]] += squared(point, centers[labels[i]]); });
+    return subtotals;
+  }
+
+  function neighbors(points, index, n = 10) {
+    return points.map((point, id) => [squared(point, points[index]), id])
+      .filter((entry) => entry[1] !== index)
+      .sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, n).map((entry) => entry[1]);
+  }
+
+  function overlap(a, b) {
+    return a.filter((id) => b.includes(id)).length;
+  }
+
+  function cut(tree, n, height) {
+    const groups = [];
+    function leaves(id, group) {
+      if (id < n) group.push(id);
+      else {
+        leaves(tree[id - n][0], group);
+        leaves(tree[id - n][1], group);
+      }
+    }
+    function visit(id) {
+      if (id < n || tree[id - n][2] <= height) {
+        const members = [];
+        leaves(id, members);
+        groups.push({ id, members });
+      } else {
+        visit(tree[id - n][0]);
+        visit(tree[id - n][1]);
+      }
+    }
+    visit(2 * n - 2);
+    groups.sort((a, b) => Math.min(...a.members) - Math.min(...b.members));
+    const labels = Array(n);
+    groups.forEach((group, i) => group.members.forEach((id) => { labels[id] = i; }));
+    return { labels, groups };
+  }
+
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = { squared, assign, means, inertia, neighbors, overlap, cut };
+    return;
+  }
+
+  const data = Deck.data.weeks["10"]?.dataset;
+  if (!data) return;
+  const F = DeckFig;
+  const { el } = F;
+  const raw = data.sites.map((site) => site.raw);
+  const scaled = raw.map((row) => row.map((value, i) => (value - data.mean[i]) / data.sd[i]));
+  const xy = scaled.map((row) => row.slice(0, 2));
+  const rawXY = raw.map((row) => row.slice(0, 2));
+  const pcaXY = data.pca.scores.map((row) => row.slice(0, 2));
+  const palette = ["#62539d", "#006c66", "#983a21", "#345d9d", "#826314", "#704771", "#3e666a", "#646072", "#845537", "#525c34"];
+  const color = (index) => index < 0 ? neutral : palette[index % palette.length];
+  const ink = "#292848";
+  const muted = "#5a5972";
+  const rule = "#dcd8e8";
+  const neutral = "#8c899c";
+  const zAxes = ["Conductivity (z)", "Turbidity (z)"];
+  const stressAxes = ["Feature 1 (z)", "Feature 2 (z)"];
+  const pcaAxes = ["PC1 score", "PC2 score"];
+  const mapAxes = ["t-SNE 1 (unitless)", "t-SNE 2 (unitless)"];
+  const show = (id, mount) => Deck.widget("w10-" + id, mount);
+  const number = (value, digits = 2) => Number(value.toFixed(digits)).toString();
+  const percent = (value) => number(value * 100, 1) + "%";
+  const range = (n) => Array.from({ length: n }, (_, i) => i);
+  const siteID = (index) => data.sites[index].id;
+  const allSites = new Map(data.sites.map(({ id }, i) => [id.toUpperCase(), i]));
+  const defaultSite = data.examples.stable;
+
+  function band(ctx, parts, takeaway) {
+    ctx.equation(F.eq(parts));
+    ctx.caption(takeaway);
+  }
+
+  function choose(ctx, label, items, initial, change) {
+    const parent = ctx.group(label);
+    const buttons = items.map(([text, role, value]) => ctx.button(text, () => {
+      buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(items[i][2] === value)));
+      change(value);
+    }, { role, parent, pressed: initial === value }));
+  }
+
+  function select(parent, label, role, values, initial, change) {
+    const input = el("select", { "aria-label": label, "data-role": role }, values.map(([key, name]) =>
+      el("option", { value: String(key), text: name })));
+    input.value = String(initial);
+    input.addEventListener("change", () => change(input.value));
+    parent.append(el("label", { class: "w10-field" }, [el("span", { text: label }), input]));
+    return input;
+  }
+
+  function slider(parent, label, role, min, max, initial, change) {
+    const input = el("input", { type: "range", min, max, value: initial, "aria-label": label, "data-role": role });
+    const value = el("output", { text: String(initial) });
+    input.addEventListener("input", () => {
+      value.textContent = input.value;
+      change(Number(input.value));
+    });
+    parent.append(el("label", { class: "w10-field" }, [el("span", { text: label }), input, value]));
+    return { input, value };
+  }
+
+  function sitePicker(ctx, selected, change) {
+    const id = ctx.slide.id + "-site-list";
+    const input = el("input", { type: "text", list: id, value: siteID(selected), "data-role": "site", "aria-label": "Site ID" });
+    const list = el("datalist", { id }, data.sites.map((site) => el("option", { value: site.id })));
+    const status = el("span", { class: "sr-only", "aria-live": "polite" });
+    function apply() {
+      const index = allSites.get(input.value.trim().toUpperCase());
+      if (index !== undefined) {
+        status.textContent = "";
+        change(index);
+      } else {
+        status.textContent = "Choose a valid monitoring site ID.";
+      }
+    }
+    input.addEventListener("change", apply);
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        apply();
+      }
+    });
+    ctx.input.append(el("label", { class: "w10-field" }, [el("span", { text: "Site ID" }), input]), list, status);
+    return input;
+  }
+
+  function profile(index, other) {
+    const abbreviations = ["Cond.", "Turbidity", "Temp.", "O₂", "pH", "Nitrate"];
+    return el("dl", { class: "w10-profile", "data-selected-site": siteID(index) },
+      data.features.map(({ name, unit }, i) => {
+        const units = unit && unit !== "unitless" ? " " + unit : "";
+        const title = other === undefined ? name : abbreviations[i] + (units ? " (" + unit + ")" : "");
+        const value = other === undefined ? number(raw[index][i]) + units :
+          number(raw[index][i], 1) + " / " + number(raw[other][i], 1);
+        return el("div", {}, [el("dt", { text: title }), el("dd", { text: value })]);
       }));
+  }
+
+  function bounds(points) {
+    const axes = [0, 1].map((axis) => {
+      const vals = points.map((point) => point[axis]);
+      const lo = Math.min(...vals);
+      const hi = Math.max(...vals);
+      const pad = (hi - lo) * 0.07 || 0.5;
+      return [lo - pad, hi + pad];
+    });
+    return [axes[0][0], axes[0][1], axes[1][0], axes[1][1]];
+  }
+
+  function panel(count, ctx) {
+    const root = el("div", { class: "w10-panels" + (count > 1 ? " w10-two" : "") });
+    ctx.figure.replaceChildren(root);
+    return range(count).map(() => {
+      const holder = el("div", { class: "w10-panel" });
+      const canvas = el("canvas", { role: "img" });
+      holder.append(canvas);
+      root.append(holder);
+      return { holder, canvas };
+    });
+  }
+
+  function canvasContext(view, label) {
+    const { canvas } = view;
+    canvas.setAttribute("aria-label", label);
+    const { width: w, height: h } = canvas.getBoundingClientRect();
+    if (!w || !h) return null;
+    const scale = window.devicePixelRatio || 1;
+    const width = Math.round(w * scale);
+    const height = Math.round(h * scale);
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
     }
+    const g = canvas.getContext("2d");
+    g.setTransform(scale, 0, 0, scale, 0, 0);
+    g.clearRect(0, 0, w, h);
+    const style = getComputedStyle(canvas);
+    const size = parseFloat(style.fontSize);
+    g.font = size + "px " + style.fontFamily;
+    g.lineCap = "round";
+    return { g, w, h, size };
+  }
 
-    function render() {
-      const weights = perplexity === 5 ? [31, 25, 19, 4, 3, 2] : [17, 15, 13, 10, 9, 8];
-      ctx.input.replaceChildren(el("h3", { text: "Original features near B" }),
-        el("p", { text: "Closest sites: A, C, D" }),
-        table("Illustrative input neighbor weights for B, six sites shown", ["Sites", "Weight (%)"], [
-          ["A/C/D", weights.slice(0, 3).join(" · ")],
-          ["E/F/G", weights.slice(3).join(" · ")],
-        ]), el("p", { text: "Perplexity sets the effective neighborhood size." }));
-      const root = plot(ctx,
-        "Two unitless schematic t-SNE views at perplexity " + perplexity + ". Start " + start + " is selected." +
-          (focused ? " Site B is focused." : ""),
-        880, 337);
-      maps[perplexity].forEach((map, i) => drawMap(root, map, i * 441, i));
-      root.append(text(448, 329, "Both maps have unitless axes", "muted-text", "middle"));
-      band(ctx, perplexity === 12 ? ["Perplexity 12", "→ input weights spread over more neighbors"] : focused ?
-        ["Focus B", "→ A, C, D recur as neighbors", "·", "Start " + start] :
-        ["Perplexity 5", "·", "Compare B across both starts"],
-        perplexity === 12 ? (focused ? "B is focused. " : "") + "At perplexity 12, E, F, and G receive higher input weights." :
-          focused ? "In start " + start + ", A, C, and D remain near B. Check their original readings." :
-            "Compare recurring neighbors, then verify them in the original readings.");
+  function label(g, x, y, text, fill = ink, align = "left") {
+    g.fillStyle = fill;
+    g.textAlign = align;
+    g.textBaseline = "middle";
+    g.fillText(text, x, y);
+  }
+
+  function segment(g, a, b, stroke = rule, width = 1, dash = []) {
+    g.setLineDash(dash);
+    g.lineWidth = width;
+    g.strokeStyle = stroke;
+    g.beginPath();
+    g.moveTo(...a);
+    g.lineTo(...b);
+    g.stroke();
+    g.setLineDash([]);
+  }
+
+  function mark(g, x, y, radius, fill, stroke) {
+    g.beginPath();
+    g.arc(x, y, radius, 0, 2 * Math.PI);
+    if (fill) {
+      g.fillStyle = fill;
+      g.fill();
     }
-    render();
-  });
-
-  const jobs = [
-    { button: "Sampling groups", role: "job-k", method: "K-Means", output: "A/B · C/D" },
-    { button: "Nested groups", role: "job-tree", method: "Hierarchical clustering", output: "A/B and C/D merge at height 2" },
-    { button: "Compact summary", role: "job-pca", method: "PCA", output: "Two axes retain 90% in the study example" },
-    { button: "Similar readings", role: "job-tsne", method: "t-SNE", output: "B’s recurring neighbors: A, C, D" },
-  ];
-
-  function thumbnail(root, i, x, y, active) {
-    const color = active ? colors[0] : "var(--muted)";
-    const segment = (x1, y1, x2, y2) => line(x + x1, y + y1, x + x2, y + y2, color);
-    const dot = (u, v) => point(x + u, y + v, color, 5);
-    if (i === 0) {
-      root.append(segment(0, 35, 118, 35), dot(7, 35), dot(31, 35), dot(83, 35), dot(108, 35),
-        center(x + 18, y + 10, color), center(x + 96, y + 10, color));
-    } else if (i === 1) {
-      root.append(segment(8, 52, 8, 34), segment(36, 52, 36, 34), segment(8, 34, 36, 34), segment(22, 34, 22, 9),
-        segment(80, 52, 80, 34), segment(108, 52, 108, 34), segment(80, 34, 108, 34),
-        segment(94, 34, 94, 9), segment(22, 9, 94, 9));
-    } else if (i === 2) {
-      root.append(segment(2, 50, 118, 50), segment(2, 50, 2, 5), segment(5, 45, 108, 5), dot(22, 39), dot(56, 26), dot(88, 13));
-    } else {
-      [[8, 19], [24, 9], [29, 34], [40, 20], [80, 35], [92, 25], [109, 47], [110, 30]].forEach(([u, v]) => root.append(dot(u, v)));
+    if (stroke) {
+      g.strokeStyle = stroke;
+      g.lineWidth = 2;
+      g.stroke();
     }
   }
 
-  mount("c12", (ctx) => {
-    let selected = 0;
-    options(ctx, "Field job", jobs.map(({ button, role }, i) => [button, role, i]), selected, (value) => {
-      selected = value;
-      render();
-    });
-    function render() {
-      const job = jobs[selected];
-      const root = plot(ctx, "Selected job: " + job.button + ". " + job.method + ". " + job.output + ".", 820, 306);
-      jobs.forEach(({ method }, i) => {
-        const x = 12 + i % 2 * 411;
-        const y = 8 + Math.floor(i / 2) * 148;
-        const active = selected === i;
-        root.append(svg("rect", {
-          x, y, width: 380, height: 124, rx: 10,
-          fill: active ? "var(--tint)" : "var(--canvas)",
-          stroke: active ? colors[0] : "var(--rule)", "stroke-width": active ? 4 : 2,
-        }), text(x + 190, y + 41, method, active ? "accent-text" : "muted-text", "middle"));
-        thumbnail(root, i, x + 131, y + 57, active);
-      });
-      const site = sites[1];
-      band(ctx, [job.method, "→", job.output],
-        selected === 3 ? "B’s original readings are " + site.conductivity + " µS/cm and " + site.oxygen.toFixed(1) + " mg/L dissolved oxygen." :
-          ["K-Means gives shared groups for routine sampling.", "A tree cut exposes how nested groups merge.",
-            "PCA uses linear axes to summarize the measurements."][selected]);
+  function diamond(g, [x, y], stroke, fill) {
+    g.save();
+    g.translate(x, y);
+    g.rotate(Math.PI / 4);
+    g.fillStyle = fill;
+    g.fillRect(-6, -6, 12, 12);
+    g.lineWidth = 3;
+    g.strokeStyle = stroke;
+    g.strokeRect(-6, -6, 12, 12);
+    g.restore();
+  }
+
+  function arrow(g, a, b, stroke) {
+    segment(g, a, b, stroke, 2.5);
+    const ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+    for (const off of [-0.5, 0.5]) {
+      segment(g, b, [b[0] - 10 * Math.cos(ang + off), b[1] - 10 * Math.sin(ang + off)], stroke, 2.5);
     }
+  }
+
+  function scatter(view, points, config = {}) {
+    const { title = "", axes = zAxes, labels, selected, centers, old, targets, bridge = [], links = [], ring = [], guides = [],
+      names = false, limit, equal = true, tick = true, projected = [] } = config;
+    view.canvas.setAttribute("data-point-count", String(points.length));
+    const v = canvasContext(view, title + ". " + points.length + " points. " + axes.join(" and ") +
+      (selected === undefined || !names ? "." : ". Selected site " + siteID(selected) + "."));
+    if (!v) return null;
+    const { g, w, h, size } = v;
+    const box = { left: size * 2.75, top: size * (title ? 1.4 : 0.62), right: w - size * 0.65, bottom: h - size * 1.78 };
+    const [x0, x1, y0, y1] = limit || bounds(points);
+    const fitX = (box.right - box.left) / (x1 - x0);
+    const fitY = (box.bottom - box.top) / (y1 - y0);
+    const sx = equal ? Math.min(fitX, fitY) : fitX;
+    const sy = equal ? sx : fitY;
+    const midX = (box.left + box.right) / 2;
+    const midY = (box.top + box.bottom) / 2;
+    const xMidData = (x0 + x1) / 2;
+    const yMidData = (y0 + y1) / 2;
+    const project = ([x, y]) => [midX + (x - xMidData) * sx, midY - (y - yMidData) * sy];
+    const unproject = ([x, y]) => [Math.min(x1, Math.max(x0, xMidData + (x - midX) / sx)),
+      Math.min(y1, Math.max(y0, yMidData - (y - midY) / sy))];
+    const [l, t] = project([x0, y1]);
+    const [r, b] = project([x1, y0]);
+    if (title) label(g, w / 2, size * 0.56, title, ink, "center");
+    for (let i = 0; i <= 4; i++) {
+      const fraction = i / 4;
+      const x = x0 + fraction * (x1 - x0);
+      const y = y0 + fraction * (y1 - y0);
+      const [px, py] = project([x, y]);
+      segment(g, [px, t], [px, b], rule);
+      segment(g, [l, py], [r, py], rule);
+      if (tick) {
+        label(g, px, b + size * 0.62, number(x, 1), muted, "center");
+        label(g, l - size * 0.27, py, number(y, 1), muted, "right");
+      }
+    }
+    segment(g, [l, t], [l, b], muted);
+    segment(g, [l, b], [r, b], muted);
+    label(g, (l + r) / 2, h - size * 0.46, axes[0], ink, "center");
+    g.save();
+    g.translate(Math.max(size * 0.45, l - size * 2.35), (t + b) / 2);
+    g.rotate(-Math.PI / 2);
+    label(g, 0, 0, axes[1], ink, "center");
+    g.restore();
+
+    g.save();
+    g.beginPath();
+    g.rect(l - 2, t - 2, r - l + 4, b - t + 4);
+    g.clip();
+    guides.forEach(({ a, b: end, stroke, dash }) => segment(g, project(a), project(end), stroke, 1.5, dash));
+    g.globalAlpha = 0.68;
+    points.forEach((point, i) => {
+      const [x, y] = project(point);
+      const id = labels?.[i] ?? -1;
+      const radius = Math.max(1.8, size * 0.105);
+      if (id >= 0 && id % 4 === 1) {
+        g.fillStyle = color(id);
+        g.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+      } else if (id >= 0 && id % 4 === 2) {
+        g.fillStyle = color(id);
+        g.beginPath();
+        g.moveTo(x, y - radius * 1.25);
+        g.lineTo(x + radius, y + radius);
+        g.lineTo(x - radius, y + radius);
+        g.fill();
+      } else if (id >= 0 && id % 4 === 3) {
+        g.fillStyle = color(id);
+        g.beginPath();
+        g.moveTo(x, y - radius * 1.25);
+        g.lineTo(x + radius, y);
+        g.lineTo(x, y + radius * 1.25);
+        g.lineTo(x - radius, y);
+        g.fill();
+      } else {
+        mark(g, x, y, radius, id < 0 ? neutral : color(id));
+      }
+    });
+    g.globalAlpha = 1;
+    bridge.forEach((i) => mark(g, ...project(points[i]), size * 0.19, null, ink));
+    links.forEach(({ a, b: end, stroke }) => segment(g, project(a), project(end), stroke || ink, 2.5, [5, 4]));
+    if (old && centers) old.forEach((point, i) => {
+      if (squared(point, centers[i]) > 1e-10) {
+        diamond(g, project(point), color(i), "#fff");
+        arrow(g, project(point), project(centers[i]), color(i));
+      }
+    });
+    if (targets) targets.forEach((point, i) => {
+      if (squared(point, centers[i]) > 1e-10) mark(g, ...project(point), size * 0.22, null, color(i));
+    });
+    if (centers) centers.forEach((point, i) => diamond(g, project(point), color(i), "#fff"));
+    ring.forEach((id) => mark(g, ...project(points[id]), size * 0.23, null, palette[1]));
+    projected.forEach((point) => mark(g, ...project(point), size * 0.15, "#fff", palette[0]));
+    if (selected !== undefined) mark(g, ...project(points[selected]), size * 0.29, "#fff", ink);
+    g.restore();
+    if (selected !== undefined && names) {
+      const [px, py] = project(points[selected]);
+      label(g, Math.min(r - size * 1.25, Math.max(l + size * 1.25, px)), Math.max(t + size * 0.5, py - size * 0.65),
+        siteID(selected), ink, "center");
+    }
+    return { project, unproject, w, h };
+  }
+
+  let redraw = null;
+  window.addEventListener("resize", () => redraw?.());
+  document.fonts?.ready.then(() => redraw?.());
+
+  function draws(ctx, render) {
+    redraw = () => {
+      if (!ctx.slide.hidden) render();
+    };
+    ctx.onLayout(render);
     render();
+  }
+
+  function pickPoint(view, points, chart, selectPoint) {
+    view.canvas.addEventListener("click", (event) => {
+      const plot = chart();
+      if (!plot) return;
+      const rect = view.canvas.getBoundingClientRect();
+      const pointer = [event.clientX - rect.left, event.clientY - rect.top];
+      let best = 81;
+      let selected;
+      points().forEach((point, i) => {
+        const distance = squared(plot.project(point), pointer);
+        if (distance < best) {
+          best = distance;
+          selected = i;
+        }
+      });
+      if (selected !== undefined) selectPoint(selected);
+    });
+  }
+
+  function simpleChart(view, title, values, options = {}) {
+    const v = canvasContext(view, title + ". " + values.map((point) => point.join(", ")).join("; ") +
+      (options.second ? ". Cumulative: " + options.second.map((v) => number(v, 1)).join(", ") : ""));
+    if (!v) return;
+    const { g, w, h, size } = v;
+    const l = size * 2.9, t = size * 1.5, r = w - size * 0.7, b = h - size * 1.75;
+    const yScale = options.yMax || Math.max(...values.map((p) => p[1]), 1);
+    const X = (i) => l + (r - l) * i / Math.max(values.length - 1, (options.second?.length || 0) - 1, 1);
+    const Y = (value) => b - (b - t) * value / yScale;
+    label(g, w / 2, size * 0.55, title, ink, "center");
+    [0, 0.5, 1].forEach((f) => {
+      segment(g, [l, Y(yScale * f)], [r, Y(yScale * f)], rule);
+      label(g, l - size * 0.21, Y(yScale * f), number(yScale * f, 1) + (options.percent ? "%" : ""), muted, "right");
+    });
+    segment(g, [l, t], [l, b], muted);
+    segment(g, [l, b], [r, b], muted);
+    if (options.second) options.second.forEach((value, i) => {
+      if (i) segment(g, [X(i - 1), Y(options.second[i - 1])], [X(i), Y(value)], palette[1], 2, [5, 4]);
+      mark(g, X(i), Y(value), size * 0.11, palette[1]);
+    });
+    values.forEach(([text, value], i) => {
+      const x = X(i);
+      const selected = options.selected === i;
+      if (i) segment(g, [X(i - 1), Y(values[i - 1][1])], [x, Y(value)], palette[0], 2.25);
+      mark(g, x, Y(value), selected ? size * 0.26 : size * 0.13, selected ? palette[2] : palette[0]);
+      if (!options.skipLabels || options.skipLabels(i)) label(g, x, b + size * 0.7, String(text), muted, "center");
+    });
+  }
+
+  function bars(view, title, rows, options = {}) {
+    const v = canvasContext(view, title + ". " + rows.map((row) => row[0] + " " + number(row[1], 3)).join("; "));
+    if (!v) return;
+    const { g, w, h, size } = v;
+    const top = size * 1.5;
+    const step = (h - top - size * 0.3) / rows.length;
+    const left = w * (options.signed ? 0.61 : 0.34);
+    const available = w * (options.signed ? 0.18 : 0.49);
+    const max = options.max || Math.max(1e-9, ...rows.map((row) => Math.abs(row[1])));
+    label(g, w / 2, size * 0.55, title, ink, "center");
+    if (options.signed) segment(g, [left, top], [left, h - 4], rule);
+    rows.forEach(([name, value, comparison], i) => {
+      const y = top + step * (i + 0.5);
+      label(g, size * 0.25, y, name, ink);
+      const width = value / max * available;
+      g.fillStyle = comparison === undefined ? palette[value < 0 ? 2 : 0] : "#b9b0da";
+      g.fillRect(left + Math.min(0, width), y - step * 0.27, Math.abs(width), step * 0.54);
+      if (comparison !== undefined) {
+        const edge = left + comparison / max * available;
+        segment(g, [edge, y - step * 0.32], [edge, y + step * 0.32], palette[1], 3);
+      }
+      label(g, w - size * 0.2, y, number(value, 2), muted, "right");
+    });
+  }
+
+  show("title", (ctx) => {
+    const [view] = panel(1, ctx);
+    draws(ctx, () => scatter(view, xy, { title: "720 synthetic monitoring sites" }));
   });
 
-  mount("summary", (ctx) => {
-    const root = plot(ctx, "Original readings branch into Group (K-Means and dendrogram) and Represent (PCA and t-SNE), then the comparison returns to the readings.", 1410, 352);
-    root.append(text(33, 51, "Four original site readings", "accent-text"), text(33, 98, "Site", "muted-text"),
-      text(159, 98, "µS/cm", "muted-text"), text(293, 98, "O₂ mg/L", "muted-text"));
-    sites.forEach(({ id, conductivity, oxygen }, i) => {
-      const y = 143 + i * 48;
-      if (id === "B") root.append(svg("rect", { x: 17, y: y - 29, width: 390, height: 38, rx: 4, fill: "var(--tint)" }));
-      root.append(text(33, y, id, id === "B" ? "accent-text" : "bold"),
-        text(159, y, String(conductivity)), text(293, y, oxygen.toFixed(1)), line(17, y + 10, 408, y + 10, "var(--rule)", 2));
-    });
-    root.append(line(428, 164, 492, 164, colors[0], 4),
-      line(492, 85, 492, 238, colors[0], 4), line(492, 85, 546, 85, colors[0], 4),
-      line(492, 238, 546, 238, colors[0], 4),
-      text(561, 92, "Group", "accent-text"), text(561, 245, "Represent", "accent-text"));
-    jobs.forEach(({ method }, i) => {
-      const x = i % 2 === 0 ? 770 : 1055;
-      const y = i < 2 ? 28 : 184;
-      root.append(text(x, y + 38, i === 1 ? "Dendrogram" : method, "bold"));
-      if (i === 2) {
-        root.append(svg("rect", { x: x + 8, y: y + 80, width: 108, height: 27, fill: colors[0] }),
-          svg("rect", { x: x + 116, y: y + 80, width: 12, height: 27, fill: "var(--tint)", stroke: colors[0] }));
+  show("c01", (ctx) => {
+    const [view] = panel(1, ctx);
+    let mode = "measure";
+    let renamed = false;
+    let selected = defaultSite;
+    let layout;
+    const fit = data.elbow.sites[3];
+    const original = el("div");
+    const picker = sitePicker(ctx, selected, selectSite);
+    ctx.input.append(original);
+    choose(ctx, "Output", [["Original scatter", "measure-view", "measure"], ["Group", "group-view", "group"],
+      ["Project", "project-view", "project"]], mode, (value) => { mode = value; render(); });
+    const rename = ctx.button("Swap cluster IDs", () => { renamed = !renamed; render(); }, { role: "rename-groups", pressed: false });
+    function selectSite(index) {
+      selected = index;
+      picker.value = siteID(index);
+      render();
+    }
+    pickPoint(view, () => mode === "project" ? pcaXY : xy, () => layout, selectSite);
+
+    function render() {
+      original.replaceChildren(profile(selected));
+      rename.disabled = mode !== "group";
+      rename.setAttribute("aria-pressed", String(renamed));
+      const groups = renamed ? fit.labels.map((id) => (id + 1) % fit.centers.length) : fit.labels;
+      layout = scatter(view, mode === "project" ? pcaXY : xy, {
+        axes: mode === "project" ? pcaAxes : zAxes, labels: mode === "group" ? groups : null,
+        selected, names: true, title: mode === "project" ? "Six features projected into 2D" : "Two measured features",
+      });
+      if (mode === "group") {
+        band(ctx, [siteID(selected), "→ cluster " + (groups[selected] + 1), "· Membership stays the same when IDs swap"],
+          "Membership identifies which sites share a group. The cluster number is a label.");
+      } else if (mode === "project") {
+        band(ctx, [siteID(selected), "→ coordinates", "(" + pcaXY[selected].map((v) => number(v)).join(", ") + ")"],
+          "Each original site gets coordinates in the projection.");
       } else {
-        thumbnail(root, i, x + 8, y + 60, true);
+        band(ctx, ["720 rows × 6 features", "·", "Select a site or choose an output"],
+          "The original scatter shows two of the six measurements.");
       }
-      root.append(text(x + 145, y + 102, ["A/B · C/D", "Cut at 4", "90% retained", "B near A/C/D"][i], "muted-text"));
+    }
+    draws(ctx, render);
+  });
+
+  function centroidLab(ctx, lesson) {
+    const compare = lesson === "c14";
+    const panes = panel(compare ? 2 : 1, ctx);
+    const limit = bounds(xy);
+    let activeStart = 0;
+    let activeCenter = 0;
+    let selected = defaultSite;
+    let layout;
+    let liveDrag = null;
+
+    function startingState(index) {
+      const centers = data.starts[index].map((id) => [...xy[id]]);
+      const labels = lesson === "c02" ? null : assign(xy, centers);
+      return { centers, labels, prior: null, history: labels ? [sum(inertia(xy, labels, centers))] : [],
+        trail: [copyPoints(centers)], changed: 0, steps: 0, phase: "initial", stable: false };
+    }
+
+    const runs = [startingState(0), startingState(1)];
+    const state = () => runs[activeStart];
+    const picker = sitePicker(ctx, selected, selectSite);
+    const centroid = select(ctx.input, "Center", "center", range(4).map((i) => [i, String(i + 1)]), activeCenter,
+      (value) => { activeCenter = Number(value); render(); });
+    const coordinate = ["x", "y"].map((axis, i) => {
+      const field = el("input", { type: "number", step: "0.1", "aria-label": "Center " + axis, "data-role": "center-" + axis });
+      field.addEventListener("change", () => {
+        if (!Number.isFinite(field.valueAsNumber)) return;
+        const next = [...state().centers[activeCenter]];
+        next[i] = field.valueAsNumber;
+        trial(activeCenter, next);
+      });
+      field.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") field.blur();
+      });
+      return field;
     });
-    root.append(line(1357, 324, 99, 324, "var(--muted)", 2), line(99, 324, 99, 301, "var(--muted)", 2),
-      line(99, 301, 91, 312, "var(--muted)", 2), line(99, 301, 107, 312, "var(--muted)", 2));
+    ctx.input.append(el("div", { class: "w10-coordinate" }, coordinate.map((input, i) =>
+      el("label", { class: "w10-field" }, [el("span", { text: i ? "y" : "x" }), input]))));
+    const details = el("p", { class: "w10-readout", "data-inertia": "" });
+    const countsView = el("p", { class: "w10-readout" });
+    ctx.input.append(details, countsView);
+    const previousPosition = el("p", { class: "w10-readout", "data-center-motion": "", hidden: "" });
+    if (lesson === "c03") ctx.input.append(previousPosition);
+
+    if (compare) {
+      choose(ctx, "Starting layout", [["Start 1", "start-1", 0], ["Start 2", "start-2", 1]],
+        0, (value) => { activeStart = value; render(); });
+    }
+    ctx.button("Assign points", () => { assignStep(state()); render(); }, { role: "assign", primary: lesson === "c02" });
+    const move = lesson === "c02" ? null :
+      ctx.button("Move to means", () => { moveStep(state()); render(); }, { role: "move-means", primary: !compare });
+    if (lesson === "c03" || compare) {
+      ctx.button("Next iteration", () => { iterate(state()); render(); }, { role: "next-iteration" });
+    }
+    if (lesson === "c13") {
+      const examples = [["Typical point", "typical", false], ["Distant point", "distant", true]];
+      for (const [label, role, distant] of examples) {
+        ctx.button(label, () => {
+          const run = state();
+          const rank = xy.map((point, index) => [squared(point, run.centers[run.labels[index]]), index]);
+          rank.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+          selectSite((distant ? rank.at(-1) : rank[Math.floor(rank.length / 2)])[1]);
+        }, { role });
+      }
+    }
+    if (compare) {
+      ctx.button("Run to stability", () => {
+        const run = state();
+        for (let i = 0; i < 80 && !run.stable; i++) iterate(run);
+        render();
+      }, { role: "run", primary: true });
+    }
+
+    const handles = range(4).map((i) => {
+      const handle = el("button", { type: "button", class: "w10-center", "data-center": i, "aria-label": "Move center " + (i + 1),
+        "data-keys": "" });
+      handle.style.setProperty("--center-color", color(i));
+      handle.addEventListener("focus", () => { activeCenter = i; render(); });
+      handle.addEventListener("keydown", (event) => {
+        const changes = { ArrowLeft: [-0.1, 0], ArrowRight: [0.1, 0], ArrowUp: [0, 0.1], ArrowDown: [0, -0.1] };
+        if (!changes[event.key]) return;
+        event.preventDefault();
+        trial(i, state().centers[i].map((value, axis) => value + changes[event.key][axis]));
+      });
+      handle.addEventListener("pointerdown", (event) => {
+        if (event.button !== 0) return;
+        handle.setPointerCapture(event.pointerId);
+        liveDrag = event.pointerId;
+        activeCenter = i;
+        render();
+      });
+      handle.addEventListener("pointermove", (event) => {
+        if (!layout || liveDrag !== event.pointerId) return;
+        const rect = panes[0].canvas.getBoundingClientRect();
+        trial(i, layout.unproject([event.clientX - rect.left, event.clientY - rect.top]));
+      });
+      handle.addEventListener("lostpointercapture", () => { liveDrag = null; });
+      panes[0].holder.append(handle);
+      return handle;
+    });
+
+    function selectSite(index) {
+      selected = index;
+      picker.value = siteID(index);
+      render();
+    }
+    pickPoint(panes[0], () => xy, () => layout, selectSite);
+
+    function assignStep(run) {
+      const current = assign(xy, run.centers);
+      run.changed = run.labels ? current.filter((label, i) => label !== run.labels[i]).length : xy.length;
+      run.labels = current;
+      run.history.push(sum(inertia(xy, current, run.centers)));
+      run.phase = "assign";
+    }
+
+    function moveStep(run) {
+      run.prior = run.centers;
+      run.centers = means(xy, run.labels, run.centers);
+      run.trail.push(copyPoints(run.centers));
+      run.history.push(sum(inertia(xy, run.labels, run.centers)));
+      run.phase = "mean";
+    }
+
+    function iterate(run) {
+      assignStep(run);
+      moveStep(run);
+      run.steps++;
+      run.stable = run.changed === 0 && run.centers.every((center, i) => squared(center, run.prior[i]) < 1e-16);
+    }
+
+    function trial(i, next) {
+      const run = state();
+      run.centers[i] = next.map((value, axis) => Math.min(limit[axis * 2 + 1], Math.max(limit[axis * 2], value)));
+      run.prior = null;
+      run.history = [];
+      run.trail = [copyPoints(run.centers)];
+      run.steps = 0;
+      run.stable = false;
+      run.phase = "trial";
+      render();
+    }
+
+    function render() {
+      const run = state();
+      const totals = run.labels ? inertia(xy, run.labels, run.centers) : null;
+      const value = totals && sum(totals);
+      const sizes = run.labels && counts(run.labels, run.centers.length);
+      const targets = lesson === "c03" && sizes ? means(xy, run.labels, run.centers) : null;
+      const nearest = run.centers.map((center, i) => [squared(xy[selected], center), i])
+        .sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+      const inspect = lesson === "c02" ? nearest.slice(0, 2).map(([, label]) => label) :
+        [run.labels ? run.labels[selected] : nearest[0][1]];
+      const guides = compare ? run.trail.slice(1).flatMap((centers, step) =>
+        centers.map((point, i) => ({ a: run.trail[step][i], b: point, stroke: color(i), dash: [3, 3] }))) : [];
+      layout = scatter(panes[0], xy, { selected, names: true, labels: run.labels, centers: run.centers, limit, guides,
+        old: run.prior, targets, links: inspect.map((label) => ({ a: xy[selected], b: run.centers[label], stroke: color(label) })),
+        title: compare ? "Start " + (activeStart + 1) : lesson === "c13" ? "Trial with fixed memberships" : "" });
+      if (layout) handles.forEach((handle, i) => {
+        const [x, y] = layout.project(run.centers[i]);
+        handle.style.left = x / layout.w * 100 + "%";
+        handle.style.top = y / layout.h * 100 + "%";
+        handle.classList.toggle("w10-selected-center", i === activeCenter);
+        handle.textContent = String(i + 1);
+      });
+
+      centroid.value = String(activeCenter);
+      coordinate.forEach((input, i) => { input.value = number(run.centers[activeCenter][i], 3); });
+      details.setAttribute("data-inertia", totals ? String(value) : "");
+      details.textContent = totals ? "Inertia " + number(value) + " · group " + (activeCenter + 1) + " " + number(totals[activeCenter]) :
+        "Memberships are hidden.";
+      const local = "d² " + inspect.map((label) => "C" + (label + 1) + " " + number(squared(xy[selected], run.centers[label]))).join(" · ");
+      const countText = sizes ? sizes.map((size, i) => "C" + (i + 1) + " " + (size || "empty")).join(" · ") : "";
+      countsView.textContent = lesson === "c02" ? local : countText;
+      if (lesson === "c03") {
+        previousPosition.hidden = !run.prior;
+        if (run.prior) previousPosition.textContent = "Previous center " + (activeCenter + 1) +
+          " (" + run.prior[activeCenter].map((v) => number(v, 3)).join(", ") + ")";
+      }
+      if (move) move.disabled = !run.labels;
+      if (compare) {
+        const ceiling = Math.max(1, ...runs.flatMap(({ history }) => history));
+        const other = runs[1 - activeStart];
+        const last = other.history.at(-1);
+        simpleChart(panes[1], "Inertia by step", run.history.map((score, index) => [index, score]), {
+          yMax: ceiling, selected: run.history.length - 1, second: other.history,
+          skipLabels: (i) => i === 0 || i === run.history.length - 1,
+        });
+        const reason = run.stable ? "Assignments stabilized. The dashed curve shows the other start." : run.phase === "trial" ? "Assign points after moving a center." : "Compare the two starts after they stabilize.";
+        band(ctx, ["Start " + (activeStart + 1), value === null ? "· Assign points" : "· Inertia " + number(value),
+          last === undefined ? "" : "· Other start " + number(last)], reason);
+      } else if (lesson === "c02") {
+        band(ctx, [siteID(selected), "·", local, run.labels ? "· 720 sites assigned" : ""],
+          run.phase === "trial" ? "The distances preview your move. Press Assign points to refresh the colors." :
+            run.labels ? "Each point now belongs to its nearest center." : "Predict which center is nearest, then reveal the assignments.");
+      } else if (lesson === "c13") {
+        band(ctx, ["Site contribution " + number(squared(xy[selected], run.centers[inspect[0]])),
+          "· group subtotal " + number(totals[inspect[0]]), "· trial inertia " + number(value)],
+          "A distant point can contribute more because its distance is squared.");
+      } else {
+        const previous = run.history.length > 1 ? run.history.at(-2) : null;
+        const message = run.phase === "assign" ? run.changed + " memberships changed." :
+          run.phase === "mean" ? "The centers move while the assigned point colors stay fixed." :
+            "Move to the mean, then assign again to test which memberships change.";
+        band(ctx, [run.phase === "assign" ? run.changed + " changed" : "Groups of " + sizes.join(", "), "· Inertia",
+          previous === null ? number(value) : number(previous) + " → " + number(value)], message);
+      }
+    }
+    draws(ctx, render);
+  }
+
+  for (const id of ["c02", "c03", "c13", "c14"]) show(id, (ctx) => centroidLab(ctx, id));
+
+  show("c05", (ctx) => {
+    const panes = panel(2, ctx);
+    let stress = false;
+    let k = 3;
+    const summary = el("p", { class: "w10-readout" });
+    const count = select(ctx.input, "Centers k", "k", range(10).map((i) => [i + 1, String(i + 1)]), k, (value) => {
+      k = Number(value);
+      render();
+    });
+    ctx.input.append(summary, el("p", { class: "w10-readout", text: "Best of 12 fixed starts and a warm start when available." }));
+    choose(ctx, "Data", [["Monitoring sites", "data-sites", false], ["Curved groups", "data-stress", true]],
+      stress, (value) => { stress = value; render(); });
+
+    panes[1].canvas.addEventListener("click", (event) => {
+      const rect = panes[1].canvas.getBoundingClientRect();
+      const font = parseFloat(getComputedStyle(panes[1].canvas).fontSize);
+      const fraction = (event.clientX - rect.left - font * 2.9) / (rect.width - font * 3.6);
+      k = Math.max(1, Math.min(10, Math.round(fraction * 9) + 1));
+      count.value = String(k);
+      render();
+    });
+
+    function render() {
+      const points = stress ? data.stress : xy;
+      const fits = stress ? data.elbow.stress : data.elbow.sites;
+      const fit = fits[k - 1];
+      scatter(panes[0], points, { labels: fit.labels, centers: fit.centers, axes: stress ? stressAxes : zAxes,
+        title: "Fit with k = " + k });
+      simpleChart(panes[1], "Inertia for each k", fits.map((entry, i) => [i + 1, entry.inertia]), { selected: k - 1 });
+      summary.textContent = "Group sizes " + counts(fit.labels, k).join(" · ");
+      const drop = k > 1 ? fits[k - 2].inertia - fit.inertia : null;
+      band(ctx, [points.length + " points", "· k = " + k, "· inertia " + number(fit.inertia),
+        drop === null ? "" : "· drop " + number(drop)], "Look for diminishing returns, then choose k for the sampling job.");
+    }
+    draws(ctx, render);
+  });
+
+  show("c04", (ctx) => {
+    const [view] = panel(1, ctx);
+    let standard = false;
+    let layout;
+    const initial = data.starts[0];
+    const rawLabels = assign(rawXY, initial.map((i) => rawXY[i]));
+    const scaledLabels = assign(xy, initial.map((i) => xy[i]));
+    const changed = rawLabels.findIndex((label, i) => label !== scaledLabels[i]);
+    let selected = Math.max(0, changed);
+    const picker = sitePicker(ctx, selected, selectSite);
+    const measure = el("p", { class: "w10-readout" });
+    const scale = el("p", { class: "w10-readout" });
+    ctx.input.append(measure, scale);
+    const toggle = ctx.button("Standardize", () => { standard = !standard; render(); }, { role: "standardize", pressed: false });
+    function selectSite(i) { selected = i; picker.value = siteID(i); render(); }
+    pickPoint(view, () => standard ? xy : rawXY, () => layout, selectSite);
+    function render() {
+      const points = standard ? xy : rawXY;
+      const labels = standard ? scaledLabels : rawLabels;
+      const centers = initial.map((i) => points[i]);
+      const assigned = labels[selected];
+      const terms = points[selected].map((value, i) => (value - centers[assigned][i]) ** 2);
+      toggle.textContent = standard ? "Use raw readings" : "Standardize";
+      toggle.setAttribute("aria-pressed", String(standard));
+      layout = scatter(view, points, { axes: standard ? zAxes : ["Conductivity (µS/cm)", "Turbidity (NTU)"],
+        labels, centers, selected, names: true, equal: standard,
+        links: [{ a: points[selected], b: centers[assigned], stroke: color(assigned) }] });
+      measure.textContent = "Squared contributions " + number(terms[0], 3) + " + " + number(terms[1], 3);
+      scale.textContent = "Means " + data.mean.slice(0, 2).map((v) => number(v)).join(" / ") +
+        " · SDs " + data.sd.slice(0, 2).map((v) => number(v)).join(" / ");
+      band(ctx, [standard ? "Standardized" : "Raw numeric scale", "· " + siteID(selected) + " → center " + (assigned + 1)],
+        standard ? "The standardized axes share a scale. " + (rawLabels[selected] !== scaledLabels[selected] ?
+          "This site changed groups." : "This site kept its group.") : "The raw axes use different units. Compare the squared terms.");
+    }
+    draws(ctx, render);
+  });
+
+  const linkageNames = ["single", "complete", "average"];
+  const capital = (s) => s[0].toUpperCase() + s.slice(1);
+  const stressCount = data.stress.length;
+
+  function members(tree, id) {
+    if (id < stressCount) return [id];
+    const [left, right] = tree[id - stressCount];
+    return [...members(tree, left), ...members(tree, right)];
+  }
+
+  function treeChart(view, tree, height, result, highlight) {
+    const v = canvasContext(view, "Condensed dendrogram for 480 observations. Cut " + number(height, 5) +
+      " gives " + result.groups.length + " groups, with sizes " + result.groups.map((group) => group.members.length).join(", ") + ".");
+    if (!v) return;
+    const { g, w, h, size } = v;
+    const maxHeight = tree.at(-1)[2];
+    const left = size * 2.25;
+    const right = w - size * 0.45;
+    const top = size * 1.45;
+    const bottom = h - size * 1.4;
+    const Y = (y) => bottom - y * (bottom - top) / maxHeight;
+    const leaves = new Map(result.groups.map((group, i) => [group.id, { ...group, color: color(i) }]));
+    let shown = 0;
+    label(g, w / 2, size * 0.55, "Dendrogram height", ink, "center");
+    segment(g, [left, top], [left, bottom], muted);
+    label(g, left - size * 0.15, top, number(maxHeight, 2), muted, "right");
+    label(g, left - size * 0.15, bottom, "0", muted, "right");
+    function drawNode(id) {
+      if (leaves.has(id)) {
+        const { members: rows, color: fill } = leaves.get(id);
+        const x = left + (right - left) * (shown++ + 0.5) / result.groups.length;
+        const y = id < stressCount ? bottom : Y(tree[id - stressCount][2]);
+        mark(g, x, y, 4.5, fill);
+        label(g, x, h - size * 0.52, String(rows.length), fill, "center");
+        if (y < bottom - 4) segment(g, [x, y], [x, bottom], fill, 1, [3, 5]);
+        return [x, y];
+      }
+      const [a, b, distance] = tree[id - stressCount];
+      const p = drawNode(a);
+      const q = drawNode(b);
+      const y = Y(distance);
+      const stroke = id === highlight ? palette[2] : muted;
+      segment(g, p, [p[0], y], stroke, 2);
+      segment(g, q, [q[0], y], stroke, 2);
+      segment(g, [p[0], y], [q[0], y], stroke, id === highlight ? 4 : 2);
+      return [(p[0] + q[0]) / 2, y];
+    }
+    drawNode(stressCount * 2 - 2);
+    if (height >= 0) segment(g, [left, Y(height)], [right, Y(height)], palette[2], 1.5, [6, 5]);
+  }
+
+  function cutAtCount(tree, groups) {
+    const upper = tree[stressCount - groups][2];
+    const lower = tree[stressCount - groups - 1][2];
+    return (upper + lower) / 2;
+  }
+
+  show("c06", (ctx) => {
+    const panes = panel(2, ctx);
+    let ruleName = "single";
+    let step = stressCount - 5;
+    let history = null;
+    const pair = el("p", { class: "w10-readout" });
+    ctx.input.append(pair);
+    choose(ctx, "Rule", linkageNames.map((name) => [capital(name), "link-" + name, name]), ruleName,
+      (value) => { ruleName = value; history = null; render(); });
+    ctx.button("Earlier merge", () => { step--; history = null; render(); }, { role: "merge-earlier" });
+    ctx.button("Later merge", () => { step++; history = null; render(); }, { role: "merge-later" });
+    const earlier = ctx.controls.querySelector('[data-role="merge-earlier"]');
+    const later = ctx.controls.querySelector('[data-role="merge-later"]');
+    function render() {
+      const tree = data.trees[ruleName];
+      const [left, right, height] = tree[step];
+      const a = members(tree, left);
+      const b = members(tree, right);
+      if (!history) {
+        let min = [Infinity, 0, 0];
+        let max = [-1, 0, 0];
+        let total = 0;
+        for (const i of a) {
+          for (const j of b) {
+            const d = Math.sqrt(squared(data.stress[i], data.stress[j]));
+            if (d < min[0]) min = [d, i, j];
+            if (d > max[0]) max = [d, i, j];
+            total += d;
+          }
+        }
+        history = { min, max, average: total / (a.length * b.length) };
+      }
+      const cutHeight = height - Math.max(1e-10, height * 1e-8);
+      const result = cut(tree, stressCount, cutHeight);
+      const labels = Array(stressCount).fill(-1);
+      [...a, ...b].forEach((i) => { labels[i] = result.labels[i]; });
+      const witness = ruleName === "single" ? history.min : history.max;
+      const links = ruleName === "average" ? [] : [{ a: data.stress[witness[1]], b: data.stress[witness[2]], stroke: palette[2] }];
+      scatter(panes[0], data.stress, { labels, bridge: data.bridge, links, axes: stressAxes, title: "Two candidate groups" });
+      treeChart(panes[1], tree, cutHeight, result, step + stressCount);
+      const detail = ruleName === "single" ? "Closest cross pair" : ruleName === "complete" ? "Farthest cross pair" : "Mean of all cross pairs";
+      pair.textContent = detail + " · " + a.length + " × " + b.length + " pairs";
+      band(ctx, [capital(ruleName), "· merge " + (step + 1), "· height " + number(height, 4)],
+        "The linkage rule decides which distance brings the groups together.");
+      earlier.disabled = step <= stressCount - 8;
+      later.disabled = step >= stressCount - 2;
+    }
+    draws(ctx, render);
+  });
+
+  show("c07", (ctx) => {
+    const panes = panel(2, ctx);
+    let ruleName = "single";
+    let target = 3;
+    let compare = false;
+    const status = el("p", { class: "w10-readout" });
+    ctx.input.append(status, el("p", { class: "w10-readout", text: "Ringed observations form the bridge." }));
+    select(ctx.input, "Linkage", "linkage", linkageNames.map((name) => [name, capital(name)]), ruleName,
+      (value) => { ruleName = value; render(); });
+    choose(ctx, "Cut", [["6 groups", "cut-six", 6], ["5 groups", "cut-many", 5], ["4 groups", "cut-four", 4],
+      ["3 groups", "cut-three", 3], ["2 groups", "cut-few", 2]],
+    target, (value) => { target = value; render(); });
+    const toggle = ctx.button("Compare K-Means", () => { compare = !compare; render(); },
+      { role: "compare-kmeans", pressed: false });
+    function render() {
+      const tree = data.trees[ruleName];
+      const height = cutAtCount(tree, target);
+      const result = cut(tree, stressCount, height);
+      const count = result.groups.length;
+      const fit = data.elbow.stress[count - 1];
+      const showFit = compare && !!fit;
+      treeChart(panes[0], tree, height, result);
+      scatter(panes[1], data.stress, { labels: showFit ? fit.labels : result.labels,
+        centers: showFit ? fit.centers : null, axes: stressAxes, bridge: data.bridge,
+        title: showFit ? "K-Means, same count" : "Groups at the cut" });
+      status.textContent = "Groups from the tree " + result.groups.map((group) => group.members.length).join(" · ");
+      toggle.setAttribute("aria-pressed", String(compare));
+      toggle.textContent = compare ? "Show tree groups" : "Compare K-Means";
+      band(ctx, ["Cut " + number(height, 5), "· " + count + " groups", showFit ? "· K-Means comparison" : ""],
+        "Follow the bridge or switch linkage to see which observations join.");
+    }
+    draws(ctx, render);
+  });
+
+  show("c08", (ctx) => {
+    const [view] = panel(1, ctx);
+    const xx = sum(xy.map((p) => p[0] ** 2));
+    const yy = sum(xy.map((p) => p[1] ** 2));
+    const cross = sum(xy.map((p) => p[0] * p[1]));
+    const best = (Math.atan2(2 * cross, xx - yy) * 90 / Math.PI + 180) % 180;
+    const inspected = [0, 93, 190, 285, 385, 490, 595, 700];
+    let angle = 0;
+    let revealed = false;
+    let layout;
+    let held = null;
+    const axis = slider(ctx.input, "Axis angle", "angle", 0, 179, angle, (value) => {
+      angle = value;
+      revealed = false;
+      render();
+    });
+    const stats = el("p", { class: "w10-readout" });
+    const scoreStrip = el("p", { class: "w10-readout", "data-score-strip": "" });
+    ctx.input.append(stats, scoreStrip);
+    ctx.button("Reveal PC1 and PC2", () => { angle = best; revealed = true; render(); },
+      { role: "reveal-pcs", primary: true });
+    view.canvas.style.touchAction = "none";
+    view.canvas.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0 || !layout) return;
+      held = event.pointerId;
+      view.canvas.setPointerCapture(held);
+      rotate(event);
+    });
+    view.canvas.addEventListener("pointermove", (event) => { if (held === event.pointerId) rotate(event); });
+    view.canvas.addEventListener("lostpointercapture", () => { held = null; });
+    function rotate(event) {
+      const rect = view.canvas.getBoundingClientRect();
+      const point = layout.unproject([event.clientX - rect.left, event.clientY - rect.top]);
+      angle = (Math.atan2(point[1], point[0]) * 180 / Math.PI + 180) % 180;
+      revealed = false;
+      render();
+    }
+    function render() {
+      const theta = angle * Math.PI / 180;
+      const d = [Math.cos(theta), Math.sin(theta)];
+      const ortho = [-d[1], d[0]];
+      const scores = xy.map((point) => dot(point, d));
+      const scoreMean = sum(scores) / scores.length;
+      const variance = sum(scores.map((score) => (score - scoreMean) ** 2)) / (scores.length - 1);
+      const vector = (direction, length) => direction.map((value) => value * length);
+      const guides = [{ a: vector(d, -20), b: vector(d, 20), stroke: palette[0] }];
+      const projected = inspected.map((i) => vector(d, scores[i]));
+      guides.push(...inspected.map((i, index) => ({ a: xy[i], b: projected[index], stroke: palette[2], dash: [4, 4] })));
+      if (revealed) guides.push({ a: vector(ortho, -20), b: vector(ortho, 20), stroke: palette[1], dash: [9, 6] });
+      layout = scatter(view, xy, { guides, ring: inspected, projected, title: revealed ? "PC1 solid · PC2 dashed" : "Drag to rotate the projection axis" });
+      axis.input.value = String(Math.round(angle));
+      axis.value.textContent = number(angle, 1) + "°";
+      stats.textContent = "720 scores; eight shown.";
+      scoreStrip.textContent = "Shown scores: " + inspected.map((i) => scores[i]).sort((a, b) => a - b)
+        .map((value) => number(value, 1)).join(" · ");
+      band(ctx, [revealed ? "PC1 at " + number(angle, 1) + "°" : "Angle " + number(angle, 1) + "°",
+        "· sample variance " + number(variance, 3)], "PC1 captures the largest projected sample variance.");
+    }
+    draws(ctx, render);
+  });
+
+  const shortFeatures = ["Conductivity", "Turbidity", "Temperature", "Oxygen", "pH", "Nitrate"];
+
+  show("c09", (ctx) => {
+    const panes = panel(2, ctx);
+    let reverse = false;
+    let selected = defaultSite;
+    let layout;
+    const picker = sitePicker(ctx, selected, selectSite);
+    const terms = el("dl", { class: "w10-profile", "aria-label": "Standardized values and PC1 score contributions" });
+    ctx.input.append(el("p", { class: "w10-readout", text: "Standardized value → PC1 term" }), terms);
+    const flip = ctx.button("Reverse PC1", () => { reverse = !reverse; render(); }, { role: "reverse-axis", pressed: false });
+    function selectSite(i) { selected = i; picker.value = siteID(i); render(); }
+    const displayPoints = () => reverse ? pcaXY.map(([x, y]) => [-x, y]) : pcaXY;
+    pickPoint(panes[0], displayPoints, () => layout, selectSite);
+    function render() {
+      const sign = reverse ? -1 : 1;
+      const direction = data.pca.components[0].map((v) => v * sign);
+      const contribution = direction.map((coef, i) => coef * scaled[selected][i]);
+      flip.setAttribute("aria-pressed", String(reverse));
+      terms.replaceChildren(...shortFeatures.map((name, i) => el("div", {}, [
+        el("dt", { text: name }), el("dd", { text: number(scaled[selected][i]) + " → " + number(contribution[i], 3) }),
+      ])));
+      layout = scatter(panes[0], displayPoints(), { selected, names: true, axes: pcaAxes, title: "720 PCA positions" });
+      bars(panes[1], "PC1 coefficients", shortFeatures.map((name, i) => [name, direction[i]]), { signed: true });
+      band(ctx, [reverse ? "Reversed PC1" : "PC1", "· " + siteID(selected) + " score " + number(sum(contribution), 3)],
+        "The coefficients define the direction. The score locates this observation along it.");
+    }
+    draws(ctx, render);
+  });
+
+  show("c10", (ctx) => {
+    const panes = panel(2, ctx);
+    let selected = defaultSite;
+    let count = 2;
+    let layout;
+    const picker = sitePicker(ctx, selected, selectSite);
+    const reconstructed = el("div");
+    slider(ctx.input, "Keep PCs", "components", 1, 6, count, (value) => { count = value; render(); });
+    ctx.input.append(reconstructed);
+    function selectSite(i) { selected = i; picker.value = siteID(i); render(); }
+    pickPoint(panes[0], () => pcaXY, () => layout, selectSite);
+    const shares = data.pca.ratios.map((r) => 100 * r);
+    const cumulative = shares.map((_, i) => sum(shares.slice(0, i + 1)));
+    function render() {
+      const inferred = scaled[selected].map((_, i) =>
+        sum(data.pca.components.slice(0, count).map((component, d) => component[i] * data.pca.scores[selected][d])));
+      reconstructed.replaceChildren(el("dl", { class: "w10-profile", "aria-label": "Original standardized values and reconstructed values" },
+        shortFeatures.map((name, i) => el("div", {}, [el("dt", { text: name }),
+          el("dd", { text: number(scaled[selected][i]) + " → " + number(inferred[i]) })]))));
+      layout = scatter(panes[0], pcaXY, { axes: pcaAxes, selected, names: true, title: "PC1 + PC2 · " + number(cumulative[1], 1) + "%" });
+      simpleChart(panes[1], "Variance · share and cumulative", shares.map((v, i) => [i + 1, v]), {
+        yMax: 100, percent: true, selected: count - 1, second: cumulative,
+      });
+      band(ctx, ["Keep " + count + " PCs", "→ " + number(cumulative[count - 1], 1) + "% retained"],
+        "Compare the original standardized values with this site's reconstruction.");
+    }
+    draws(ctx, render);
+  });
+
+  function affinities(index, perplexity) {
+    // The fitted Barnes–Hut run uses up to 3 × perplexity + 1 input neighbors.
+    const eligible = new Set(neighbors(scaled, index, Math.min(scaled.length - 1, 3 * perplexity + 1)));
+    const distances = scaled.map((row, i) => eligible.has(i) ? squared(scaled[index], row) : Infinity);
+    const lowest = Math.min(...distances);
+    const target = Math.log(perplexity);
+    let lower = 0;
+    let upper = Infinity;
+    let beta = 1;
+    let weights = [];
+    for (let step = 0; step < 45; step++) {
+      weights = distances.map((distance) => Math.exp(-beta * (distance - lowest)));
+      const total = sum(weights);
+      weights = weights.map((weight) => weight / total);
+      const entropy = -sum(weights.map((p) => p > 0 ? p * Math.log(p) : 0));
+      if (Math.abs(entropy - target) < 1e-8) break;
+      if (entropy > target) {
+        lower = beta;
+        beta = Number.isFinite(upper) ? (beta + upper) / 2 : beta * 2;
+      } else {
+        upper = beta;
+        beta = (beta + lower) / 2;
+      }
+    }
+    return weights;
+  }
+
+  function embedding(view, points, selected, title = "Computed t-SNE") {
+    const nearby = neighbors(points, selected);
+    return scatter(view, points, { axes: mapAxes, selected, names: true, ring: nearby, tick: false, title });
+  }
+
+  show("c11", (ctx) => {
+    const panes = panel(2, ctx);
+    const map = data.tsne["30-11"];
+    let selected = defaultSite;
+    let displayWeights = false;
+    let layout;
+    const picker = sitePicker(ctx, selected, selectSite);
+    const readout = el("p", { class: "w10-readout" });
+    ctx.input.append(readout, el("p", { class: "w10-readout", text: "Six standardized input features." }));
+    const toggle = ctx.button("Show local affinities", () => { displayWeights = !displayWeights; render(); },
+      { role: "affinities", pressed: false });
+    function selectSite(i) { selected = i; picker.value = siteID(i); render(); }
+    pickPoint(panes[1], () => map, () => layout, selectSite);
+
+    function render() {
+      const input = neighbors(scaled, selected);
+      const mapNeighbors = neighbors(map, selected);
+      const agreed = overlap(input, mapNeighbors);
+      const weights = displayWeights ? affinities(selected, 30) : null;
+      const values = input.slice(0, 8).map((i) =>
+        [siteID(i), weights ? 100 * weights[i] : Math.sqrt(squared(scaled[i], scaled[selected]))]);
+      bars(panes[0], weights ? "Conditional affinity (%)" : "Input distance", values);
+      layout = embedding(panes[1], map, selected);
+      readout.textContent = "Original and map share " + agreed + " of 10 nearest neighbors.";
+      toggle.setAttribute("aria-pressed", String(displayWeights));
+      toggle.textContent = displayWeights ? "Show input distances" : "Show local affinities";
+      band(ctx, [siteID(selected), displayWeights ? "· local affinity favors nearby inputs" : "· compare input distances",
+        "· overlap " + agreed + "/10"],
+        displayWeights ? "These are one site's conditional affinities. Fitting combines them with affinities from other sites." :
+          "The rings mark map neighbors. Check their agreement with the original measurements.");
+    }
+    draws(ctx, render);
+  });
+
+  show("c15", (ctx) => {
+    const panes = panel(2, ctx);
+    let selected = defaultSite;
+    let perplexity = 30;
+    let seed = 29;
+    let compare = "seed";
+    let layouts = [];
+    let views = [];
+    const picker = sitePicker(ctx, selected, selectSite);
+    const readout = el("p", { class: "w10-readout" });
+    let list = -1;
+    const ids = el("p", { class: "w10-readout", "data-neighbor-ids": "" });
+    ctx.input.append(readout);
+    select(ctx.input, "Perplexity", "perplexity", [5, 30, 60].map((value) => [value, String(value)]), perplexity,
+      (value) => { perplexity = Number(value); compare = "perplexity"; render(); });
+    select(ctx.input, "List neighbors", "neighbor-ids", [[-1, "Hide"], [0, "Left map"], [1, "Right map"]],
+      list, (value) => { list = Number(value); render(); });
+    ctx.input.append(ids);
+    choose(ctx, "Starting seed", [["11", "seed-11", 11], ["29", "seed-29", 29]], seed,
+      (value) => { seed = value; compare = "seed"; render(); });
+    ctx.button("Stable example", () => selectSite(data.examples.stable), { role: "stable-site" });
+    ctx.button("Fragile example", () => selectSite(data.examples.fragile), { role: "fragile-site" });
+    function selectSite(i) { selected = i; picker.value = siteID(i); render(); }
+    panes.forEach((pane, i) => pickPoint(pane, () => views[i], () => layouts[i], selectSite));
+
+    function render() {
+      const startP = compare === "seed" ? perplexity : perplexity === 30 ? 5 : 30;
+      const startSeed = compare === "seed" ? seed === 29 ? 11 : 29 : seed;
+      views = [data.tsne[startP + "-" + startSeed], data.tsne[perplexity + "-" + seed]];
+      layouts = views.map((points, i) => embedding(panes[i], points, selected,
+        i === 0 ? "P " + startP + " · seed " + startSeed : "P " + perplexity + " · seed " + seed));
+      const lists = views.map((points) => neighbors(points, selected));
+      const original = neighbors(scaled, selected);
+      readout.textContent = "Input overlap, left / right: " + lists.map((items) => overlap(original, items) + "/10").join(" · ");
+      ids.hidden = list < 0;
+      ids.textContent = list < 0 ? "" : lists[list].map(siteID).join(" · ");
+      band(ctx, [siteID(selected), compare === "seed" ? "· seeds " + startSeed + " and " + seed :
+        "· perplexity " + startP + " and " + perplexity, "· map overlap " + overlap(...lists) + "/10"],
+        compare === "seed" ? "Only the starting seed changed. Compare neighbor IDs across the two maps." :
+          "Only perplexity changed. It controls the effective scale of the input neighborhood.");
+    }
+    draws(ctx, render);
+  });
+
+  show("c12", (ctx) => {
+    const panes = panel(2, ctx);
+    const map = data.tsne["30-11"];
+    const views = [pcaXY, map];
+    let selected = defaultSite;
+    let job = "K-Means";
+    let layouts = [];
+    const picker = sitePicker(ctx, selected, selectSite);
+    const readings = el("div");
+    const comparison = el("p", { class: "w10-readout" });
+    const rowLabels = el("p", { class: "w10-readout" });
+    ctx.input.append(rowLabels, readings, comparison);
+    choose(ctx, "Field job", [["Sampling groups", "job-kmeans", "K-Means"], ["Nested groups", "job-tree", "Dendrogram"],
+      ["Variance retained", "job-pca", "PCA"], ["Explore neighbors", "job-tsne", "t-SNE"]],
+      job, (value) => { job = value; render(); });
+    const jobs = {
+      "K-Means": "Choose a fixed number of sampling groups.",
+      Dendrogram: "Inspect nested groups at different cut heights.",
+      PCA: "Summarize measurements using linear directions and a variance ratio.",
+      "t-SNE": "Explore local neighbors and verify their measured profiles.",
+    };
+    function selectSite(i) { selected = i; picker.value = siteID(i); render(); }
+    panes.forEach((pane, i) => pickPoint(pane, () => views[i], () => layouts[i], selectSite));
+    function render() {
+      const pcaList = neighbors(pcaXY, selected);
+      const mapList = neighbors(map, selected);
+      const [pcaNeighbor] = pcaList;
+      const [mapNeighbor] = mapList;
+      const dist = (i) => number(Math.sqrt(squared(scaled[selected], scaled[i])), 2);
+      rowLabels.textContent = siteID(selected) + " / " + siteID(mapNeighbor) + " (t-SNE)";
+      readings.replaceChildren(profile(selected, mapNeighbor));
+      comparison.textContent = "PCA " + dist(pcaNeighbor) + " / t-SNE " + dist(mapNeighbor);
+      comparison.title = "Distances to each map neighbor in standardized input space";
+      layouts = [scatter(panes[0], pcaXY, { axes: pcaAxes, selected, names: true, ring: [pcaNeighbor], title: "PCA nearest " + siteID(pcaNeighbor) }),
+        scatter(panes[1], map, { axes: mapAxes, selected, names: true, ring: [mapNeighbor], tick: false, title: "t-SNE nearest " + siteID(mapNeighbor) })];
+      band(ctx, [job, "· " + jobs[job]], "The maps share " + overlap(pcaList, mapList) + " of 10 neighbors. Verify both against the readings.");
+    }
+    draws(ctx, render);
+  });
+
+  show("summary", (ctx) => {
+    const index = defaultSite;
+    const fit = data.elbow.sites[3];
+    const map = data.tsne["30-11"];
+    const closest = neighbors(map, index, 1)[0];
+    const rows = [
+      ["K-Means", "Fixed sampling groups", "Group " + (fit.labels[index] + 1) + " at k = 4"],
+      ["Dendrogram", "Nested groups", "Group " + (data.siteCutLabels[index] + 1) + " at a four-group cut"],
+      ["PCA", "Linear variance summary", "PC1 + PC2 retain " + percent(sum(data.pca.ratios.slice(0, 2)))],
+      ["t-SNE", "Local neighbor map", "Nearest map site " + siteID(closest)],
+    ];
+    ctx.figure.append(el("p", { class: "w10-readout", text: "One site across the views · " + siteID(index) }),
+      el("table", { class: "data-table", "aria-label": "Four ways to inspect site " + siteID(index) }, [
+        el("tbody", {}, rows.map(([method, task, result]) =>
+          el("tr", {}, [el("th", { scope: "row", text: method }), el("td", { text: task }), el("td", { text: result })]))),
+      ]));
   });
 })();

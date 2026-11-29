@@ -160,7 +160,7 @@
     if (q.related) {
       var link = el("a", {
         class: "tool", href: "#" + q.related, "data-role": "related-review",
-        text: t.related + Core.describe(q.related).index,
+        text: t.related + Deck.describe(q.related).index,
       });
       link.addEventListener("click", function (ev) {
         if (ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
@@ -176,7 +176,10 @@
   /* ---------- End panel ---------- */
 
   function weekChecks(week) {
-    return Core.weekIds(week).filter(function (id) { return Core.describe(id).kind === "check"; });
+    return Deck.order.filter(function (id) {
+      var d = Deck.describe(id);
+      return d.week === week && d.kind === "check";
+    });
   }
 
   function statusText(qid) {
