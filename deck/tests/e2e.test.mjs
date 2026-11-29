@@ -1687,3 +1687,21 @@ describe("week 12 lessons", () => {
     await context.close();
   });
 });
+
+/* ---------- Symbol glyphs ---------- */
+
+describe("symbol glyphs", () => {
+  test("characters TH SarabunPSK lacks come from the local symbol face", { skip: process.platform !== "win32" && "Segoe UI is a Windows font" }, async () => {
+    const context = await browser.newContext({ viewport: WIDE });
+    const page = await context.newPage();
+    await page.goto(new URL("../dist/week-13.html", import.meta.url).href + "#w13-c02");
+    await settled(page, "w13-c02");
+    const status = await page.evaluate(async () => {
+      await document.fonts.load('32px "Deck Symbols"', "→ₜ");
+      await document.fonts.load('bold 32px "Deck Symbols"', "→ₜ");
+      return [...document.fonts].filter((f) => f.family.replace(/"/g, "") === "Deck Symbols").map((f) => f.status);
+    });
+    assert.ok(status.length > 0 && status.every((s) => s === "loaded"), JSON.stringify(status));
+    await context.close();
+  });
+});
