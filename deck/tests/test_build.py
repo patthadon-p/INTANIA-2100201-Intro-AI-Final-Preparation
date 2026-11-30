@@ -368,23 +368,67 @@ def deck_data(html):
     return json.loads(re.search(r'<script type="application/json" id="deck-data">(.*?)</script>', html, re.S).group(1))
 
 
+MOCK1_BLUEPRINT = {8: 7, 9: 8, 10: 8, 11: 10, 12: 10, 13: 7}
+MOCK_TOPICS = {
+    8: "Naive Bayes", 9: "Decision trees", 10: "Clustering and dimensionality reduction",
+    11: "Dense neural networks", 12: "Convolutional neural networks", 13: "Sequence models",
+}
+
+
+def fixture_mock(lessons, blueprint=MOCK1_BLUEPRINT):
+    """A valid Mock 1 in the source format, independent of the real questions: answers
+    cycle A–D from q01, and revisits spread through each week from its first lesson."""
+    by_week = {}
+    for route, lesson in lessons.items():
+        by_week.setdefault(lesson["week"], []).append(route)
+    part = lambda w: "Weeks 11–12 lecturer" if w in (11, 12) else "Other lecturers"
+    out = [
+        "# Mock exam 1 · ข้อสอบเสมือนจริง ชุดที่ 1", "", "**Status:** placeholder", "**Time:** 120 minutes", "",
+        "## Blueprint", "", "| Week | Topic | Part | Questions |", "| --- | --- | --- | ---: |",
+    ]
+    out += [f"| {w} | {MOCK_TOPICS[w]} | {part(w)} | {k} |" for w, k in blueprint.items()]
+    out += ["", "## Questions", ""]
+    n = 0
+    for w, k in blueprint.items():
+        ids = by_week[w]
+        for i in range(k):
+            answer = "ABCD"[n % 4]
+            n += 1
+            out += [
+                f"### m1-q{n:02d} · Answer {answer} · Revisit {ids[i * len(ids) // k]}", "",
+                "| Part | ไทย (default) | English |", "| --- | --- | --- |",
+                f"| Prompt | ข้อที่ {n} | Question {n} |",
+            ]
+            out += [f"| {x} | ตัวเลือก {x} | Choice {x} |" for x in "ABCD"]
+            out += [f"| Why {answer} | เหตุผล {answer} | Why {answer} |"]
+            out += [f"| If {x} | ข้อ {x} | About {x} |" for x in "ABCD" if x != answer] + [""]
+    return "\n".join(out)
+
+
 class MockParseTest(unittest.TestCase):
+    """The build's mock rules, tested on a fixture so the real questions can change freely."""
+
     @classmethod
     def setUpClass(cls):
         cls.lessons = build.lesson_index(build.built_weeks())
+        cls.fixture = fixture_mock(cls.lessons)
 
     def payload(self, md, n=1):
         return build.mock_payload(n, md, self.lessons)
 
-    def test_placeholder_mocks_parse_to_fifty(self):
+    def test_mock_sources_parse_to_fifty(self):
         for n, md in MOCK_MD.items():
             p = self.payload(md, n)
             self.assertEqual(p["id"], f"m{n}")
             self.assertEqual(p["title"], f"Mock exam {n} · ข้อสอบเสมือนจริง ชุดที่ {n}")
             self.assertEqual([q["id"] for q in p["questions"]], [f"m{n}-q{i:02d}" for i in range(1, 51)])
-            self.assertEqual(p["status"], "placeholder")
+            self.assertIn(p["status"], ("placeholder", "ready"))
             self.assertEqual(p["minutes"], 120)
-            self.assertEqual(p["questions"][0]["th"]["choices"]["A"], "ตัวเลือก A")
+
+    def test_fixture_parses(self):
+        p = self.payload(self.fixture)
+        self.assertEqual(p["questions"][0]["th"]["choices"]["A"], "ตัวเลือก A")
+        self.assertEqual(p["questions"][0]["revisit"], "w08-c01")
 
     def test_split_counts_follow_the_paper(self):
         for n, md in MOCK_MD.items():
@@ -400,7 +444,7 @@ class MockParseTest(unittest.TestCase):
 
     def test_wrong_split_is_rejected(self):
         md = (
-            MOCK_MD[1]
+            self.fixture
             .replace("Revisit w11-c01", "Revisit w08-c03", 1)
             .replace("| 8 | Naive Bayes | Other lecturers | 7 |", "| 8 | Naive Bayes | Other lecturers | 8 |")
             .replace("| 11 | Dense neural networks | Weeks 11–12 lecturer | 10 |", "| 11 | Dense neural networks | Weeks 11–12 lecturer | 9 |")
@@ -410,7 +454,7 @@ class MockParseTest(unittest.TestCase):
 
     def test_blueprint_mismatch_is_rejected(self):
         md = (
-            MOCK_MD[1]
+            self.fixture
             .replace("| 8 | Naive Bayes | Other lecturers | 7 |", "| 8 | Naive Bayes | Other lecturers | 6 |")
             .replace("| 9 | Decision trees | Other lecturers | 8 |", "| 9 | Decision trees | Other lecturers | 9 |")
         )
@@ -418,26 +462,26 @@ class MockParseTest(unittest.TestCase):
             self.payload(md)
 
     def test_unknown_revisit_is_rejected(self):
-        md = MOCK_MD[1].replace("Revisit w08-c01", "Revisit w08-c99", 1)
+        md = self.fixture.replace("Revisit w08-c01", "Revisit w08-c99", 1)
         with self.assertRaisesRegex(ValueError, r"m1-q01: revisit w08-c99 is not a built lesson"):
             self.payload(md)
 
     def test_question_order_is_enforced(self):
-        md = MOCK_MD[1].replace("### m1-q02 ·", "### m1-q03 ·", 1)
+        md = self.fixture.replace("### m1-q02 ·", "### m1-q03 ·", 1)
         with self.assertRaisesRegex(ValueError, r"expected question m1-q02, found m1-q03"):
             self.payload(md)
 
     def test_answer_spread_is_enforced(self):
-        # The placeholders use each letter 12 or 13 times; a 13–15 rule rejects C and D.
+        # The fixture uses each letter 12 or 13 times; a 13–15 rule rejects C and D.
         with patch.object(build, "ANSWER_SPREAD", (13, 15)):
             with self.assertRaisesRegex(ValueError, r"m1: answer C is used 12 times"):
-                self.payload(MOCK_MD[1])
+                self.payload(self.fixture)
 
     def test_status_and_time_are_required(self):
         with self.assertRaisesRegex(ValueError, r"m1: .*Status"):
-            self.payload(MOCK_MD[1].replace("**Status:** placeholder", "**Status:** draft"))
+            self.payload(self.fixture.replace("**Status:** placeholder", "**Status:** draft"))
         with self.assertRaisesRegex(ValueError, r"m1: .*Time"):
-            self.payload(MOCK_MD[1].replace("**Time:** 120 minutes", "**Time:** two hours"))
+            self.payload(self.fixture.replace("**Time:** 120 minutes", "**Time:** two hours"))
 
     def test_lessons_carry_headlines_in_teaching_order(self):
         self.assertEqual(
