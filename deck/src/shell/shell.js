@@ -17,6 +17,8 @@
     order = order.concat(ids);
   });
   var known = new Set(order);
+  var mocks = data.mocks || [];
+  function isMock(sel) { return typeof sel === "string" && mocks.some(function (m) { return m.id === sel; }); }
 
   var widgets = {};
   var originals = new Map();
@@ -202,25 +204,41 @@
         el("span", { class: "week-number", text: String(c.week) }),
         el("span", { class: "week-detail" }, [el("strong", { text: c.title }), c.built ? null : el("small", { text: "Not in this file" })]),
       ]);
-      if (c.built) {
-        b.addEventListener("click", function () {
-          outlineWeek = c.week;
-          rail.querySelectorAll("[aria-pressed]").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
-          var old = byId("route-chapter");
-          old.parentNode.replaceChild(routeChapter(c.week), old);
-          updateTabs();
-        });
-      }
+      if (c.built) b.addEventListener("click", function () { select(c.week, b); });
       rail.appendChild(b);
     });
+    if (mocks.length) rail.appendChild(el("h2", { class: "rail-sub", text: "Mock exams" }));
+    mocks.forEach(function (m) {
+      var b = el("button", {
+        type: "button", class: "button rail-week rail-mock", "data-mock": m.id, "aria-pressed": String(m.id === outlineWeek),
+      }, [
+        el("span", { class: "week-number", text: "M" + m.set }),
+        el("span", { class: "week-detail" }, [el("strong", { text: "Mock exam " + m.set }), el("small", { text: Deck.mockStatusText(m.id) })]),
+      ]);
+      b.addEventListener("click", function () { select(m.id, b); });
+      rail.appendChild(b);
+    });
+    function select(sel, button) {
+      outlineWeek = sel;
+      rail.querySelectorAll("[aria-pressed]").forEach(function (x) { x.setAttribute("aria-pressed", String(x === button)); });
+      var old = byId("route-chapter");
+      old.parentNode.replaceChild(routePanel(sel), old);
+      updateTabs();
+    }
     return rail;
+  }
+
+  /* The outline's main panel: a week's study route, or a mock exam. */
+  function routePanel(sel) {
+    if (!isMock(sel)) return routeChapter(sel);
+    return el("section", { class: "route-chapter route-mock", id: "route-chapter", "aria-label": "Mock exam" }, [Deck.mockPanel(sel)]);
   }
 
   function renderOutlinePage(message) {
     var body = els.outlineBody;
     body.innerHTML = "";
     body.className = "outline-body study study-wrap study-screen";
-    if (!outlineWeek || builtWeeks.indexOf(outlineWeek) < 0) outlineWeek = activeWeek();
+    if (!isMock(outlineWeek) && builtWeeks.indexOf(outlineWeek) < 0) outlineWeek = activeWeek() || (mocks[0] && mocks[0].id);
     body.appendChild(el("header", { class: "study-intro" }, [
       el("p", { class: "kicker", text: "Course outline" }),
       el("h1", { class: "outline-title study-title", id: "outline-h", tabindex: "-1", text: "Follow your study route" }),
@@ -233,11 +251,11 @@
         el("span", { class: "muted", text: describe(state.last).label + " · " + headlineText(state.last) }),
       ]));
     }
-    body.appendChild(el("div", { class: "route-layout" }, [weekRail(), routeChapter(outlineWeek)]));
+    body.appendChild(el("div", { class: "route-layout" }, [weekRail(), routePanel(outlineWeek)]));
     var foot = el("div", { class: "outline-foot" });
     var reset = el("button", { type: "button", class: "button text", id: "reset-progress", text: "Reset progress" });
     var confirmRow = el("span", { class: "reset-confirm", hidden: "" }, [
-      el("span", { text: "This clears your answers, review marks and last position. " }),
+      el("span", { text: "This clears your answers, review marks, last position and mock exam attempts. " }),
       el("button", { type: "button", class: "button primary", id: "reset-confirm", text: "Yes, clear my progress" }),
       el("button", { type: "button", class: "button text", id: "reset-cancel", text: "Cancel" }),
     ]);
@@ -257,6 +275,7 @@
     });
     byId("reset-confirm").addEventListener("click", function () {
       update(Core.emptyState());
+      Deck.resetMocks();
       renderOutlinePage("Progress cleared.");
       byId("outline-h").focus();
     });
@@ -264,8 +283,10 @@
 
   /* ---------- Header tabs on the study pages ---------- */
 
+  /* The week (a number) or mock exam (an id such as "m1") the page belongs to. */
   function pageWeek() {
-    return current === "outline" ? outlineWeek || activeWeek() : activeWeek();
+    if (current === "outline") return outlineWeek || activeWeek();
+    return describe(current || "").mock || activeWeek();
   }
 
   function updateTabs() {
@@ -273,7 +294,7 @@
     var d = describe(current || "outline");
     var results = d.kind === "check" && Deck.isResults && Deck.isResults(current);
     var tabs = { outline: byId("tab-outline"), practice: byId("tab-practice"), review: byId("tab-review") };
-    var on = current === "outline" ? "outline" : results ? "review" : d.kind === "check" ? "practice" : null;
+    var on = current === "outline" ? "outline" : results || d.kind === "mock-results" ? "review" : d.kind === "check" || d.mock ? "practice" : null;
     Object.keys(tabs).forEach(function (k) {
       if (k === on) tabs[k].setAttribute("aria-current", "page");
       else tabs[k].removeAttribute("aria-current");
@@ -281,6 +302,11 @@
     if (current === "outline") tabs.outline.removeAttribute("aria-haspopup");
     else tabs.outline.setAttribute("aria-haspopup", "dialog");
     if (!week) return;
+    if (isMock(week)) {
+      tabs.practice.href = "#" + Deck.mockTarget(week);
+      tabs.review.href = "#" + week + (Deck.mockStatus(week) === "submitted" ? "-results" : "-title");
+      return;
+    }
     tabs.practice.href = "#" + (d.kind === "check" && !results ? current : practiceTarget(week));
     tabs.review.href = "#" + weekChecks(week)[6];
   }
@@ -311,11 +337,20 @@
   /* The quick outline: the current week's Learn, Recap and Practice, from a lesson or a question. */
   function openOutline(trigger) {
     var week = pageWeek();
+    var body = byId("dlg-outline-body");
+    if (isMock(week)) {
+      byId("dlg-outline-h").textContent = "Quick outline · Mock exam " + week.slice(1);
+      body.innerHTML = "";
+      body.appendChild(el("p", { class: "actions" }, [link("#outline", "Open full outline", { class: "button primary" })]));
+      body.appendChild(Deck.mockPanel(week));
+      openDialog(els.dlgOutline, trigger);
+      body.scrollTop = 0;
+      return;
+    }
     var c = course(week);
     var ids = weekIdsOf(week);
     var recap = ids.filter(function (id) { return describe(id).kind === "summary"; })[0];
     byId("dlg-outline-h").textContent = "Quick outline · Week " + week;
-    var body = byId("dlg-outline-body");
     body.innerHTML = "";
     body.appendChild(el("p", { class: "quick-title", text: c.title }));
     if (c.theme) body.appendChild(el("p", { class: "muted", text: c.theme }));
@@ -544,6 +579,10 @@
   }
 
   function shortLabel(d) {
+    if (d.mock) {
+      var m = "M" + d.mock.slice(1) + " · ";
+      return m + (d.kind === "mock-question" ? d.index + " / " + d.total : d.kind === "mock-title" ? "Start" : "Results");
+    }
     if (d.kind === "content") return d.index + " / " + d.total;
     if (d.kind === "check") return "Q " + d.index + " / " + d.total;
     return { title: "Title", summary: "Recap", outline: "Outline" }[d.kind];
@@ -558,31 +597,32 @@
   function show(id, message) {
     var d = describe(id);
     document.querySelectorAll("#slides > section").forEach(function (s) { s.hidden = s.id !== id; });
-    if (id === "outline" && current !== "outline") outlineWeek = null;
+    if (id === "outline" && current !== "outline") outlineWeek = describe(current || "").mock || null;
     current = id;
-    // The outline, questions and results are study pages (Draft B); lessons keep the stage.
-    var page = id === "outline" || d.kind === "check";
+    // The outline, questions, results and mock exams are study pages (Draft B); lessons keep the stage.
+    var page = id === "outline" || d.kind === "check" || !!d.mock;
     els.app.classList.toggle("is-page", page);
     els.header.hidden = !page;
     setWhere(d.label, shortLabel(d));
-    els.crumb.textContent = d.week ? "Week " + d.week + " · " + course(d.week).title : "2100201 Introduction to AI";
-    els.btnSources.disabled = id === "outline";
+    els.crumb.textContent = d.week ? "Week " + d.week + " · " + course(d.week).title : d.mock ? d.label : "2100201 Introduction to AI";
+    els.btnSources.disabled = id === "outline" || !!d.mock;
     els.btnTerms.disabled = id === "outline" || !(data.weeks[String(d.week)] || { terms: [] }).terms.length;
-    els.btnMore.disabled = id === "outline";
+    els.btnMore.disabled = id === "outline" || !!d.mock;
     els.btnNotes.disabled = !hasNotes(id);
 
-    if (d.kind === "check" || id === "outline") returnTo = null;
-    if (returnTo && describe(returnTo).week !== d.week) returnTo = null;
+    if (d.kind === "check" || d.mock || id === "outline") returnTo = null;
+    // A mock question's lessons span weeks; a check's lesson stays in its week.
+    if (returnTo && !describe(returnTo).mock && describe(returnTo).week !== d.week) returnTo = null;
     els.backbar.hidden = !returnTo;
     if (returnTo) {
       els.back.href = "#" + returnTo;
-      els.back.textContent = "Back to check " + describe(returnTo).index;
+      els.back.textContent = (describe(returnTo).mock ? "Back to mock question " : "Back to check ") + describe(returnTo).index;
     }
 
     if (id === "outline") {
       renderOutlinePage(message);
     } else {
-      update(Core.setLast(state, id));
+      if (!d.mock) update(Core.setLast(state, id));
       mountSlide(sectionOf(id));
     }
     hooks.enter.forEach(function (fn) { fn(id); });
@@ -661,6 +701,7 @@
       openOutline(e.currentTarget);
     });
     byId("tab-review").addEventListener("click", function (e) {
+      if (isMock(pageWeek())) return;
       e.preventDefault();
       Deck.openResults(pageWeek());
     });
@@ -716,6 +757,14 @@
     isResults: function () { return false; },
     widget: widget,
     hooks: hooks,
+    /* Mock exams (mock.js): routes join the router without joining the weekly order. */
+    addRoutes: function (ids) { ids.forEach(function (id) { known.add(id); }); },
+    known: function (id) { return known.has(id); },
+    mockPanel: function () { return el("div"); },
+    mockStatusText: function () { return ""; },
+    mockTarget: function (mid) { return mid + "-title"; },
+    mockStatus: function () { return "none"; },
+    resetMocks: function () {},
     go: go,
     revisit: revisit,
     refreshNav: refreshNav,
