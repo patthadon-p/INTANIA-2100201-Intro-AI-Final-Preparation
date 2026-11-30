@@ -2,7 +2,7 @@
 
 This workspace turns six lectures from Chulalongkorn University’s introductory AI course into a study resource and an interactive HTML deck. It helps students prepare for the final exam and teach the same ideas to engineering friends, especially students in Environmental and Sustainability Engineering. The materials assume basic algebra and introduce machine-learning terms as they come up.
 
-**Current status:** The six weekly knowledge pools, the six slide storyboards, the shared deck design, and the source audit are complete. All six chapters are built as interactive HTML in `deck/`. Week 9 also has the phone layout; Weeks 8 and 10–13 are desktop-only for now. Mock exams come next.
+**Current status:** The six weekly knowledge pools, the six slide storyboards, the shared deck design, and the source audit are complete. All six chapters are built as interactive HTML in `deck/`. Week 9 also has the phone layout; Weeks 8 and 10–13 are desktop-only for now. Two 50-question mock exams are built with placeholder questions; their real questions come next.
 
 ## What the project aims to teach
 
@@ -58,7 +58,7 @@ The [course syllabus](Course%20Syllabus.pdf) lists this as a three-credit underg
 - **Flexible navigation.** The full outline shows the six weeks in a rail and each week as Learn → Recap → Practice; a quick outline opens from any lesson or question. Previous and Next controls, direct links, keyboard navigation, source access, and a resume option remain. Each chapter ends with a recap and routes into its checks or back to its lessons.
 - **Interaction and access.** Small, reproducible examples have labelled states, a reset control, and a text equivalent. Every week works with the keyboard. Only Week 9's lessons have a phone and portrait layout so far; the other weeks' lessons get theirs in the polish phase. The outline, problem set, and results are shared pages that reflow on phones in every week.
 - **One-file delivery.** Each week builds to its own HTML file, and `deck.html` combines all six into one self-contained file. The per-week files stay in the directory.
-- **Mock exams (next).** Two or three mock exam sets will go at the end of the deck, on the reserved `#m1-q01` routes.
+- **Mock exams.** Two 50-question mock exams rehearse the paper: Thai first with an English toggle, 20 questions from Weeks 11–12 and 30 from Weeks 8, 9, 10 and 13 (the build enforces the split), and no feedback until you submit. A timed attempt counts down from 2:00:00, stops while the page is closed and never submits by itself; an untimed attempt counts up. Results show the score by part and by week, with reviews of wrong, unanswered and flagged questions that link to their lessons. Each mock builds to `mock-01.html` or `mock-02.html` and is also in `deck.html`. **The questions are placeholders for now** ([mock-01.md](docs/html-slide-spec/mock-01.md), [mock-02.md](docs/html-slide-spec/mock-02.md); [design](docs/superpowers/specs/2026-11-30-mock-exams-design.md)).
 
 ## Sources and evidence
 
@@ -101,7 +101,7 @@ final/
 │   ├── src/
 │   │   ├── template.html
 │   │   ├── course.json
-│   │   ├── shell/       (core.js, shell.js, checks.js, figures.js, shell.css)
+│   │   ├── shell/       (core.js, shell.js, checks.js, mock.js, figures.js, shell.css)
 │   │   └── weeks/       (week-08/ … week-13/: slides.html, widgets.js;
 │   │                     data.json fixtures in week-09/ and week-10/)
 │   ├── tools/           (authoring-only generator for Week 10's data.json)
@@ -116,7 +116,9 @@ final/
     │   ├── week-10.md
     │   ├── week-11.md
     │   ├── week-12.md
-    │   └── week-13.md
+    │   ├── week-13.md
+    │   ├── mock-01.md     (mock exam 1 questions; placeholders for now)
+    │   └── mock-02.md     (mock exam 2 questions; placeholders for now)
     ├── superpowers/
     │   ├── plans/
     │   │   ├── 2026-11-28-lecture-knowledge-pools.md
@@ -124,9 +126,11 @@ final/
     │   │   ├── 2026-11-28-draft-c-slide-redesign.md
     │   │   ├── 2026-11-29-week-09-decision-tree-expansion.md
     │   │   ├── 2026-11-29-week-10-visual-redesign.md
-    │   │   └── 2026-11-29-week-13-html-deck.md
+    │   │   ├── 2026-11-29-week-13-html-deck.md
+    │   │   └── 2026-11-30-mock-exams.md
     │   └── specs/
-    │       └── 2026-11-28-lecture-knowledge-pools-design.md
+    │       ├── 2026-11-28-lecture-knowledge-pools-design.md
+    │       └── 2026-11-30-mock-exams-design.md
     └── ux-ui/
         ├── selected-design.md          (approved Draft C design)
         ├── lecture-slide-redesign.md   (brief behind the four drafts)
@@ -146,7 +150,7 @@ The files under `docs/superpowers/` record the [knowledge-pool design](docs/supe
 The build needs Python 3 only. The tests also need Node.js, and the browser tests need Google Chrome. Regenerating Week 10's data fixture (authoring only) needs the pinned packages in `deck/tools/requirements-week10.txt`; the committed fixture is enough to build and test.
 
 ~~~bash
-python deck/build.py          # writes each built week and deck/dist/deck.html
+python deck/build.py          # writes each built week, mock-01.html, mock-02.html and deck/dist/deck.html
 npm --prefix deck install     # once, for the browser tests (playwright-core)
 npm --prefix deck test        # logic, Week 10 model and build tests
 npm --prefix deck run e2e     # rebuilds, then runs the browser tests in Chrome
@@ -158,6 +162,6 @@ Open `deck/dist/deck.html` directly in a browser. Lessons follow the approved [D
 
 1. **All six chapters are built (desktop, 1600×900).** Each has a title, its worked-example lessons (twelve in most weeks, nineteen in Week 9 and fifteen in Week 10), a recap, seven four-choice Thai-first checks and a term list. Weeks 11 and 12 cover their lecturer’s 20-question portion.
 2. **Next phases:**
-   - Two or three mock exam sets, using the reserved `#m1-q01` routes.
+   - Write the real questions for Mock 1, then Mock 2, in `docs/html-slide-spec/mock-0N.md` (rules in the [mock exams design](docs/superpowers/specs/2026-11-30-mock-exams-design.md), "Content phase"), then set each file's `Status` to `ready`.
    - Phone and portrait layouts for every week, design polish and fuller layout tests. Week 9 already has these; the other weeks will follow the same rules.
 3. **Try the deck with a friend** when convenient: opening a direct link, using an interactive figure, switching a question to English and back, and returning from a review link without losing their place.
