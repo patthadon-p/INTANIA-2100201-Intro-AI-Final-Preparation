@@ -159,3 +159,143 @@ test("firstUnanswered finds where practice continues, or null when all are check
   QIDS.forEach((q) => { all = Core.recordAnswer(all, q, "A", false); });
   assert.equal(Core.firstUnanswered(all, QIDS), null);
 });
+
+// ---------- Mock exams ----------
+
+const T0 = 1764486000000;
+const HOUR2 = 7200000;
+const mockQs = [
+  { id: "m1-q01", answer: "A", week: 8 },
+  { id: "m1-q02", answer: "B", week: 9 },
+  { id: "m1-q03", answer: "C", week: 11 },
+  { id: "m1-q04", answer: "D", week: 12 },
+  { id: "m1-q05", answer: "A", week: 12 },
+];
+const mockParts = [
+  { label: "Weeks 11–12 lecturer", weeks: [11, 12], total: 3 },
+  { label: "Other lecturers", weeks: [8, 9, 10, 13], total: 2 },
+];
+const started = (mode = "timed") => Core.mockStart(Core.mockEmpty(), "m1", mode, mode === "timed" ? HOUR2 : null, T0);
+const elapsed = (s) => Core.mockAttempt(s, "m1").elapsedMs;
+
+test("describe labels mock routes", () => {
+  assert.deepEqual(Core.describe("m1-q05"), {
+    week: null, mock: "m1", kind: "mock-question", index: 5, total: 50, label: "Mock exam 1 · Question 5 of 50",
+  });
+  assert.deepEqual(Core.describe("m2-title"), {
+    week: null, mock: "m2", kind: "mock-title", index: null, total: 50, label: "Mock exam 2 · Start",
+  });
+  assert.equal(Core.describe("m1-results").kind, "mock-results");
+  assert.equal(Core.describe("m1-results").label, "Mock exam 1 · Results");
+});
+
+test("mockIds lists title, 50 questions and results", () => {
+  const ids = Core.mockIds("m1", 50);
+  assert.equal(ids.length, 52);
+  assert.deepEqual([ids[0], ids[1], ids[50], ids[51]], ["m1-title", "m1-q01", "m1-q50", "m1-results"]);
+});
+
+test("start, answer, clear, flag and submit; answers lock after submission", () => {
+  const empty = Core.mockEmpty();
+  assert.equal(Core.mockStatus(empty, "m1"), "none");
+  assert.equal(Core.mockAttempt(empty, "m1"), null);
+  let s = Core.mockStart(empty, "m1", "timed", HOUR2, T0);
+  assert.equal(Core.mockStatus(empty, "m1"), "none", "the old state is not mutated");
+  assert.equal(Core.mockStatus(s, "m1"), "active");
+  s = Core.mockAnswer(s, "m1", "m1-q01", "A");
+  s = Core.mockAnswer(s, "m1", "m1-q02", "C");
+  s = Core.mockAnswer(s, "m1", "m1-q02", null);
+  s = Core.mockFlag(s, "m1", "m1-q03");
+  s = Core.mockFlag(s, "m1", "m1-q04");
+  s = Core.mockFlag(s, "m1", "m1-q04");
+  assert.deepEqual(Core.mockAttempt(s, "m1").answers, { "m1-q01": "A" });
+  assert.deepEqual(Core.mockAttempt(s, "m1").flags, ["m1-q03"]);
+  s = Core.mockSubmit(s, "m1", mockQs, mockParts, T0 + 1000);
+  assert.equal(Core.mockStatus(s, "m1"), "submitted");
+  assert.equal(Core.mockAttempt(s, "m1").submittedAt, T0 + 1000);
+  const locked = Core.mockAnswer(Core.mockFlag(s, "m1", "m1-q05"), "m1", "m1-q02", "B");
+  assert.deepEqual(Core.mockAttempt(locked, "m1").answers, { "m1-q01": "A" });
+  assert.deepEqual(Core.mockAttempt(locked, "m1").flags, ["m1-q03"]);
+});
+
+test("mockScore counts by week and by part, and blanks score zero", () => {
+  const attempt = { answers: { "m1-q01": "A", "m1-q02": "C", "m1-q03": "C", "m1-q05": "A" }, flags: ["m1-q02"] };
+  const r = Core.mockScore(attempt, mockQs, mockParts);
+  assert.equal(r.score, 3);
+  assert.equal(r.total, 5);
+  assert.equal(r.answered, 4);
+  assert.deepEqual(r.byWeek, [
+    { week: 8, correct: 1, total: 1 }, { week: 9, correct: 0, total: 1 },
+    { week: 11, correct: 1, total: 1 }, { week: 12, correct: 1, total: 2 },
+  ]);
+  assert.deepEqual(r.byPart, [
+    { label: "Weeks 11–12 lecturer", correct: 2, total: 3 }, { label: "Other lecturers", correct: 1, total: 2 },
+  ]);
+  assert.deepEqual(r.wrongIds, ["m1-q02"]);
+  assert.deepEqual(r.unansweredIds, ["m1-q04"]);
+  assert.deepEqual(r.correctIds, ["m1-q01", "m1-q03", "m1-q05"]);
+  assert.deepEqual(r.flaggedIds, ["m1-q02"]);
+});
+
+test("a tick adds the time since the last tick once, even from two tabs", () => {
+  let s = started();
+  s = Core.mockTick(s, "m1", T0 + 1000);
+  s = Core.mockTick(s, "m1", T0 + 1000); // a second tab ticking at the same moment
+  s = Core.mockTick(s, "m1", T0 + 3000);
+  assert.equal(elapsed(s), 3000);
+});
+
+test("a gap over two minutes is not counted", () => {
+  let s = started();
+  s = Core.mockTick(s, "m1", T0 + 120000);
+  s = Core.mockTick(s, "m1", T0 + 240001);
+  s = Core.mockTick(s, "m1", T0 + 240501);
+  assert.equal(elapsed(s), 120500);
+});
+
+test("a stopped clock resumes without counting the closed time", () => {
+  let s = Core.mockTick(started(), "m1", T0 + 5000);
+  s = Core.mockStop(s, "m1", T0 + 6000);
+  assert.equal(elapsed(s), 6000);
+  assert.equal(Core.mockAttempt(s, "m1").tickAt, null);
+  s = Core.mockTick(s, "m1", T0 + 60000); // reopened later: restarts the clock
+  s = Core.mockTick(s, "m1", T0 + 61000);
+  assert.equal(elapsed(s), 7000);
+});
+
+test("the timed clock passes zero without submitting", () => {
+  let s = started();
+  for (let t = 60000; t <= HOUR2 + 300000; t += 60000) s = Core.mockTick(s, "m1", T0 + t);
+  assert.deepEqual(Core.mockClock(Core.mockAttempt(s, "m1")), { usedMs: 7500000, leftMs: -300000, over: true });
+  assert.equal(Core.mockStatus(s, "m1"), "active");
+  assert.deepEqual(Core.mockClock(Core.mockAttempt(started("untimed"), "m1")), { usedMs: 0, leftMs: null, over: false });
+  assert.equal(Core.clockText(HOUR2), "2:00:00");
+  assert.equal(Core.clockText(-300000), "0:05:00");
+  assert.equal(Core.clockText(3725999), "1:02:05");
+});
+
+test("submitting stops the clock and keeps the last 10 summaries", () => {
+  let s = Core.mockEmpty();
+  for (let i = 0; i < 12; i++) {
+    s = Core.mockStart(s, "m1", "untimed", null, T0 + i * 100);
+    s = Core.mockAnswer(s, "m1", "m1-q01", "A");
+    s = Core.mockSubmit(s, "m1", mockQs, mockParts, T0 + i * 100 + 10);
+  }
+  const history = s.sets.m1.history;
+  assert.equal(history.length, 10);
+  assert.deepEqual(history.at(-1), {
+    mode: "untimed", limitMs: null, startedAt: T0 + 1100, submittedAt: T0 + 1110, usedMs: 10, score: 1, total: 5,
+  });
+  assert.equal(history[0].startedAt, T0 + 200);
+  assert.equal(elapsed(Core.mockTick(s, "m1", T0 + 1200)), 10);
+});
+
+test("mockRestore rejects malformed data and round-trips good data", () => {
+  assert.deepEqual(Core.mockRestore(null), Core.mockEmpty());
+  assert.deepEqual(Core.mockRestore("{"), Core.mockEmpty());
+  assert.deepEqual(Core.mockRestore(JSON.stringify({ v: 2, sets: {} })), Core.mockEmpty());
+  const bad = { v: 1, sets: { m1: { attempt: { mode: "timed", answers: "x" }, history: "no" } } };
+  assert.deepEqual(Core.mockRestore(JSON.stringify(bad)), { v: 1, sets: { m1: { attempt: null, history: [] } } });
+  const good = Core.mockFlag(Core.mockAnswer(started(), "m1", "m1-q01", "B"), "m1", "m1-q02");
+  assert.deepEqual(Core.mockRestore(JSON.stringify(good)), good);
+});
