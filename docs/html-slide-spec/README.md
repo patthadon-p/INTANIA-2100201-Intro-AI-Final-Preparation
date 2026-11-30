@@ -98,7 +98,7 @@ All six storyboards use this format. The build stops on a malformed block and na
 
 ## Mock exams
 
-Two 50-question mock exams rehearse the whole paper. They are specified in the [mock exams design](../superpowers/specs/2026-11-30-mock-exams-design.md). Each mock's questions live in [mock-01.md](mock-01.md) and [mock-02.md](mock-02.md), which hold placeholder questions until the real ones are written. Each mock builds to its own `mock-0N.html`, and `deck.html` holds every mock.
+Two 50-question mock exams rehearse the whole paper. They are specified in the [mock exams design](../superpowers/specs/2026-11-30-mock-exams-design.md). Each mock's questions live in [mock-01.md](mock-01.md) and [mock-02.md](mock-02.md), which hold placeholder questions until the real ones are written. Each mock builds to its own `mock-0N.html`, and `deck.html` holds every mock. The brief for writing the real questions, with a slot for every question, is [mock-question-spec.md](mock-question-spec.md).
 
 - **Routes:** `#mN-title` is the start page, `#mN-q01` to `#mN-q50` are the questions, and `#mN-results` is the results page.
 - **Exam mode:** questions open in Thai with an English toggle. Learners can answer in any order, flag a question, and change answers until they submit. There is no feedback before submission, and the answer at submission is the one that counts.

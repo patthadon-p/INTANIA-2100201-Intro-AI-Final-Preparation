@@ -284,6 +284,8 @@ The mocks use a **separate key, `deck-2100201-mock-v1`**, so the weekly key and 
 
 ## Content phase (later, separate task)
 
+The full brief for the question writer, with a fixed slot (lesson, type, answer letter and brief) for each of the 100 questions, is [mock-question-spec.md](../../html-slide-spec/mock-question-spec.md). The rules below summarize it.
+
 These rules are for whoever writes the real questions. They extend the weekly "Question format" rules in `docs/html-slide-spec/README.md`.
 
 - **Evidence:** the transcripts first, then the lecture PDFs (Weeks 10–13 only), with the knowledge pools and storyboards as the teaching record. Verify every number against the source audit's checkpoint table, and add a "Mock exams" checkpoint section for new numbers. Do not repeat the known slide errors (for example the direction of cross-entropy in W11 P 33, or SSE versus MSE in W11 P 34).
