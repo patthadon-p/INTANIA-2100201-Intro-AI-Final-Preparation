@@ -1209,17 +1209,23 @@ describe("built files", () => {
       const errors = [];
       page.on("pageerror", (e) => errors.push(e.message));
       await page.goto(new URL(`../dist/${name}`, import.meta.url).href + "#outline");
-      const [ids, weeks] = await page.evaluate(() => [
-        [...document.querySelectorAll("#slides > section")].map((s) => s.id),
-        JSON.parse(document.getElementById("deck-data").textContent).course.filter((c) => c.built).map((c) => c.week),
-      ]);
+      const [ids, weeks, mocks] = await page.evaluate(() => {
+        const data = JSON.parse(document.getElementById("deck-data").textContent);
+        return [
+          [...document.querySelectorAll("#slides > section")].map((s) => s.id),
+          data.course.filter((c) => c.built).map((c) => c.week),
+          data.mocks.map((m) => m.id),
+        ];
+      });
       const pad = (n) => String(n).padStart(2, "0");
       const lessons = (w) => ({ 9: WEEK9_LESSONS, 10: WEEK10_LESSONS })[w]
         ?? Array.from({ length: 12 }, (_, i) => `w${pad(w)}-c${pad(i + 1)}`);
       const screens = (w) => [`w${pad(w)}-title`, ...lessons(w), `w${pad(w)}-summary`, ...Array.from({ length: 7 }, (_, i) => `w${pad(w)}-q${pad(i + 1)}`)];
-      assert.deepEqual(ids, ["outline", ...weeks.flatMap(screens)], name);
+      const mockScreens = (m) => [`${m}-title`, ...Array.from({ length: 50 }, (_, i) => `${m}-q${pad(i + 1)}`), `${m}-results`];
+      assert.deepEqual(ids, ["outline", ...weeks.flatMap(screens), ...mocks.flatMap(mockScreens)], name);
       if (name === "week-09.html") assert.equal(ids.length, 29);
-      if (name === "deck.html") assert.equal(ids.length, 137);
+      if (name === "deck.html") assert.deepEqual(mocks, ["m1", "m2"], "deck.html holds both mock exams");
+      if (name === "deck.html") assert.equal(ids.length, 137 + 2 * 52);
       if (name === "deck.html") assert.deepEqual(weeks.map(pad).map((w) => `week-${w}.html`), weekFiles, "deck.html holds every built week");
       const lastCheck = `w${pad(weeks.at(-1))}-q07`;
       await page.goto(new URL(`../dist/${name}`, import.meta.url).href + "#" + lastCheck);

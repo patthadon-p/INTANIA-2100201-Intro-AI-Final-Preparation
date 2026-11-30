@@ -213,6 +213,7 @@ class BuildOutputTest(unittest.TestCase):
         names = sorted(p.name for p in self.paths)
         expected = ["deck.html"]
         expected.extend(f"week-{c['week']:02}.html" for c in build.load_course() if build.is_built(c["week"]))
+        expected.extend(f"mock-{n:02}.html" for n in build.built_mocks())
         self.assertEqual(names, sorted(expected))
 
     def test_output_has_no_external_references(self):
@@ -356,6 +357,141 @@ class SymbolFaceTest(unittest.TestCase):
             text += (DECK / "src" / "shell" / name).read_text(encoding="utf-8")
         missing = sorted({c for c in text if ord(c) > 0x7F and not "\u0e00" <= c <= "\u0e7f" and ord(c) not in have})
         self.assertEqual(missing, [])
+
+
+MOCK_MD = {
+    n: (REPO / "docs" / "html-slide-spec" / f"mock-{n:02}.md").read_text(encoding="utf-8") for n in (1, 2)
+}
+
+
+def deck_data(html):
+    return json.loads(re.search(r'<script type="application/json" id="deck-data">(.*?)</script>', html, re.S).group(1))
+
+
+class MockParseTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.lessons = build.lesson_index(build.built_weeks())
+
+    def payload(self, md, n=1):
+        return build.mock_payload(n, md, self.lessons)
+
+    def test_placeholder_mocks_parse_to_fifty(self):
+        for n, md in MOCK_MD.items():
+            p = self.payload(md, n)
+            self.assertEqual(p["id"], f"m{n}")
+            self.assertEqual(p["title"], f"Mock exam {n} · ข้อสอบเสมือนจริง ชุดที่ {n}")
+            self.assertEqual([q["id"] for q in p["questions"]], [f"m{n}-q{i:02d}" for i in range(1, 51)])
+            self.assertEqual(p["status"], "placeholder")
+            self.assertEqual(p["minutes"], 120)
+            self.assertEqual(p["questions"][0]["th"]["choices"]["A"], "ตัวเลือก A")
+
+    def test_split_counts_follow_the_paper(self):
+        for n, md in MOCK_MD.items():
+            p = self.payload(md, n)
+            weeks = [q["week"] for q in p["questions"]]
+            self.assertEqual(sum(w in (11, 12) for w in weeks), 20)
+            self.assertEqual(sum(w in (8, 9, 10, 13) for w in weeks), 30)
+            self.assertEqual(
+                [(x["label"], x["weeks"], x["total"]) for x in p["parts"]],
+                [("Weeks 11–12 lecturer", [11, 12], 20), ("Other lecturers", [8, 9, 10, 13], 30)],
+            )
+            self.assertEqual(sum(b["questions"] for b in p["blueprint"]), 50)
+
+    def test_wrong_split_is_rejected(self):
+        md = (
+            MOCK_MD[1]
+            .replace("Revisit w11-c01", "Revisit w08-c03", 1)
+            .replace("| 8 | Naive Bayes | Other lecturers | 7 |", "| 8 | Naive Bayes | Other lecturers | 8 |")
+            .replace("| 11 | Dense neural networks | Weeks 11–12 lecturer | 10 |", "| 11 | Dense neural networks | Weeks 11–12 lecturer | 9 |")
+        )
+        with self.assertRaisesRegex(ValueError, r"m1: .*Weeks 11–12 lecturer.*20"):
+            self.payload(md)
+
+    def test_blueprint_mismatch_is_rejected(self):
+        md = (
+            MOCK_MD[1]
+            .replace("| 8 | Naive Bayes | Other lecturers | 7 |", "| 8 | Naive Bayes | Other lecturers | 6 |")
+            .replace("| 9 | Decision trees | Other lecturers | 8 |", "| 9 | Decision trees | Other lecturers | 9 |")
+        )
+        with self.assertRaisesRegex(ValueError, r"m1: week 8 has 7 questions, the blueprint says 6"):
+            self.payload(md)
+
+    def test_unknown_revisit_is_rejected(self):
+        md = MOCK_MD[1].replace("Revisit w08-c01", "Revisit w08-c99", 1)
+        with self.assertRaisesRegex(ValueError, r"m1-q01: revisit w08-c99 is not a built lesson"):
+            self.payload(md)
+
+    def test_question_order_is_enforced(self):
+        md = MOCK_MD[1].replace("### m1-q02 ·", "### m1-q03 ·", 1)
+        with self.assertRaisesRegex(ValueError, r"expected question m1-q02, found m1-q03"):
+            self.payload(md)
+
+    def test_answer_spread_is_enforced(self):
+        # The placeholders use each letter 12 or 13 times; a 13–15 rule rejects C and D.
+        with patch.object(build, "ANSWER_SPREAD", (13, 15)):
+            with self.assertRaisesRegex(ValueError, r"m1: answer C is used 12 times"):
+                self.payload(MOCK_MD[1])
+
+    def test_status_and_time_are_required(self):
+        with self.assertRaisesRegex(ValueError, r"m1: .*Status"):
+            self.payload(MOCK_MD[1].replace("**Status:** placeholder", "**Status:** draft"))
+        with self.assertRaisesRegex(ValueError, r"m1: .*Time"):
+            self.payload(MOCK_MD[1].replace("**Time:** 120 minutes", "**Time:** two hours"))
+
+    def test_lessons_carry_headlines_in_teaching_order(self):
+        self.assertEqual(
+            self.lessons["w08-c02"],
+            {"week": 8, "index": 2, "total": 12, "headline": "The condition selects the group"},
+        )
+        self.assertEqual(self.lessons["w09-c13"]["index"], 5)
+        p = self.payload(MOCK_MD[1])
+        self.assertEqual(set(p["lessons"]), {q["revisit"] for q in p["questions"]})
+
+
+class MockBuildTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.out = Path(cls.tmp.name)
+        cls.paths = build.build(None, cls.out)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_writes_mock_files_and_deck_holds_both(self):
+        self.assertEqual(build.built_mocks(), [1, 2])
+        self.assertTrue({"mock-01.html", "mock-02.html", "deck.html"} <= {p.name for p in self.paths})
+        deck = (self.out / "deck.html").read_text(encoding="utf-8")
+        for route in ("m1-title", "m1-q01", "m1-q50", "m1-results", "m2-q01"):
+            self.assertIn(f'id="{route}"', deck)
+        self.assertEqual([m["id"] for m in deck_data(deck)["mocks"]], ["m1", "m2"])
+
+    def test_standalone_mock_has_no_lessons_and_only_local_links(self):
+        html = (self.out / "mock-01.html").read_text(encoding="utf-8")
+        self.assertIn("<title>Mock exam 1 · 2100201 Intro to AI</title>", html)
+        self.assertNotIn('data-kind="content"', html)
+        self.assertNotIn('id="m2-q01"', html)
+        data = deck_data(html)
+        self.assertEqual([m["id"] for m in data["mocks"]], ["m1"])
+        self.assertFalse(any(c["built"] for c in data["course"]))
+        self.assertEqual(data["weeks"], {})
+        self.assertNotRegex(html, r"""(?:src|href)\s*=\s*["']?https?://""")
+        for href in re.findall(r'href="([^"]*)"', html):
+            self.assertRegex(href, r"^(#|deck\.html#)")
+
+    def test_week_file_holds_no_mock(self):
+        html = (self.out / "week-09.html").read_text(encoding="utf-8")
+        self.assertNotIn('id="m1-q01"', html)
+        self.assertEqual(deck_data(html)["mocks"], [])
+
+    def test_one_mock_can_be_built_alone(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            paths = build.build(None, Path(tmp), mocks=[1])
+            self.assertEqual(sorted(p.name for p in paths), ["deck.html", "mock-01.html"])
+            with self.assertRaises(SystemExit):
+                build.build(None, Path(tmp), mocks=[3])
 
 
 if __name__ == "__main__":
