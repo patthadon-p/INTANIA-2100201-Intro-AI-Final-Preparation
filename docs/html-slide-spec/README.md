@@ -2,7 +2,7 @@
 
 **Course:** 2100201 Introduction to Artificial Intelligence, teaching Weeks 8–13  
 **Audience:** Engineering students, especially peers in Environmental and Sustainability Engineering. Assume basic algebra and no machine-learning background.  
-**Status:** This folder is the specification the deck in `deck/` is built from. All six chapters are built, and the build reads each week’s checks and term list from its storyboard. Mock exams come next. The approved visual design is [Draft C, worked example](../ux-ui/selected-design.md): it supersedes the visual template, composition and type guidance below, which records the original pilot.
+**Status:** This folder is the specification the deck in `deck/` is built from. All six chapters are built, and the build reads each week’s checks and term list from its storyboard. Two mock exams are built with placeholder questions (see "Mock exams" below). The approved visual design is [Draft C, worked example](../ux-ui/selected-design.md): it supersedes the visual template, composition and type guidance below, which records the original pilot.
 
 The deck should feel like an illustrated engineering field notebook. Use the same visual vocabulary throughout: labelled measurements, small datasets, annotated figures, and a result learners can check. Give the meaning of each technical term at first use. Make each screen useful when opened directly, without an instructor explaining the preceding slide. Design for a static HTML deck with project-local assets and browser-local progress, so learners can use a shared copy independently of the presenter.
 
@@ -96,9 +96,16 @@ Write the choices to these rules:
 
 All six storyboards use this format. The build stops on a malformed block and names its ID.
 
-## Next: mock exams
+## Mock exams
 
-Two or three mock exam sets come next, now that the six chapters are built. They will reuse the check card in an exam mode: Thai first, four choices, no feedback until submission, a score at the end, and a review that links each question to its teaching slide. Reserve routes in the pattern `#m1-q01` for them. Their content and timing will be specified in a later task.
+Two 50-question mock exams rehearse the whole paper. They are specified in the [mock exams design](../superpowers/specs/2026-11-30-mock-exams-design.md). Each mock's questions live in [mock-01.md](mock-01.md) and [mock-02.md](mock-02.md), which hold placeholder questions until the real ones are written. Each mock builds to its own `mock-0N.html`, and `deck.html` holds every mock.
+
+- **Routes:** `#mN-title` is the start page, `#mN-q01` to `#mN-q50` are the questions, and `#mN-results` is the results page.
+- **Exam mode:** questions open in Thai with an English toggle. Learners can answer in any order, flag a question, and change answers until they submit. There is no feedback before submission, and the answer at submission is the one that counts.
+- **Clock:** a timed attempt counts down from the mock's `Time`. The clock stops while the tab is closed and never submits by itself; past zero it shows the extra time. An untimed attempt counts up.
+- **Results:** the overall score, the Weeks 11–12 lecturer's part (20 questions) and the other lecturers' part (30), a score for each week, and reviews of wrong, unanswered and flagged questions. Each reviewed question links to its lesson.
+- **Question format:** each mock file has `**Status:** placeholder` or `ready`, `**Time:** N minutes`, a `## Blueprint` table (Week, Topic, Part, Questions) and a `## Questions` section. The questions use the same blocks as the weekly checks, with IDs `mN-q01` to `mN-q50`. A question's week is the week of its `Revisit` lesson.
+- **What the build refuses:** a mock that does not have exactly 50 questions in ID order, 20 from Weeks 11 and 12 and 30 from Weeks 8, 9, 10 and 13, per-week counts equal to the blueprint, revisit targets that are real lessons, and each answer letter used 10 to 15 times.
 
 ## Build acceptance criteria
 
