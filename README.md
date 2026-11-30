@@ -162,6 +162,6 @@ Open `deck/dist/deck.html` directly in a browser. Lessons follow the approved [D
 
 1. **All six chapters are built (desktop, 1600×900).** Each has a title, its worked-example lessons (twelve in most weeks, nineteen in Week 9 and fifteen in Week 10), a recap, seven four-choice Thai-first checks and a term list. Weeks 11 and 12 cover their lecturer’s 20-question portion.
 2. **Next phases:**
-   - Write the real questions for Mock 1, then Mock 2, in `docs/html-slide-spec/mock-0N.md` (rules in the [mock exams design](docs/superpowers/specs/2026-11-30-mock-exams-design.md), "Content phase"), then set each file's `Status` to `ready`.
+   - Write the real questions for Mock 1, then Mock 2, in `docs/html-slide-spec/mock-0N.md`, following the [question specification](docs/html-slide-spec/mock-question-spec.md), then set each file's `Status` to `ready`.
    - Phone and portrait layouts for every week, design polish and fuller layout tests. Week 9 already has these; the other weeks will follow the same rules.
 3. **Try the deck with a friend** when convenient: opening a direct link, using an interactive figure, switching a question to English and back, and returning from a review link without losing their place.
