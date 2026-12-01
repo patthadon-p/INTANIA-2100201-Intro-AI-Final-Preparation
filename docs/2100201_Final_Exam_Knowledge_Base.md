@@ -1,4 +1,5 @@
 # 2100201 — Introduction to Artificial Intelligence
+
 ## Final Examination Knowledge Base
 
 **Institution:** Chulalongkorn University, Faculty of Engineering  
@@ -15,7 +16,7 @@
 - 3 credits; undergraduate engineering elective; three lecture hours per week.
 - Instructors: Prof. Dr. Boonserm Kijsirikul (course head), Asst. Prof. Dr. Sukree Sinthupinyo, Asst. Prof. Dr. Peerapon Vateekul (ผศ.ดร.พีรพล เวทีกูล), รศ.ดร.ดวงดาว วิชาดากุล (Assoc. Prof. Dr. Duangdao Wichadakul), ผศ.ดร.เอกพล ช่วงสุวนิช (Asst. Prof. Dr. Ekapol Chuangsuwanich).
 - Objectives: explain AI's meaning and benefits; explain the operation of AI algorithms; apply AI technology to engineering tasks.
-- Teaching: lectures, programming practice, software demonstrations. Syllabus reference: T. Mitchell, *Machine Learning*, McGraw-Hill, 1997. No precise textbook chapters were assigned in the available information.
+- Teaching: lectures, programming practice, software demonstrations. Syllabus reference: T. Mitchell, _Machine Learning_, McGraw-Hill, 1997. No precise textbook chapters were assigned in the available information.
 - Assessment: attendance 15%, in-class work 15%, homework 20%, midterm 25%, final 25%. Actual A cutoff and student scores are unknown. Student aims for A; 90% on final is a preparation target, not an official requirement.
 
 ### 1.2 Evidence and scope policy
@@ -31,16 +32,16 @@ Use these evidence labels throughout this document:
 
 **Provisional overall final scope:** teaching Weeks 8–13 below. The syllabus schedules these same subjects one calendar week later because it labels calendar Week 8 as the midterm. Use teaching-week numbering, which the student explicitly uses, when tutoring. The final is calendar Week 15 in the original plan; the student reports 3 December. No comprehensive final blueprint, item count, duration, allowed aids, or question distribution is available. Do not copy the midterm's 50-MCQ/2-hour/no-formula-sheet format into claims about the final.
 
-| Teaching week | Original syllabus week | Subject | Evidence |
-|---|---:|---|---|
-| 8 | 9 | Naive Bayes | L for video titles; P for specific details; transcripts not available |
-| 9 | 10 | Decision Tree Learning | L for syllabus topic; P for detailed coverage |
-| 10 | 11 | Unsupervised Learning | L for four techniques in 160-page PDF |
-| 11 | 12 | Neural Networks | L for 64-page PDF; E for general neural-network concepts per CNN p75 |
-| 12 | 13 | Deep Learning / Convolutional Networks | L for 75-page PDF; E for dense/CNN computations and concepts |
-| 13 | 14 | Sequence Models | L for 52-page PDF; exact question coverage unknown |
+| Teaching week | Original syllabus week | Subject                                | Evidence                                                              |
+| ------------- | ---------------------: | -------------------------------------- | --------------------------------------------------------------------- |
+| 8             |                      9 | Naive Bayes                            | L for video titles; P for specific details; transcripts not available |
+| 9             |                     10 | Decision Tree Learning                 | L for syllabus topic; P for detailed coverage                         |
+| 10            |                     11 | Unsupervised Learning                  | L for four techniques in 160-page PDF                                 |
+| 11            |                     12 | Neural Networks                        | L for 64-page PDF; E for general neural-network concepts per CNN p75  |
+| 12            |                     13 | Deep Learning / Convolutional Networks | L for 75-page PDF; E for dense/CNN computations and concepts          |
+| 13            |                     14 | Sequence Models                        | L for 52-page PDF; exact question coverage unknown                    |
 
-**Midterm-only material omitted from primary treatment:** AI history and philosophical foundations (Turing Test, Chinese Room); Vacuum World/state-space formulation, uninformed/informed search, BFS/DFS/IDS/UCS/Greedy/A*, 8-puzzle heuristics, N-Queens, Hill Climbing, Simulated Annealing, Genetic Algorithms, full linear and logistic regression coefficient fitting and regression evaluation. This is a working exclusion based on the separation of the course into midterm and post-midterm units, not an explicit official final exclusion list. Necessary prerequisites are retained in Section 9. Full Naive Bayes theory was excluded from the earlier midterm review; it is now a post-midterm topic. Multiclass classification was excluded in that earlier review but Softmax is explicitly taught in the later neural network slides; it must not be discarded on the basis of midterm exclusions.
+**Midterm-only material omitted from primary treatment:** AI history and philosophical foundations (Turing Test, Chinese Room); Vacuum World/state-space formulation, uninformed/informed search, BFS/DFS/IDS/UCS/Greedy/A\*, 8-puzzle heuristics, N-Queens, Hill Climbing, Simulated Annealing, Genetic Algorithms, full linear and logistic regression coefficient fitting and regression evaluation. This is a working exclusion based on the separation of the course into midterm and post-midterm units, not an explicit official final exclusion list. Necessary prerequisites are retained in Section 9. Full Naive Bayes theory was excluded from the earlier midterm review; it is now a post-midterm topic. Multiclass classification was excluded in that earlier review but Softmax is explicitly taught in the later neural network slides; it must not be discarded on the basis of midterm exclusions.
 
 ### 1.3 Source precedence and learner guidance
 
@@ -94,12 +95,12 @@ By the multiplication rule, $P(A\cap B)=P(B\mid A)P(A)=P(A\mid B)P(B)$. Rearrang
 
 $$\boxed{P(A\mid B)=\frac{P(B\mid A)P(A)}{P(B)}}.$$
 
-| Term | Meaning |
-|---|---|
-| $P(A)$ | Prior: belief before observing B |
+| Term         | Meaning                                             |
+| ------------ | --------------------------------------------------- |
+| $P(A)$       | Prior: belief before observing B                    |
 | $P(B\mid A)$ | Likelihood: probability of observing B if A is true |
-| $P(B)$ | Evidence/marginal probability of B |
-| $P(A\mid B)$ | Posterior: updated belief after B |
+| $P(B)$       | Evidence/marginal probability of B                  |
+| $P(A\mid B)$ | Posterior: updated belief after B                   |
 
 For mutually exclusive exhaustive classes $C_j$, total probability is $P(B)=\sum_j P(B\mid C_j)P(C_j)$. Binary special case: $P(B)=P(B\mid A)P(A)+P(B\mid\neg A)(1-P(A))$. Never exchange the conditioning direction. An accurate test can have low positive predictive value when the condition is rare.
 
@@ -111,7 +112,7 @@ For mutually exclusive exhaustive classes $C_j$, total probability is $P(B)=\sum
 
 ### 3.2 Naive Bayes classifier
 
-Supervised classification: use labeled examples to estimate the probability of each class for a new feature vector $X=(x_1,\dots,x_n)$. Bayes theorem gives $P(C\mid X)=P(X\mid C)P(C)/P(X)$. The **naive assumption** is conditional independence of the features *given the class*, not unconditional independence:
+Supervised classification: use labeled examples to estimate the probability of each class for a new feature vector $X=(x_1,\dots,x_n)$. Bayes theorem gives $P(C\mid X)=P(X\mid C)P(C)/P(X)$. The **naive assumption** is conditional independence of the features _given the class_, not unconditional independence:
 
 $$P(X\mid C)=\prod_iP(x_i\mid C).$$
 
@@ -135,11 +136,11 @@ More generally replace 1 with positive $\alpha$, denominator with $N_C^{tokens}+
 
 **Worked text dataset:** spam messages `free prize`, `free win`, `win prize`; ham messages `meeting today`, `project meeting`, `project today`. Vocabulary size 6; each class has 6 word occurrences and prior 1/2. In spam free and prize each count 2: smoothed likelihood 3/12=0.25. In ham each count 0: smoothed likelihood 1/12. For `free prize`, spam score $0.5(1/4)^2=1/32$, ham $0.5(1/12)^2=1/288$; normalized spam $0.9$, ham $0.1$.
 
-| Variant (supplementary) | Likelihood model |
-|---|---|
-| GaussianNB | Continuous features modeled by class-conditional Gaussian densities |
-| MultinomialNB | Nonnegative counts, e.g. word occurrences |
-| BernoulliNB | Binary presence/absence features (including absent-feature terms) |
+| Variant (supplementary) | Likelihood model                                                    |
+| ----------------------- | ------------------------------------------------------------------- |
+| GaussianNB              | Continuous features modeled by class-conditional Gaussian densities |
+| MultinomialNB           | Nonnegative counts, e.g. word occurrences                           |
+| BernoulliNB             | Binary presence/absence features (including absent-feature terms)   |
 
 Gaussian formula need not be memorized unless the actual lecture requires it. Naive Bayes models class priors and feature distributions (generative); logistic regression models conditional class probabilities directly (discriminative). NB may perform well despite imperfect independence but correlated clues can be overcounted.
 
@@ -183,16 +184,16 @@ Choose maximum IG (equivalently minimum weighted child entropy for a fixed paren
 
 **Complete worked dataset (synthetic):**
 
-| ID | Turbidity | Odor | pH | Class |
-|---:|---|---|---|---|
-| 1 | High | Yes | Low | P |
-| 2 | High | Yes | Normal | P |
-| 3 | Low | Yes | Low | P |
-| 4 | High | No | Low | P |
-| 5 | High | No | Normal | C |
-| 6 | Low | No | Normal | C |
-| 7 | Low | No | Low | C |
-| 8 | Low | No | Normal | C |
+|  ID | Turbidity | Odor | pH     | Class |
+| --: | --------- | ---- | ------ | ----- |
+|   1 | High      | Yes  | Low    | P     |
+|   2 | High      | Yes  | Normal | P     |
+|   3 | Low       | Yes  | Low    | P     |
+|   4 | High      | No   | Low    | P     |
+|   5 | High      | No   | Normal | C     |
+|   6 | Low       | No   | Normal | C     |
+|   7 | Low       | No   | Low    | C     |
+|   8 | Low       | No   | Normal | C     |
 
 P=Polluted, C=Clean. Parent entropy 1. Odor Yes subset 3P/0C entropy 0; No subset 1P/4C entropy 0.721928. Weighted $3/8(0)+5/8(0.721928)=0.451205$, IG=0.548795. Turbidity High 3P/1C, Low 1P/3C; weighted entropy 0.811278; IG=0.188722. pH Low 3P/1C, Normal 1P/3C; same gain 0.188722. Root Odor. For Odor No, splitting on Turbidity or pH ties: one branch has 1P/1C, the other 0P/3C; weighted entropy 0.4, IG=0.321928. Choose Turbidity by a tie-breaking convention; then split the mixed High branch by pH.
 
@@ -284,13 +285,13 @@ Ward minimizes increase in within-cluster variance/SSE (related to K-Means); con
 
 Example: pairwise cross distances 2,8,4,6 → single 2, complete 8, average 5. Lecture p53 distance matrix, verified against the original figure:
 
-| | A | B | C | D | E |
-|---|---:|---:|---:|---:|---:|
-| A | 0 | 1 | 2 | 3 | 4 |
-| B | 1 | 0 | 3 | 4 | 5 |
-| C | 2 | 3 | 0 | 4 | 5 |
-| D | 3 | 4 | 4 | 0 | 1 |
-| E | 4 | 5 | 5 | 1 | 0 |
+|     |   A |   B |   C |   D |   E |
+| --- | --: | --: | --: | --: | --: |
+| A   |   0 |   1 |   2 |   3 |   4 |
+| B   |   1 |   0 |   3 |   4 |   5 |
+| C   |   2 |   3 |   0 |   4 |   5 |
+| D   |   3 |   4 |   4 |   0 |   1 |
+| E   |   4 |   5 |   5 |   1 |   0 |
 
 Single linkage: A/B and D/E at 1 (tie); AB+C at 2; ABC+DE at 3. At cutoff between 2 and 3: clusters ABC and DE. To solve, update distances after each merge using chosen linkage, not original nearest individual only. Lecture stock-movement demo pp57–77: normalize movements, compare linkage, plot join distances to choose number of clusters, group companies by industry. No assertion of exact financial predictive power.
 
@@ -312,12 +313,12 @@ PCA visualization: e.g. highly correlated PM2.5 and PM10 represented by diagonal
 
 T-distributed Stochastic Neighbor Embedding: nonlinear low-dimensional visualization, typically 2D, emphasizing preservation of local similarities. High-dimensional affinities use Gaussian probabilities; low-dimensional similarities use heavier-tailed Student t distribution to mitigate crowding. Gradient descent optimizes the embedding. Perplexity is related to effective neighborhood size: lower emphasizes local neighborhoods, higher considers wider neighborhoods (not a guaranteed global-distance preservation). Iterative optimization and initialization can produce different layouts across runs. Distances and sizes of widely separated groups and axes do not directly represent original units. Visual clusters alone do not establish true classes. Slides compare Wine PCA vs t-SNE pp139–140, different runs pp145–150, perplexity examples p150 (1 and 400 in demonstrated dataset); perplexity must be less than sample count in common implementations.
 
-| Method | Core purpose | Main mechanism | Important limitation |
-|---|---|---|---|
-| K-Means | Partition into K groups | Nearest centroid/mean update | K required; local optimum, outliers |
-| Hierarchical | Discover nested groups | Linkage and successive merges | Linkage choice, scaling; early merges generally irreversible |
-| PCA | Linear feature compression | Orthogonal directions, variance | Low variance may still be meaningful |
-| t-SNE | Visualize local neighborhoods | Nonlinear similarity embedding | Layout sensitivity, global distance unreliable |
+| Method       | Core purpose                  | Main mechanism                  | Important limitation                                         |
+| ------------ | ----------------------------- | ------------------------------- | ------------------------------------------------------------ |
+| K-Means      | Partition into K groups       | Nearest centroid/mean update    | K required; local optimum, outliers                          |
+| Hierarchical | Discover nested groups        | Linkage and successive merges   | Linkage choice, scaling; early merges generally irreversible |
+| PCA          | Linear feature compression    | Orthogonal directions, variance | Low variance may still be meaningful                         |
+| t-SNE        | Visualize local neighborhoods | Nonlinear similarity embedding  | Layout sensitivity, global distance unreliable               |
 
 Illustrative implementation (not verbatim lab):
 
@@ -360,11 +361,11 @@ Dense trainable parameters: for $N_{in}$ inputs, $N_{out}$ output neurons, $N_{i
 
 ### 6.2 Activation functions and Softmax (pp27–30)
 
-| Activation | Formula | Range / intuition |
-|---|---|---|
-| Sigmoid | $\sigma(z)=1/(1+e^{-z})$ | (0,1), $\sigma(0)=0.5$, useful for binary probability and gates |
-| tanh | $(e^z-e^{-z})/(e^z+e^{-z})$ | (−1,1), zero-centered; tanh(0)=0 |
-| ReLU | $\max(0,z)$ | [0,∞), zero when negative, unchanged when positive |
+| Activation | Formula                     | Range / intuition                                               |
+| ---------- | --------------------------- | --------------------------------------------------------------- |
+| Sigmoid    | $\sigma(z)=1/(1+e^{-z})$    | (0,1), $\sigma(0)=0.5$, useful for binary probability and gates |
+| tanh       | $(e^z-e^{-z})/(e^z+e^{-z})$ | (−1,1), zero-centered; tanh(0)=0                                |
+| ReLU       | $\max(0,z)$                 | [0,∞), zero when negative, unchanged when positive              |
 
 For x=(2,3), w=(0.5,−0.2), b=1: z=1−0.6+1=1.4. ReLU=1.4; sigmoid≈0.8022. At z=−2, ReLU=0, sigmoid≈0.1192. ReLU often helps training compared with saturating activations but not a universal solution; negative inputs have zero derivative (at zero convention varies).
 
@@ -417,11 +418,11 @@ $$L_{total}=L_{original}+C\sum_iw_i^2\quad (L2).$$
 
 L1 encourages sparsity (some weights exactly zero); L2 shrinks/distributes weights, typically nonzero. These are tendencies, not absolute guarantees. Both can be combined. Biases may be excluded depending on implementation/problem statement. Example p49 regression x=[3,2,1], y=10: several weight combinations produce approximately 10; penalty comparison (without C):
 
-| Weights | L1 | L2 |
-|---|---:|---:|
-| (3,0.25,0.5) | 3.75 | 9.3125 |
-| (5,−2,−1) | 8 | 30 |
-| (3.33,0,0) | 3.33 | 11.0889 (slide 11.11 using exact 10/3) |
+| Weights          |   L1 |                                                       L2 |
+| ---------------- | ---: | -------------------------------------------------------: |
+| (3,0.25,0.5)     | 3.75 |                                                   9.3125 |
+| (5,−2,−1)        |    8 |                                                       30 |
+| (3.33,0,0)       | 3.33 |                   11.0889 (slide 11.11 using exact 10/3) |
 | (2.14,1.42,0.71) | 4.27 | 7.1001 (slide ~4.29/7.14 using unrounded optimal values) |
 
 For the last row, exact minimum-L2 solution to $3w_1+2w_2+w_3=10$ is $(15/7,10/7,5/7)$, L1=30/7=4.2857, L2=50/7=7.1429. For L1, use magnitude on most effective input, $w_1=10/3,w_2=w_3=0$. These exact derivations are supplementary. L2 penalty is not always numerically larger than L1; depends on weights. Weight decay and L2 are closely related under standard SGD but not universally equivalent for adaptive optimizers.
@@ -483,14 +484,14 @@ $$\boxed{O=\left\lfloor\frac{I+2P-K}{S}\right\rfloor+1}$$
 
 Apply independently to height and width; K kernel dimension, S stride, P padding per side. Valid for ordinary non-dilated conv/pooling and default floor mode. For dilation D, effective K=$D(K-1)+1$ (supplementary; slide p53 only lists dilation as other topic). If input too small for kernel with padding, configuration invalid, rather than negative output. SAME padding for odd K, stride 1, P=(K−1)/2 preserves size. Pooling examples usually no padding. Typical output channel count: conv = Cout; pool = Cin. Flatten converts H×W×C to HWC features, with no learned parameters.
 
-| Example | Spatial calculation | Output |
-|---|---|---|
-| 100, K3 S1 P0 | (100−3)+1 | 98 |
-| 32, K3 S1 P1 | 32+2−3+1 | 32 |
-| 32, K3 S2 P1 | floor(31/2)+1 | 16 |
-| 98, K3 S3 P0 pool (lecture p10) | floor(95/3)+1 | 32 |
-| 4×4×1, five K3 S1 P1 filters | (4+2−3)+1 | 4×4×5 |
-| 4×4×3, five K3 S2 P1 filters | floor(3/2)+1 | 2×2×5 |
+| Example                         | Spatial calculation | Output |
+| ------------------------------- | ------------------- | ------ |
+| 100, K3 S1 P0                   | (100−3)+1           | 98     |
+| 32, K3 S1 P1                    | 32+2−3+1            | 32     |
+| 32, K3 S2 P1                    | floor(31/2)+1       | 16     |
+| 98, K3 S3 P0 pool (lecture p10) | floor(95/3)+1       | 32     |
+| 4×4×1, five K3 S1 P1 filters    | (4+2−3)+1           | 4×4×5  |
+| 4×4×3, five K3 S2 P1 filters    | floor(3/2)+1        | 2×2×5  |
 
 In final example each kernel is 3×3×3. The number of filters (5), not input channels (3), determines output depth. Use floor, not rounding to nearest.
 
@@ -516,15 +517,15 @@ r = side length of theoretical receptive field; j = spacing between neighboring 
 
 Input 32×32×3 → Conv1 (16 filters K3 S1 P1) → MaxPool (K2 S2 P0) → Conv2 (32 filters K3 S1 P1) → Flatten → Dense 10 outputs. Every conv/dense has bias. No dilation.
 
-| Layer | Output shape | Parameters | r | j |
-|---|---|---:|---:|---:|
-| Input | 32×32×3 | 0 | 1 | 1 |
-| Conv1 | 32×32×16 | (27+1)×16=448 | 3 | 1 |
-| Pool | 16×16×16 | 0 | 4 | 2 |
-| Conv2 | 16×16×32 | (144+1)×32=4640 | 8 | 2 |
-| Flatten | 8192 | 0 | — | — |
-| Dense | 10 | (8192+1)×10=81930 | — | — |
-| **Total** | | **87018** | | |
+| Layer     | Output shape |        Parameters |   r |   j |
+| --------- | ------------ | ----------------: | --: | --: |
+| Input     | 32×32×3      |                 0 |   1 |   1 |
+| Conv1     | 32×32×16     |     (27+1)×16=448 |   3 |   1 |
+| Pool      | 16×16×16     |                 0 |   4 |   2 |
+| Conv2     | 16×16×32     |   (144+1)×32=4640 |   8 |   2 |
+| Flatten   | 8192         |                 0 |   — |   — |
+| Dense     | 10           | (8192+1)×10=81930 |   — |   — |
+| **Total** |              |         **87018** |     |     |
 
 Exam procedure: write input H,W,C on each row; determine H,W using formula; set Cout to filter count or retain channels for pooling; calculate parameters with current input channel count; update r using previous j, then j; flatten before dense. Sum only trainable parameters asked for. Receptive field of dense output generally covers the whole connected preceding feature map; r=8 above is for Conv2, not entire classifier.
 
@@ -542,21 +543,21 @@ Common architecture p29: Input → [Conv→ReLU→Pool]^N → [FC→ReLU]^M → 
 
 Focus on distinguishing ideas, not all layer diagrams. Slide p75 emphasizes architectures broadly; exact model list tested unknown.
 
-| Architecture | Key identifying mechanism |
-|---|---|
-| LeNet | Early CNN for document/character recognition; conv/pool then dense, tanh-style activation |
-| AlexNet (2012) | ImageNet milestone, ReLU, max pooling, GPU training, dropout, augmentation, SGD momentum |
-| ZFNet | Refining CNN hyperparameters |
-| VGG/VGG19 | Stacks small 3×3 convs; 19 weight-bearing layers in VGG19 |
-| GoogLeNet / Inception | Parallel multi-scale convolution and pooling; 1×1 bottlenecks for computational efficiency |
-| ResNet | Residual/skip addition: $y=F(x)+x$ when shapes compatible; gradient flow shortcut |
-| Inception v2/v3 | Factorized conv: 5×5 via two 3×3; 3×3 via 3×1 then 1×3; BN, label smoothing mentioned |
-| Xception | Depthwise separable conv (spatial per channel then 1×1 pointwise mixing) |
-| Inception v4 | Reduction blocks for spatial grid size |
-| Inception-ResNet | Inception with residual connections and shape adjustments |
-| DenseNet | Concatenate earlier feature maps rather than add; reuse features |
-| NASNet | Neural architecture search using reinforcement learning; computational efficiency |
-| Other items p53–54 | Dilated conv, mobile inverted bottleneck, squeeze-excitation, FPN, SqueezeNet, EfficientNetv2, ViT/Transformers; recognition only, no detailed derivations verified |
+| Architecture          | Key identifying mechanism                                                                                                                                           |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| LeNet                 | Early CNN for document/character recognition; conv/pool then dense, tanh-style activation                                                                           |
+| AlexNet (2012)        | ImageNet milestone, ReLU, max pooling, GPU training, dropout, augmentation, SGD momentum                                                                            |
+| ZFNet                 | Refining CNN hyperparameters                                                                                                                                        |
+| VGG/VGG19             | Stacks small 3×3 convs; 19 weight-bearing layers in VGG19                                                                                                           |
+| GoogLeNet / Inception | Parallel multi-scale convolution and pooling; 1×1 bottlenecks for computational efficiency                                                                          |
+| ResNet                | Residual/skip addition: $y=F(x)+x$ when shapes compatible; gradient flow shortcut                                                                                   |
+| Inception v2/v3       | Factorized conv: 5×5 via two 3×3; 3×3 via 3×1 then 1×3; BN, label smoothing mentioned                                                                               |
+| Xception              | Depthwise separable conv (spatial per channel then 1×1 pointwise mixing)                                                                                            |
+| Inception v4          | Reduction blocks for spatial grid size                                                                                                                              |
+| Inception-ResNet      | Inception with residual connections and shape adjustments                                                                                                           |
+| DenseNet              | Concatenate earlier feature maps rather than add; reuse features                                                                                                    |
+| NASNet                | Neural architecture search using reinforcement learning; computational efficiency                                                                                   |
+| Other items p53–54    | Dilated conv, mobile inverted bottleneck, squeeze-excitation, FPN, SqueezeNet, EfficientNetv2, ViT/Transformers; recognition only, no detailed derivations verified |
 
 ResNet vs DenseNet: addition requires compatible shapes; 16 channels + 16 channels gives 16 channels, not 32. DenseNet-style concatenate 16 and 8 feature channels gives 24. Concatenation is not addition. Residual paths help optimization and mitigate vanishing gradients but do not guarantee no gradient problems. VGG example: two 3×3 S1 layers receptive field 5×5; compared to one 5×5 if equal C and no bias, $18C^2$ vs $25C^2$ weights; more nonlinearities possible (supplementary).
 
@@ -584,13 +585,13 @@ $$h_t=f(W_x x_t+W_hh_{t-1}+b).$$
 
 Typical output $y_t=g(W_yh_t+b_y)$ when output required; output layer may use Softmax. Hidden state summarizes prior input, not necessarily all history perfectly. Unrolling does not create new independent weights for each step. Conventional parameter count if asked (supplementary): input width d, hidden width H, one bias per hidden unit → $Hd+H^2+H$ recurrent-cell parameters; output layer add $(H+1)O$ if O outputs. Software may use two bias vectors; follow question.
 
-| Lecture p7 pattern | Example |
-|---|---|
-| One-to-one | Ordinary fixed input/output, e.g. image classification (not recurrent sequence necessary) |
-| One-to-many | Image captioning |
-| Many-to-one | Sentiment classification |
-| Many-to-many (different lengths possible) | Translation |
-| Synchronized many-to-many | Video/frame sequence labeling |
+| Lecture p7 pattern                        | Example                                                                                   |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------- |
+| One-to-one                                | Ordinary fixed input/output, e.g. image classification (not recurrent sequence necessary) |
+| One-to-many                               | Image captioning                                                                          |
+| Many-to-one                               | Sentiment classification                                                                  |
+| Many-to-many (different lengths possible) | Translation                                                                               |
+| Synchronized many-to-many                 | Video/frame sequence labeling                                                             |
 
 Short-term dependency: clouds are in the sky (nearby words enough). Long-term: children grew up in Thailand; much later predict Thai language, needs distant evidence. Air-pollution forecasting similarly depends on temporal history.
 
@@ -656,13 +657,13 @@ $$head_i=Attention(QW_i^Q,KW_i^K,VW_i^V),\quad MultiHead=Concat(head_1,\ldots,he
 
 Here Q,K,V in first expression can denote input representations before per-head projection; do not project twice if already head-specific. Lecture uses eight heads; not universal. Common original configuration dmodel=512, 8 heads each width64. Concatenation is not averaging, and head outputs are combined by projection. Decoder p50: encoder outputs transformed to K,V; decoder supplies Q for cross-attention. Decoder iterates until end-of-sequence symbol p51. Distinguish encoder self-attention, causal decoder self-attention, cross-attention.
 
-| | Standard RNN | LSTM | Transformer |
-|---|---|---|---|
-| Core mechanism | Recurrent hidden state | Recurrent hidden + cell state + gates | Attention |
-| Temporal dependency | Sequential | Sequential | Direct attention between allowed positions |
-| Long-term learning | Can struggle | Improved through memory pathway | Direct long-range interaction |
-| Parallel processing of input positions | Limited | Limited | More parallelizable |
-| Weakness | Gradient decay/explosion | More parameters, still sequential | Pairwise attention cost; generation sequential |
+|                                        | Standard RNN             | LSTM                                  | Transformer                                    |
+| -------------------------------------- | ------------------------ | ------------------------------------- | ---------------------------------------------- |
+| Core mechanism                         | Recurrent hidden state   | Recurrent hidden + cell state + gates | Attention                                      |
+| Temporal dependency                    | Sequential               | Sequential                            | Direct attention between allowed positions     |
+| Long-term learning                     | Can struggle             | Improved through memory pathway       | Direct long-range interaction                  |
+| Parallel processing of input positions | Limited                  | Limited                               | More parallelizable                            |
+| Weakness                               | Gradient decay/explosion | More parameters, still sequential     | Pairwise attention cost; generation sequential |
 
 Exam-style practice priority (recommendation, not E): classify input/output structure; explain gradient problems; identify gates and calculate C,h; define teacher forcing; compare architectures; calculate dot products/scale/Softmax/value mixture; distinguish Q,K,V sources, multi-head concatenation, positional encoding, masking.
 
@@ -670,19 +671,19 @@ Exam-style practice priority (recommendation, not E): classify input/output stru
 
 Only retain the following because later units directly depend on them. Do not allocate a separate final-exam revision block to the full midterm curriculum unless the instructor confirms cumulative coverage.
 
-| Prerequisite | Essential knowledge | Later dependence |
-|---|---|---|
-| Supervised vs unsupervised learning | Features X are inputs; labels/targets y are known for supervised training; unsupervised training discovers patterns without labels. Regression predicts numerical values, classification classes. | W8–13 model distinctions |
-| Training / validation / test | Train parameters on training set; validation chooses hyperparameters/training duration; final test estimates unseen performance. Avoid leakage. | W8–12 model evaluation, W11 explicit held-out validation |
-| Generalization and overfitting | Training performance alone is insufficient; excessive complexity can fit noise. Use separate validation, cross-validation, regularization. | W9 pruning, W11 dropout/L1/L2/early stopping, W12 transfer |
-| Cross-validation | k folds, each takes validation/test role once; LOOCV k=n for small dataset. In model selection keep a separate final test when possible. | Assess classifier models; not a standalone final topic unless confirmed |
-| Confusion matrix | TP=predicted and actual positive; FP=predicted positive but actual negative; FN=predicted negative but actual positive; TN=correct negative. | W8 diagnostic Bayes examples, classifier evaluation |
-| Basic probability | Conditional probability, proportions, complements, total probability. | W8, W11 Softmax, W13 attention |
-| Linear regression form | $\hat y=\beta_0+\sum_j\beta_jx_j$; weights/bias; residual $y-\hat y$; least squares. | W11 weighted sums and squared error |
-| Logistic regression | $z=w_0+\sum_jw_jx_j$, $p=1/(1+e^{-z})$; logit $\ln(p/(1-p))=z$; likelihood/log-likelihood. | W11 sigmoid and cross-entropy; W13 LSTM gates |
-| Optimization | Objective to minimize/maximize; repeated updates can reach local optimum, not necessarily global. | W10 K-Means, W11 gradient descent |
-| Mean, variance, covariance, scaling | Mean, spread, standardization; covariance/correlation describe variation relationships. | W10 centroid/PCA; W12 BatchNorm |
-| Vectors, matrices, calculus | Dot product, transpose, matrix multiplication, derivative, chain rule. | W11 dense/backprop; W12 kernels; W13 attention |
+| Prerequisite                        | Essential knowledge                                                                                                                                                                               | Later dependence                                                        |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Supervised vs unsupervised learning | Features X are inputs; labels/targets y are known for supervised training; unsupervised training discovers patterns without labels. Regression predicts numerical values, classification classes. | W8–13 model distinctions                                                |
+| Training / validation / test        | Train parameters on training set; validation chooses hyperparameters/training duration; final test estimates unseen performance. Avoid leakage.                                                   | W8–12 model evaluation, W11 explicit held-out validation                |
+| Generalization and overfitting      | Training performance alone is insufficient; excessive complexity can fit noise. Use separate validation, cross-validation, regularization.                                                        | W9 pruning, W11 dropout/L1/L2/early stopping, W12 transfer              |
+| Cross-validation                    | k folds, each takes validation/test role once; LOOCV k=n for small dataset. In model selection keep a separate final test when possible.                                                          | Assess classifier models; not a standalone final topic unless confirmed |
+| Confusion matrix                    | TP=predicted and actual positive; FP=predicted positive but actual negative; FN=predicted negative but actual positive; TN=correct negative.                                                      | W8 diagnostic Bayes examples, classifier evaluation                     |
+| Basic probability                   | Conditional probability, proportions, complements, total probability.                                                                                                                             | W8, W11 Softmax, W13 attention                                          |
+| Linear regression form              | $\hat y=\beta_0+\sum_j\beta_jx_j$; weights/bias; residual $y-\hat y$; least squares.                                                                                                              | W11 weighted sums and squared error                                     |
+| Logistic regression                 | $z=w_0+\sum_jw_jx_j$, $p=1/(1+e^{-z})$; logit $\ln(p/(1-p))=z$; likelihood/log-likelihood.                                                                                                        | W11 sigmoid and cross-entropy; W13 LSTM gates                           |
+| Optimization                        | Objective to minimize/maximize; repeated updates can reach local optimum, not necessarily global.                                                                                                 | W10 K-Means, W11 gradient descent                                       |
+| Mean, variance, covariance, scaling | Mean, spread, standardization; covariance/correlation describe variation relationships.                                                                                                           | W10 centroid/PCA; W12 BatchNorm                                         |
+| Vectors, matrices, calculus         | Dot product, transpose, matrix multiplication, derivative, chain rule.                                                                                                                            | W11 dense/backprop; W12 kernels; W13 attention                          |
 
 Metrics reminder (prerequisite only):
 
@@ -698,28 +699,28 @@ Mean $\bar x=\sum x_i/n$; sample variance $s^2=\sum_i(x_i-\bar x)^2/(n-1)$; samp
 
 Symbols are overloaded across weeks. Identify local context before calculating; don't assume the same letter has the same meaning everywhere.
 
-| Symbol | Meaning and context |
-|---|---|
-| $A,B,C$ | Events or class C in Bayes; A attribute in Decision Tree; A/B clusters in linkage; C regularization strength in W11 slides; C channel count in CNN; $C_t$ LSTM memory |
-| $P(A\mid B)$ | Conditional probability, A given B, not B given A |
-| $p_j,q_j$ | Class proportions in entropy/Gini; q predicted class probability in neural CE; q may also denote real output in regression loss |
-| $N,n,k,K$ | Observations or sample count; k classes, cluster count K, or kernel size K (CNN); context matters |
-| $S,S_v$ | Node dataset/subset in trees; S stride in CNN |
-| $H(S)$ | Entropy in trees; H may also be hidden dimension or image height |
-| $\log_2,\ln$ | Tree entropy typically base 2; natural logarithm for CE, log-likelihood, logit; softmax uses base e |
-| $\mu_k,\mu,\sigma$ | Cluster centroid, feature mean, standard deviation; $\sigma(z)$ sigmoid in NN/LSTM |
-| $\lambda_i,v_i$ | PCA covariance eigenvalue and eigenvector; generic regularization strength also denoted lambda, but NN slides use C |
-| $X,W,b$ | Feature/embedding matrix, weights, bias; W11 lecture uses feature rows/sample columns and $W^TX+b$; W13 attention stacks tokens as rows and $XW^Q$ |
-| $h(z),a,z$ | Activation function, activation output, preactivation in NN; $h_t$ recurrent hidden state in W13 |
-| $\theta,r,\alpha$ | Parameter vector; learning rate r in lecture, alpha in standard notation; alpha can mean smoothing strength in W8 |
-| $L$ | Loss (minimize); not probability; distinguish loss functions by context |
-| $I,O,P,K,S$ | Input/output spatial sizes, padding per side, kernel size, stride; P here is padding, not probability |
-| $C_{in},C_{out}$ | Input/output channel counts; Cout = number of filters for standard conv |
-| $r_l,j_l$ | Theoretical receptive field and effective spacing in CNN supplement, not W11 learning rate r |
-| $\gamma,\beta,\epsilon$ | BatchNorm trainable scale, shift, numerical-stability constant; beta not regression slope in this context |
-| $x_t,h_t,C_t,\tilde C_t$ | Sequence input, hidden state, cell state, candidate memory |
-| $f_t,i_t,o_t,\odot$ | LSTM forget/input/output gates; element-wise multiplication |
-| $Q,K,V,d_k,W^O$ | Query, Key, Value, key-vector dimension, attention output projection; K not number of clusters or CNN kernel in this context |
+| Symbol                   | Meaning and context                                                                                                                                                   |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| $A,B,C$                  | Events or class C in Bayes; A attribute in Decision Tree; A/B clusters in linkage; C regularization strength in W11 slides; C channel count in CNN; $C_t$ LSTM memory |
+| $P(A\mid B)$             | Conditional probability, A given B, not B given A                                                                                                                     |
+| $p_j,q_j$                | Class proportions in entropy/Gini; q predicted class probability in neural CE; q may also denote real output in regression loss                                       |
+| $N,n,k,K$                | Observations or sample count; k classes, cluster count K, or kernel size K (CNN); context matters                                                                     |
+| $S,S_v$                  | Node dataset/subset in trees; S stride in CNN                                                                                                                         |
+| $H(S)$                   | Entropy in trees; H may also be hidden dimension or image height                                                                                                      |
+| $\log_2,\ln$             | Tree entropy typically base 2; natural logarithm for CE, log-likelihood, logit; softmax uses base e                                                                   |
+| $\mu_k,\mu,\sigma$       | Cluster centroid, feature mean, standard deviation; $\sigma(z)$ sigmoid in NN/LSTM                                                                                    |
+| $\lambda_i,v_i$          | PCA covariance eigenvalue and eigenvector; generic regularization strength also denoted lambda, but NN slides use C                                                   |
+| $X,W,b$                  | Feature/embedding matrix, weights, bias; W11 lecture uses feature rows/sample columns and $W^TX+b$; W13 attention stacks tokens as rows and $XW^Q$                    |
+| $h(z),a,z$               | Activation function, activation output, preactivation in NN; $h_t$ recurrent hidden state in W13                                                                      |
+| $\theta,r,\alpha$        | Parameter vector; learning rate r in lecture, alpha in standard notation; alpha can mean smoothing strength in W8                                                     |
+| $L$                      | Loss (minimize); not probability; distinguish loss functions by context                                                                                               |
+| $I,O,P,K,S$              | Input/output spatial sizes, padding per side, kernel size, stride; P here is padding, not probability                                                                 |
+| $C_{in},C_{out}$         | Input/output channel counts; Cout = number of filters for standard conv                                                                                               |
+| $r_l,j_l$                | Theoretical receptive field and effective spacing in CNN supplement, not W11 learning rate r                                                                          |
+| $\gamma,\beta,\epsilon$  | BatchNorm trainable scale, shift, numerical-stability constant; beta not regression slope in this context                                                             |
+| $x_t,h_t,C_t,\tilde C_t$ | Sequence input, hidden state, cell state, candidate memory                                                                                                            |
+| $f_t,i_t,o_t,\odot$      | LSTM forget/input/output gates; element-wise multiplication                                                                                                           |
+| $Q,K,V,d_k,W^O$          | Query, Key, Value, key-vector dimension, attention output projection; K not number of clusters or CNN kernel in this context                                          |
 
 Other conventions: use natural e for sigmoid/Softmax; round only final result (retain more precision when comparing close choices). Matrix/tensor shape can be specified H×W×C in slides versus PyTorch N×C×H×W; don't conflate shape order and parameter count. Standard conv counts one bias per filter if included; no bias if specified. CNN floor convention assumes dilation 1, default pooling floor. For hierarchical clusters, distances symmetric, diagonal zero, ties can have multiple valid solutions. W10 PDF page number differs from printed slide labels; use PDF page index for references. Lecture approximations and mathematically corrected values are explicitly distinguished in each section.
 
@@ -727,53 +728,53 @@ Other conventions: use natural e for sigmoid/Softmax; round only final result (r
 
 ### 11.1 Priorities and status
 
-| Unit | Representative numerical tasks | Conceptual tasks | Status |
-|---|---|---|---|
-| W8 | Bayes posterior, NB class score, normalized posterior, word probabilities | Prior/likelihood/evidence/posterior, conditional independence, BoW | P beyond video titles; smoothing scope unknown |
-| W9 | Entropy, weighted entropy, IG; Gini if taught | Tree structure, split logic, overfitting/pruning | P, missing original slide |
-| W10 | Euclidean distance, means, inertia, linkage, PCA variance | Stopping, K choice, scaling, dendrogram, ARI/silhouette, PCA vs t-SNE | L, recommended tasks not official exam specification |
-| W11 | Neuron outputs, dense shape/parameter count, Softmax, loss, GD step | Architecture, forward/backward, training, regularization, batches/validation | E broad categories; individual calculation details L/S |
-| W12 | Convolution, pooling, H/W/C, parameters, receptive field | Architectures, parameter sharing, BatchNorm, transfer | E explicitly size/parameters/RF and broad concepts |
-| W13 | LSTM cell update; dot products, scaling, Softmax, weighted V | Recurrence, gradients, gates, Seq2Seq, teacher forcing, attention/masking | L topics, S calculations as marked; no separate confirmed blueprint |
+| Unit | Representative numerical tasks                                            | Conceptual tasks                                                             | Status                                                              |
+| ---- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| W8   | Bayes posterior, NB class score, normalized posterior, word probabilities | Prior/likelihood/evidence/posterior, conditional independence, BoW           | P beyond video titles; smoothing scope unknown                      |
+| W9   | Entropy, weighted entropy, IG; Gini if taught                             | Tree structure, split logic, overfitting/pruning                             | P, missing original slide                                           |
+| W10  | Euclidean distance, means, inertia, linkage, PCA variance                 | Stopping, K choice, scaling, dendrogram, ARI/silhouette, PCA vs t-SNE        | L, recommended tasks not official exam specification                |
+| W11  | Neuron outputs, dense shape/parameter count, Softmax, loss, GD step       | Architecture, forward/backward, training, regularization, batches/validation | E broad categories; individual calculation details L/S              |
+| W12  | Convolution, pooling, H/W/C, parameters, receptive field                  | Architectures, parameter sharing, BatchNorm, transfer                        | E explicitly size/parameters/RF and broad concepts                  |
+| W13  | LSTM cell update; dot products, scaling, Softmax, weighted V              | Recurrence, gradients, gates, Seq2Seq, teacher forcing, attention/masking    | L topics, S calculations as marked; no separate confirmed blueprint |
 
 For exam preparation, do not spend time coding the neural-network portion (explicit no coding requirement). Use coding demonstrations only for intuition. Other lecturers' coding examination policy is unknown. Theory can include numerical computation, so “theory only” does not mean no calculations.
 
 ### 11.2 Compact formula index
 
-| Topic | Formula |
-|---|---|
-| Bayes | $P(A\mid B)=P(B\mid A)P(A)/P(B)$ |
-| Total probability | $P(B)=\sum_jP(B\mid C_j)P(C_j)$ |
-| NB | $s_C=P(C)\prod_iP(x_i\mid C)$; posterior $s_C/\sum_j s_j$ |
-| Text smoothing | $(N_{w,C}+1)/(N_C^{tokens}+|V|)$ (supplementary) |
-| Entropy | $H=-\sum p_i\log_2p_i$ |
-| Information gain | $IG=H(parent)-\sum_v (|S_v|/|S|)H(S_v)$ |
-| Gini | $1-\sum_i p_i^2$ (provisional coverage) |
-| Euclidean | $\sqrt{\sum_i(x_i-y_i)^2}$ |
-| K-Means | $\mu_k=\sum_{i\in C_k} x_i/|C_k|$; $J=\sum_i\|x_i-\mu_{c(i)}\|^2$ |
-| Scaling | $z=(x-\mu)/\sigma$ |
-| Linkage | single=min; complete=max; average=mean; Ward=min SSE increase |
-| PCA | $EVR_i=\lambda_i/\sum_j\lambda_j$ |
-| Neuron | $z=\sum_i w_ix_i+b$, $a=h(z)$ |
-| Activation | sigmoid $1/(1+e^{-z})$; tanh; ReLU $\max(0,z)$ |
-| Softmax | $q_i=e^{z_i}/\sum_j e^{z_j}$ |
-| Cross-Entropy | $-\sum_i y_i\ln q_i$; one-hot $-\ln q_{true}$ |
-| Half-SSE | $\frac12\sum_j(y_j-\hat y_j)^2$ |
-| GD | $\theta_{new}=\theta_{old}-r\nabla L$ |
-| L1/L2 | $L+C\sum_i|w_i|$, $L+C\sum_iw_i^2$ |
-| Updates per epoch | $\lceil N/B\rceil$ if keep remainder |
-| CNN size | $O=\lfloor(I+2P-K)/S\rfloor+1$ |
-| Dense parameters | $(N_{in}+1)N_{out}$ including bias |
-| Conv parameters | $(K_hK_wC_{in}+1)C_{out}$ including bias |
-| Separable weights | $K^2C_{in}+C_{in}C_{out}$ excluding biases, depth multiplier 1 |
-| Receptive field | $r_l=r_{l-1}+(k_l-1)j_{l-1}$, $j_l=j_{l-1}s_l$ |
-| BatchNorm | $\hat x=(x-\mu_B)/\sqrt{\sigma_B^2+\epsilon}$; $y=\gamma\hat x+\beta$ |
-| ResNet | $y=F(x)+x$ |
-| RNN | $h_t=f(W_xx_t+W_hh_{t-1}+b)$ |
-| LSTM | $C_t=f_t\odot C_{t-1}+i_t\odot\tilde C_t$; $h_t=o_t\odot\tanh C_t$ |
-| Q/K/V | $Q=XW^Q$, $K=XW^K$, $V=XW^V$ |
-| Attention | $Softmax(QK^T/\sqrt{d_k})V$ |
-| Multi-head | $Concat(head_1,\ldots,head_h)W^O$ |
+| Topic             | Formula                                                               |
+| ----------------- | --------------------------------------------------------------------- | --- | --------------------------------- | --- | -------- |
+| Bayes             | $P(A\mid B)=P(B\mid A)P(A)/P(B)$                                      |
+| Total probability | $P(B)=\sum_jP(B\mid C_j)P(C_j)$                                       |
+| NB                | $s_C=P(C)\prod_iP(x_i\mid C)$; posterior $s_C/\sum_j s_j$             |
+| Text smoothing    | $(N\_{w,C}+1)/(N_C^{tokens}+                                          | V   | )$ (supplementary)                |
+| Entropy           | $H=-\sum p_i\log_2p_i$                                                |
+| Information gain  | $IG=H(parent)-\sum_v (                                                | S_v | /                                 | S   | )H(S_v)$ |
+| Gini              | $1-\sum_i p_i^2$ (provisional coverage)                               |
+| Euclidean         | $\sqrt{\sum_i(x_i-y_i)^2}$                                            |
+| K-Means           | $\mu*k=\sum*{i\in C_k} x_i/                                           | C_k | $; $J=\sum_i\|x_i-\mu_{c(i)}\|^2$ |
+| Scaling           | $z=(x-\mu)/\sigma$                                                    |
+| Linkage           | single=min; complete=max; average=mean; Ward=min SSE increase         |
+| PCA               | $EVR_i=\lambda_i/\sum_j\lambda_j$                                     |
+| Neuron            | $z=\sum_i w_ix_i+b$, $a=h(z)$                                         |
+| Activation        | sigmoid $1/(1+e^{-z})$; tanh; ReLU $\max(0,z)$                        |
+| Softmax           | $q_i=e^{z_i}/\sum_j e^{z_j}$                                          |
+| Cross-Entropy     | $-\sum_i y_i\ln q_i$; one-hot $-\ln q_{true}$                         |
+| Half-SSE          | $\frac12\sum_j(y_j-\hat y_j)^2$                                       |
+| GD                | $\theta_{new}=\theta_{old}-r\nabla L$                                 |
+| L1/L2             | $L+C\sum_i                                                            | w_i | $, $L+C\sum_iw_i^2$               |
+| Updates per epoch | $\lceil N/B\rceil$ if keep remainder                                  |
+| CNN size          | $O=\lfloor(I+2P-K)/S\rfloor+1$                                        |
+| Dense parameters  | $(N_{in}+1)N_{out}$ including bias                                    |
+| Conv parameters   | $(K_hK_wC_{in}+1)C_{out}$ including bias                              |
+| Separable weights | $K^2C_{in}+C_{in}C_{out}$ excluding biases, depth multiplier 1        |
+| Receptive field   | $r_l=r_{l-1}+(k_l-1)j_{l-1}$, $j_l=j_{l-1}s_l$                        |
+| BatchNorm         | $\hat x=(x-\mu_B)/\sqrt{\sigma_B^2+\epsilon}$; $y=\gamma\hat x+\beta$ |
+| ResNet            | $y=F(x)+x$                                                            |
+| RNN               | $h_t=f(W_xx_t+W_hh_{t-1}+b)$                                          |
+| LSTM              | $C_t=f_t\odot C_{t-1}+i_t\odot\tilde C_t$; $h_t=o_t\odot\tanh C_t$    |
+| Q/K/V             | $Q=XW^Q$, $K=XW^K$, $V=XW^V$                                          |
+| Attention         | $Softmax(QK^T/\sqrt{d_k})V$                                           |
+| Multi-head        | $Concat(head_1,\ldots,head_h)W^O$                                     |
 
 ### 11.3 Most important misconceptions
 
@@ -805,29 +806,29 @@ For exam preparation, do not spend time coding the neural-network portion (expli
 
 ### 11.5 Preparation strategy (student goal: A; recommendations only)
 
-Exam date 3 December 2026. The original six-day study plan (as of 26 Nov) allocates 27 Nov W8–9, 28 Nov W10, 29 Nov W11, 30 Nov W12, 1 Dec W13, 2 Dec timed mixed mock + error review. Prioritize active recall, manual calculations, mixed practice. Approx 3 h/day with breaks; ~35 min concept review, ~60 min calculations, ~50 min mixed questions, ~35 min recall/error log. Adjust to actual competing exams. Aim for >=85% topic-specific practice and >=90% mixed practice; 45/50 is a target for a *practice* 50-question mock only, not official final format. No evidence of an actual final mock or past paper supplied. Record errors as conceptual, formula recall, arithmetic, question misreading. Redo missed examples without notes; retain precision until final result. For multiple-choice if format confirmed, use first pass easy questions, second longer calculations, last checking signs, units, logarithm bases, dimensions, biases and remaining questions. Do not guess exam length, allowed calculator, formula sheet, or A threshold from earlier exam.
+Exam date 3 December 2026. The original six-day study plan (as of 26 Nov) allocates 27 Nov W8–9, 28 Nov W10, 29 Nov W11, 30 Nov W12, 1 Dec W13, 2 Dec timed mixed mock + error review. Prioritize active recall, manual calculations, mixed practice. Approx 3 h/day with breaks; ~35 min concept review, ~60 min calculations, ~50 min mixed questions, ~35 min recall/error log. Adjust to actual competing exams. Aim for >=85% topic-specific practice and >=90% mixed practice; 45/50 is a target for a _practice_ 50-question mock only, not official final format. No evidence of an actual final mock or past paper supplied. Record errors as conceptual, formula recall, arithmetic, question misreading. Redo missed examples without notes; retain precision until final result. For multiple-choice if format confirmed, use first pass easy questions, second longer calculations, last checking signs, units, logarithm bases, dimensions, biases and remaining questions. Do not guess exam length, allowed calculator, formula sheet, or A threshold from earlier exam.
 
 ## 12. Course material and topic traceability
 
 The following identifiers are ordinary filenames/URLs, not platform-specific attachment references. All relevant knowledge has been reproduced in preceding sections so the receiving AI need not access them. Original PDF pages were reopened in the current working environment; selected visual examples were inspected, notably the W10 hierarchical matrix. Earlier tutoring summaries supply additional examples; not every original slide illustration was independently re-rendered in this compilation.
 
-| Source | Location / content | Status |
-|---|---|---|
-| `syllabus_Intro2AI_69_1-174259-17851343913618.pdf` | p1: course identity, objectives, official calendar weeks 9–14, assessment | Reopened and verified |
-| W8 video 1 | แนะนำทฤษฎีของ Bayes — https://youtu.be/Di6DAJWBvIc | Title supplied; transcript unavailable |
-| W8 video 2 | ตัวอย่างยอดฮิตของ Bayes Theorem — https://youtu.be/sy9kn1MM9Nc | Title supplied; exact example unknown |
-| W8 video 3 | เปลี่ยนความเชื่อของคน — https://youtu.be/TTk-WZepka0 | Title supplied |
-| W8 video 4 | Probability of Cheating — https://youtu.be/VB-nx-MQUeY | Title supplied; exact scenario unknown |
-| W8 video 5 | Naive Bayes Classifier — https://youtu.be/hxkoUxUk7yw | Title supplied |
-| W8 video 6 | Text Classification — https://youtu.be/J-oa40Vpe2Q | Title supplied |
-| W8 video 7 | Text Classification Demo (Python) — https://youtu.be/ctaajmBl-ms | Title supplied; exact code unknown |
-| W9 Decision Tree | Syllabus calendar week 10 and tutoring example | Original slides/exercises not located |
-| `2110574_AI_for_Engineers_UnsupervisedLearning.pdf` | pp1–10 introduction; pp11–19 K-Means algorithm and metrics; pp20–35 Iris/elbow; pp36–49 Wine/scaling; pp50–56 hierarchical/dendrogram/linkage; pp57–77 stocks/linkage; pp78–97 PCA theory/gene example; pp98–115 Wine; pp116–123 Eigenfaces; pp124–159 t-SNE | Reopened; 160 pages; different course code on title; student supplied for this course |
-| `AI4Eng_NN1_2026.pdf` | pp1–17 motivation/classifiers; pp18–26 neuron/layers/matrices; pp27–30 activations/Softmax; pp31–34 losses; pp35–44 GD/backprop; pp45–50 regularization; pp51–57 SGD, validation, dropout; pp58–64 PyTorch and demos | Reopened; 64 pages |
-| `AI4ENG_CNN_2026_1-171879-17945449681267.pdf` | pp2–9 convolution; pp10–23 pooling/shape/channel puzzles; p24 RF; pp25–26 BN/dropout; pp27–30 architecture/1×1; pp31–55 architectures; pp56–67 transfer; pp68–74 model choice; **p75 explicit exam guidance** | Reopened; 75 pages |
-| `Sequence_Model.pdf` | pp1–9 examples/RNN; pp10–12 gradients; pp13–24 LSTM; pp25–29 Seq2Seq/teacher forcing; pp30–35 transformer; pp36–43 attention calculations; pp44–49 heads; pp50–51 decoding; p52 end | Reopened; 52 pages |
-| `midterm review-deck (1).pdf`, `midterm review-interactive (2).html` and previous midterm explanations | Earlier scope, evaluation metrics, linear/logistic weighted equations, optimization prerequisites | Available prior discussion; not used as proof of final scope; excluded from primary final treatment |
-| T. Mitchell, *Machine Learning*, 1997 | Syllabus reference | No chapter list or assigned excerpts verified |
+| Source                                                                                                 | Location / content                                                                                                                                                                                                                                           | Status                                                                                              |
+| ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| `syllabus_Intro2AI_69_1-174259-17851343913618.pdf`                                                     | p1: course identity, objectives, official calendar weeks 9–14, assessment                                                                                                                                                                                    | Reopened and verified                                                                               |
+| W8 video 1                                                                                             | แนะนำทฤษฎีของ Bayes — https://youtu.be/Di6DAJWBvIc                                                                                                                                                                                                           | Title supplied; transcript unavailable                                                              |
+| W8 video 2                                                                                             | ตัวอย่างยอดฮิตของ Bayes Theorem — https://youtu.be/sy9kn1MM9Nc                                                                                                                                                                                               | Title supplied; exact example unknown                                                               |
+| W8 video 3                                                                                             | เปลี่ยนความเชื่อของคน — https://youtu.be/TTk-WZepka0                                                                                                                                                                                                         | Title supplied                                                                                      |
+| W8 video 4                                                                                             | Probability of Cheating — https://youtu.be/VB-nx-MQUeY                                                                                                                                                                                                       | Title supplied; exact scenario unknown                                                              |
+| W8 video 5                                                                                             | Naive Bayes Classifier — https://youtu.be/hxkoUxUk7yw                                                                                                                                                                                                        | Title supplied                                                                                      |
+| W8 video 6                                                                                             | Text Classification — https://youtu.be/J-oa40Vpe2Q                                                                                                                                                                                                           | Title supplied                                                                                      |
+| W8 video 7                                                                                             | Text Classification Demo (Python) — https://youtu.be/ctaajmBl-ms                                                                                                                                                                                             | Title supplied; exact code unknown                                                                  |
+| W9 Decision Tree                                                                                       | Syllabus calendar week 10 and tutoring example                                                                                                                                                                                                               | Original slides/exercises not located                                                               |
+| `2110574_AI_for_Engineers_UnsupervisedLearning.pdf`                                                    | pp1–10 introduction; pp11–19 K-Means algorithm and metrics; pp20–35 Iris/elbow; pp36–49 Wine/scaling; pp50–56 hierarchical/dendrogram/linkage; pp57–77 stocks/linkage; pp78–97 PCA theory/gene example; pp98–115 Wine; pp116–123 Eigenfaces; pp124–159 t-SNE | Reopened; 160 pages; different course code on title; student supplied for this course               |
+| `AI4Eng_NN1_2026.pdf`                                                                                  | pp1–17 motivation/classifiers; pp18–26 neuron/layers/matrices; pp27–30 activations/Softmax; pp31–34 losses; pp35–44 GD/backprop; pp45–50 regularization; pp51–57 SGD, validation, dropout; pp58–64 PyTorch and demos                                         | Reopened; 64 pages                                                                                  |
+| `AI4ENG_CNN_2026_1-171879-17945449681267.pdf`                                                          | pp2–9 convolution; pp10–23 pooling/shape/channel puzzles; p24 RF; pp25–26 BN/dropout; pp27–30 architecture/1×1; pp31–55 architectures; pp56–67 transfer; pp68–74 model choice; **p75 explicit exam guidance**                                                | Reopened; 75 pages                                                                                  |
+| `Sequence_Model.pdf`                                                                                   | pp1–9 examples/RNN; pp10–12 gradients; pp13–24 LSTM; pp25–29 Seq2Seq/teacher forcing; pp30–35 transformer; pp36–43 attention calculations; pp44–49 heads; pp50–51 decoding; p52 end                                                                          | Reopened; 52 pages                                                                                  |
+| `midterm review-deck (1).pdf`, `midterm review-interactive (2).html` and previous midterm explanations | Earlier scope, evaluation metrics, linear/logistic weighted equations, optimization prerequisites                                                                                                                                                            | Available prior discussion; not used as proof of final scope; excluded from primary final treatment |
+| T. Mitchell, _Machine Learning_, 1997                                                                  | Syllabus reference                                                                                                                                                                                                                                           | No chapter list or assigned excerpts verified                                                       |
 
 Additional lecture demonstration links verified in text or earlier discussion: W10 Iris K-Means `https://colab.research.google.com/drive/1sbCaL2kZbBxh5Tm93uxd9Lebl_ELLhzg`; Wine K-Means `https://colab.research.google.com/drive/18ZJpaNipWbSfjVAUfFqM0xJmFpEcGfhZ`; PCA Wine `https://colab.research.google.com/drive/1rfjsRTTw5tT5qhfFpjBRfEqTR2WmcyRJ`; t-SNE visualization resource cited by lecture `https://distill.pub/2016/misread-tsne/`. W11 links appear in §6.6. These links are references only; notebook contents were not independently inspected in this compilation. No actual graded final assignments, solutions or past final papers were available. Code examples and numerical exercises not attributed to a lecture are tutor-generated and should never be represented as official assignments.
 
